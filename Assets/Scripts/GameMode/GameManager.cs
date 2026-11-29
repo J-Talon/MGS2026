@@ -11,7 +11,7 @@ public class GameManager : MonoBehaviour
     private EntityManager entityManager;
 
     // delete when level is implemented
-    WaveQueue myWave;
+    WaveManager waveManager;
 
     void Start()
     {
@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(9, 1, -1));
 
         // Test waves (THIS SHOULD ALL BE MANAGED BY A LEVEL MANAGER!!!)
-        WaveManager waveManager = new WaveManager();
+        waveManager = new WaveManager();
 
         TokenedEntity UnitTestDodgeRow = new TokenedEntity(EntityType.UnitTestDodgeRow, 1, 10);
         TokenedEntity UnitTestDodgeCol = new TokenedEntity(EntityType.UnitTestDodgeCol, 1, 10);
@@ -61,13 +61,13 @@ public class GameManager : MonoBehaviour
         weightedEntities.Add(UnitTestMoveInward);
         weightedEntities.Add(UnitTestBuddha);
 
-        myWave = new WaveQueue(weightedEntities, 5);
+        WaveQueue myWave = new WaveQueue(weightedEntities, 5);
 
         GameplayEvents.Level.waveEnded.AddEventListener(OnWaveEnded);
 
         // This is kinda pointless but itll make sense with more than one wave
         waveManager.AddWave(myWave);
-        waveManager.GetNextWave().Play();
+        waveManager.PlayNextWave();
     }
 
     // TESTING I will delete this when I or someone else implements levels
@@ -79,6 +79,6 @@ public class GameManager : MonoBehaviour
     // TESTING I will delete this when I or someone else implements levels
     private void Update()
     {
-        myWave.FixedUpdate();
+        waveManager.Update();
     }
 }

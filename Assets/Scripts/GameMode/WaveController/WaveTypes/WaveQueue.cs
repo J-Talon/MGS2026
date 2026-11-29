@@ -13,12 +13,12 @@ namespace Gameplay.Wave
     {
         protected IGridSystemView gridManager;
 
-        public WaveQueue (WeightedRandomEntity weightedEntities, int tokens, int maxEntities = 4, double spawnDelay = 0.5) : base(weightedEntities, tokens, maxEntities, spawnDelay)
+        public WaveQueue (WeightedRandomEntity weightedEntities, int tokens) : base(weightedEntities, tokens)
         {
             gridManager = GridManager.instance;
         }
 
-        protected override (EntityType type, Vector2Int pos) GetNextSpawn()
+        public override (EntityType type, Vector2Int pos) GetNextSpawn()
         {
             if (spawnList.Count > 0)
             {
