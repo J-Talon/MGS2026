@@ -7,6 +7,10 @@ using UnityEngine;
 
 namespace Effect.GridEffect
 {
+    /*
+     *@author Talon J
+     * 
+     */
     public class EffectBurning: Abstract.GridEffect
     {
 

@@ -5,6 +5,10 @@ using JetBrains.Annotations;
 
 namespace Effect.Abstract
 {
+    
+    /*
+     * @author Talon J
+     */
     public abstract class GridEffect: Effect
     {
         

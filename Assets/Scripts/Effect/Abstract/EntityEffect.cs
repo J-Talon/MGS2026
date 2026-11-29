@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace Effect.Abstract
 {
+    /*
+     * @author Talon J
+     */
     public abstract class EntityEffect : Effect
     {
         

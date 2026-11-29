@@ -22,6 +22,9 @@ public class GridManagerLevelData : ScriptableObject
     /// </summary>
     public int uncapturableColumns = 2;
     
+    //configuration for ending columns of terraforming
+    //Immutable currently doesn't apply on player columns because of legacy code
+    //will fix in the future if needed - Talon
     public CellData endingColumns = new CellData(2,CellType.Chaining);
     
 

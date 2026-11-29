@@ -57,15 +57,16 @@ namespace Grid
 
             this.Redraw();
         }
-
-        /// <summary>
-        /// Change control of a single column
-        /// 
-        /// by default, increases "friendly" player territory by 1 col
-        /// </summary>
-        /// <param name="friendly"></param>
-        /// <param name="columns"></param>
-        /// @return: whether all desired columns were terraformed
+        
+        
+        
+        /**
+         * @Author Marky
+         *  Modified by Talon
+         * Changes control of a number of columns up to limits specified by level data
+         * Calls events after changing columns
+         *
+         */
         public bool AdvanceTerritory(bool friendly, int columns)
         {
             int index = 0;
@@ -94,8 +95,9 @@ namespace Grid
         
         
         /**
-         *
-         * Return the column that was terraformed
+         * @Author Talon J
+         * Advance territory by 1 column
+         * Returns the column that was terraformed, or null if none
          */
         public int? AdvanceTerritory(bool friendly) {
             
@@ -122,8 +124,14 @@ namespace Grid
             return null;
         }
 
-
-
+        
+        
+        /**
+         * @author Talon J
+         * Advances territory by 1 column, respecting chaining rules for cell types
+         * calls events for every column terraformed
+         * return: whether at least 1 column was terraformed
+         */
         public bool RespectfulAdvanceTerritory(bool friendly)
         {
 

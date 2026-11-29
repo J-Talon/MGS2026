@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Effect.EntityEffect
 {
+    //@author Talon J
     //mmmm hotdogs
     public class EffectOnFire: Abstract.EntityEffect
     {

@@ -5,10 +5,7 @@
 //edited by - Jordan Nov 08, 2026
 //edited by - Jordan Nov 20, 2026
 
-using System;
-using System.Runtime.CompilerServices;
-using Effect.EntityEffect;
-using Effect.GridEffect;
+
 using Event;
 
 using UnityEngine;
@@ -130,14 +127,7 @@ public class PlayerController : MonoBehaviour
 
         movementCooldownTimer = parentUnit.GetMovementTickTimer();
         GridCell cell = parentUnit.GetCurrentCell();
-
-        //////testing
-        GridState state = GridManager.instance.GetState();
-        GridColumnDecorator deco = state.CellColumns[cell.GetCellPosition().x];
-        Debug.Log("Cell type: "+deco.GetCellType() +" "+ cell.GetCellPosition().x);
         
-        //////
- 
         if (cell != null)
             crosshairController.UpdatePosition(cell.GetCellPosition());
 
