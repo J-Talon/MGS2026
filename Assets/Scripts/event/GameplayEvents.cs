@@ -36,7 +36,9 @@ namespace Event
             //called when the number of columns in the grid changes
             public static readonly EventDispatcher<(GridSide, GridState)> GridColumnDimensionUpdateEvent = new EventDispatcher<(GridSide,  GridState)>();
             
-            //params int numColsAffected, int newMeridian, bool friendlyTakeover
+            //params: int column affected (x position), int newMeridian, bool friendlyTakeover
+            //called when a single column is terraformed (see AdvanceTerritory)
+            //
             public static readonly EventDispatcher<(int, int, bool)> GridTerraformEvent = new EventDispatcher<(int, int, bool)>(); 
         }
 

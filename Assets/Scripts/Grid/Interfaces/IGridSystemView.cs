@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Entities.Unit;
+using Grid;
 
 /// <summary>
 /// Interface for grid system. Contains definitions for viewing current grid system state

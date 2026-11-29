@@ -64,6 +64,11 @@ namespace Grid
             return _manipulator;
         }
 
+        public GridState GetState()
+        {
+            return _state;
+        }
+        
 
         //todo replace with a call to entity manager instead as that is probably more robust than grid
         public List<(Vector2Int, EntityUnit)> FindAllEntities(Func<EntityUnit, bool> criteria) {
@@ -75,9 +80,9 @@ namespace Grid
                     var pos = new Vector2Int(x, y);
                     var cell = _state.Cells[pos];
 
-                    if (cell.occupiedUnit != null && criteria.Invoke(cell.occupiedUnit))
+                    if (cell.OccupiedUnit != null && criteria.Invoke(cell.OccupiedUnit))
                     {
-                        unitsWith.Add((pos, cell.occupiedUnit));
+                        unitsWith.Add((pos, cell.OccupiedUnit));
                     }
                 }
             }
@@ -105,7 +110,7 @@ namespace Grid
             GridCell tile = GetTileAtPosition(position);
             if (tile != null)
             {
-                EntityUnit unit = tile.occupiedUnit;
+                EntityUnit unit = tile.OccupiedUnit;
                 if (unit != null)
                 {
                     return unit;

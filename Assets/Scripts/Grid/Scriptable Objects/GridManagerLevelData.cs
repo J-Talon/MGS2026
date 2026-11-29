@@ -1,4 +1,6 @@
 // Authors: [Jacky, Jeremy, Mark]
+
+using Grid;
 using UnityEngine;
 
 /// <summary>
@@ -19,9 +21,8 @@ public class GridManagerLevelData : ScriptableObject
     /// number of rightmost columns that always belong to the enemy and can never be captured
     /// </summary>
     public int uncapturableColumns = 2;
-
-    public int resistantFriendlyColumns = 1;
-    public int resistantEnemyColumns = 1;
+    
+    public CellData endingColumns = new CellData(2,CellType.Chaining);
     
 
     // Bounding box for grid cells to explicitly define the grid area.
@@ -30,7 +31,9 @@ public class GridManagerLevelData : ScriptableObject
     public int xBoundingBoxMax;
     public int yBoundingBoxMin = 0;
     public int yBoundingBoxMax;
-
+    
+    
+    
     private void OnValidate()
     {
         // Ensure that the bounding box values are consistent with the grid size.

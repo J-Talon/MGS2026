@@ -1,5 +1,6 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,22 +25,46 @@ namespace Grid
         /// </summary>
         public int meridian;
 
-        /// <summary>
-        /// Number of rightmost columns that always belong to the enemy and can never be captured
-        /// </summary>
-        public int uncapturableEnemyColumns;
+        //Column configuration for 
+        // the ends of the player and enemy columns
+        public CellData endColumnConfiguration = null;
+        
 
         /// <summary>
-        /// The rightmost column the player is allowed to own.
-        /// Columns past this are permanently enemy territory and can never be captured.
+        /// 
         /// </summary>
-        public int CaptureLimit => xMax - uncapturableEnemyColumns;
+        public int PlayerCaptureLimit {
+            get
+            {
+                if (endColumnConfiguration == null)
+                    return xMax;
+                
+                return endColumnConfiguration.GetCellType() == CellType.Immutable
+                    ? Math.Max(xMax - endColumnConfiguration.GetCols(), 0)
+                    : xMax;
+            }
+        }
+
+
+        public CellType ComputeColumnType(int x)
+        {
+            if (endColumnConfiguration == null) 
+                return CellType.Regular;
+
+            int lowerBound = endColumnConfiguration.GetCols() + xMin;
+            int upperBound = Math.Max(xMax - endColumnConfiguration.GetCols(), 0);
+            
+            if (x < lowerBound || x > upperBound)
+                return endColumnConfiguration.GetCellType();
+            
+            return CellType.Regular;
+        }
 
         /// <summary>
         /// Every cell in the grid, keyed by its grid coordinate
         /// </summary>
         public readonly Dictionary<Vector2Int, GridCell> Cells = new Dictionary<Vector2Int, GridCell>();
    
-        public readonly Dictionary<int, GridColumnDecorator> cellColumns = new Dictionary<int, GridColumnDecorator>();
+        public readonly Dictionary<int, GridColumnDecorator> CellColumns = new Dictionary<int, GridColumnDecorator>();
     }
 }

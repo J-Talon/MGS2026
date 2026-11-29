@@ -17,8 +17,33 @@ namespace Grid
         private CellType _cellType;
         private int _captureCost;
 
-        public GridColumnDecorator(int xIndex) {
+        public GridColumnDecorator(int xIndex, CellType cellType, int captureCost) {
             this._xIndex = xIndex;
+            this._cellType = cellType;
+            this._captureCost = captureCost;
         }
+
+
+        public int GetXIndex() {
+            return _xIndex;
+        }
+
+        public CellType GetCellType() {
+            return _cellType;
+        }
+
+        public int GetCaptureCost() {
+            return _captureCost;
+        }
+
+        public void SetCaptureCost(int cost) {
+            this._captureCost = cost;
+        }
+        
+        public void SetCellType(CellType cellType) {
+            this._cellType = cellType;
+        }
+
+
     }
 }

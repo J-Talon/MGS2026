@@ -1,5 +1,6 @@
 using Entities.Collectable;
 using Entities.Unit;
+using Grid;
 using JetBrains.Annotations;
 
 namespace Effect.Abstract

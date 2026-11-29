@@ -111,7 +111,7 @@ namespace Entities.Unit
             
             oldCell.EntityUnitLeave(); //unregister from old cell
 
-            CollectableEntity collectable = newCell.occupiedCollectable;
+            CollectableEntity collectable = newCell.OccupiedCollectable;
             if (collectable != null)
             {
                 collectable.OnInteract(this);

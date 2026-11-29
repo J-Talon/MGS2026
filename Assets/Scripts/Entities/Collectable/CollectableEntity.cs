@@ -29,7 +29,7 @@ namespace Entities.Collectable
             }
 
             // occupy cell
-            if (cell.occupiedCollectable == null)
+            if (cell.OccupiedCollectable == null)
             {
                 cell.CollectableOccupy(this);
             } 

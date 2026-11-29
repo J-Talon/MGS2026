@@ -24,11 +24,11 @@ namespace Grid
     {
         if (Keyboard.current.jKey.wasReleasedThisFrame) //increase player control
         {
-            managerControls.AdvanceTerritory(true, 1);
+            managerControls.RespectfulAdvanceTerritory(true);
         }
         if (Keyboard.current.hKey.wasReleasedThisFrame) //decrease player control
         {
-            managerControls.AdvanceTerritory(false,1);
+            managerControls.RespectfulAdvanceTerritory(false);
         }
 
         }

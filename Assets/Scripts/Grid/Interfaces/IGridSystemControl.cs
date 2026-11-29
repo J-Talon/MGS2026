@@ -1,6 +1,7 @@
 // Authors: [Jacky, Jeremy, Mark]
 
 using System;
+using Grid;
 using UnityEngine;
 
 /// <summary>
@@ -25,13 +26,18 @@ public enum GridRowSide
 
 public interface IGridSystemControl
 {
+    
+    
     bool AdvanceTerritory(bool friendly, int columns);
+
+    
+    //advances territory by 1 column respecting chaining grid types
+    bool RespectfulAdvanceTerritory(bool friendly);
 
     /// <summary>
     /// Add a new column to the grid.
     /// </summary>
-    /// <param name="side">The side of the grid to add the column to.</param>
-    void AddGridColumn(GridSide side);
+    void AddGridColumn(GridSide side, int terraformCost, CellType cellType);
 
     /// <summary>
     /// Remove a column from the grid.

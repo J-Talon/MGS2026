@@ -13,6 +13,7 @@ using Event;
 
 using UnityEngine;
 using Entities.Unit;
+using Grid;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -130,6 +131,13 @@ public class PlayerController : MonoBehaviour
         movementCooldownTimer = parentUnit.GetMovementTickTimer();
         GridCell cell = parentUnit.GetCurrentCell();
 
+        //////testing
+        GridState state = GridManager.instance.GetState();
+        GridColumnDecorator deco = state.CellColumns[cell.GetCellPosition().x];
+        Debug.Log("Cell type: "+deco.GetCellType() +" "+ cell.GetCellPosition().x);
+        
+        //////
+ 
         if (cell != null)
             crosshairController.UpdatePosition(cell.GetCellPosition());
 

@@ -38,7 +38,7 @@ namespace Entities.Unit.Behaviour.Attack
                 }
                 else if (tile.isOccupied == true)
                 {
-                    if (tile.occupiedUnit.GetIsFriendly() != unit.GetIsFriendly()) //if freindly status is not the same CAN fire
+                    if (tile.OccupiedUnit.GetIsFriendly() != unit.GetIsFriendly()) //if freindly status is not the same CAN fire
                     {
                         return Tuple.Create(fireDirection, EntityType.ProjectilePea, true);
                     }

@@ -1,5 +1,7 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using System.Collections.Generic;
+using System.Data;
 using Event;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -44,12 +46,15 @@ namespace Grid
             _state.xMax = _state.xMin + levelData.gridSize.x - 1; //-1 cause of 0 indexing
             _state.yMin = levelData.yBoundingBoxMin;
             _state.yMax = _state.yMin + levelData.gridSize.y - 1;
-            _state.uncapturableEnemyColumns = levelData.uncapturableColumns;
+            _state.endColumnConfiguration = levelData.endingColumns;
 
             _state.meridian = ClampBorder(_state.xMin + levelData.startingFriendlyColumns - 1); //-1 cause of 0 indexing
 
-            for (int x = _state.xMin; x <= _state.xMax; x++)
-                CreateColumn(x);
+            for (int x = _state.xMin; x <= _state.xMax; x++) {
+                CellType cellType = _state.ComputeColumnType(x);
+                CreateColumn(x, (int)cellType, cellType);
+            }
+
             this.Redraw();
         }
 
@@ -65,11 +70,12 @@ namespace Grid
         {
             int index = 0;
             if (friendly) { 
-                while (_state.meridian < _state.CaptureLimit && index < columns)
+                while (_state.meridian < _state.PlayerCaptureLimit && index < columns)
                 {
                     index++;
                     _state.meridian += 1;
                     SetColumnOwnership(_state.meridian, true);
+                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
                 }
             }
             else
@@ -77,27 +83,90 @@ namespace Grid
                 while (_state.meridian >= _state.xMin && index < columns) {
                     index++;
                     SetColumnOwnership(_state.meridian, false);
+                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian - 1, false));
                     _state.meridian -= 1;
                 }
             }
-        
-            GameplayEvents.Grid.GridTerraformEvent.CallEvent((columns, _state.meridian, friendly));
+            
             Redraw();
             return index >= columns;
         }
-    
-    
-    
-    
+        
+        
+        /**
+         *
+         * Return the column that was terraformed
+         */
+        public int? AdvanceTerritory(bool friendly) {
+            
+            if (friendly) { 
+                if (_state.meridian < _state.PlayerCaptureLimit) {
+                    _state.meridian += 1;
+                    SetColumnOwnership(_state.meridian, true);
+                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
+                    return _state.meridian;
+                }
+            }
+            else
+            {
+                if (_state.meridian >= _state.xMin)
+                {
+                    int val = _state.meridian;
+                    SetColumnOwnership(_state.meridian, false);
+                    _state.meridian -= 1;
+                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((val, _state.meridian, false));
+                    return val;
+                }
+            }
+
+            return null;
+        }
+
+
+
+        public bool RespectfulAdvanceTerritory(bool friendly)
+        {
+
+            GridColumnDecorator decorator = null;
+            int? terraformedColumn = null;
+            int iters = 0;
+            do
+            {
+                if (iters > 0)
+                {
+                    int next = friendly ? _state.meridian + 1 : _state.meridian;
+                    GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(next, null);
+                    if (nextColumn == null) break;
+                    
+                    if (nextColumn.GetCellType() != CellType.Chaining) break;
+                }
+
+                terraformedColumn = AdvanceTerritory(friendly);
+                if (terraformedColumn == null) break;
+
+                decorator = _state.CellColumns.GetValueOrDefault(terraformedColumn.Value, null);
+
+                if (decorator == null) break;
+
+                if (decorator.GetCellType() != CellType.Chaining) break;
+                iters++;
+
+            } while (true);
+            
+            Redraw();
+            return iters > 0;
+        }
+
 
         /// <summary>
         /// Extend the grid by one column on the given side.
         /// A column added on the right is always enemy (it becomes part of the uncapturable columns).
         /// A column added on the left is friendly if the player owns the current leftmost column,
         /// so friendly territory always stays one contiguous block on the left.
+        ///
+        /// does NOT update column types to match endpoints - @author Talon
         /// </summary>
-        /// <param name="side">Edge of the grid to add the column to</param>
-        public void AddGridColumn(GridSide side)
+        public void AddGridColumn(GridSide side, int terraformCost, CellType cellType)
         {
             if (side == GridSide.Right)
             {
@@ -111,13 +180,14 @@ namespace Grid
                     _state.meridian = _state.xMin - 1;
             }
 
-            CreateColumn(side == GridSide.Right ? _state.xMax : _state.xMin);
+            CreateColumn(side == GridSide.Right ? _state.xMax : _state.xMin, terraformCost, cellType);
             GameplayEvents.Grid.GridColumnDimensionUpdateEvent.CallEvent((side, _state));
 
         }
 
         /// <summary>
         /// Shrink the grid by one column on the given side. The grid always keeps at least one column.
+        /// does NOT update column types to match endpoints - @author Talon
         /// </summary>
         /// <param name="side">Edge of the grid to remove the column from</param>
         public bool RemoveGridColumn(GridSide side)
@@ -136,12 +206,29 @@ namespace Grid
                 DestroyColumn(_state.xMin);
                 _state.xMin += 1;
             }
-
             // Removing on the right shifts the uncapturable columns left, removing on the left can empty
             // the player's territory; either way the border may need pulling back into range
+  
             EnforceBorderLimits();
             GameplayEvents.Grid.GridColumnDimensionUpdateEvent.CallEvent((side, _state));
             return true;
+        }
+
+        
+        /**
+         * Updates column types to match rules dictated by the column data
+         * @author Talon
+         */
+        private void UpdateColumnTypes() {
+            for (int x = _state.xMin; x <= _state.xMax; x++)
+            {
+                GridColumnDecorator decorator = _state.CellColumns.GetValueOrDefault(x, null);
+                if (decorator == null) continue;
+                
+                CellType type = _state.ComputeColumnType(x);
+                decorator.SetCellType(type);
+            }
+            
         }
 
         /// <summary>
@@ -224,8 +311,17 @@ namespace Grid
     
     
         // Instantiate a full column of grid cells at the given x coordinate
-        void CreateColumn(int x)
+        // DOES NOT SHIFT column data to align with endpoints
+        // use AddGridColumn() instead 
+        void CreateColumn(int x, int terraformCost, CellType cellType)
         {
+            GridColumnDecorator decorator = _state.CellColumns.GetValueOrDefault(x, null);
+            if (decorator != null)
+                throw new DuplicateNameException("[GridManipulator] Tried to create duplicate column on x coordinate "+ x);
+            
+            decorator = new GridColumnDecorator(x, cellType, terraformCost);
+            _state.CellColumns[x] = decorator;
+            
             for (int y = _state.yMin; y <= _state.yMax; y++)
                 CreateCell(x, y);
         }
@@ -233,6 +329,7 @@ namespace Grid
         // Destroy a full column of grid cells at the given x coordinate
         void DestroyColumn(int x)
         {
+            _state.CellColumns.Remove(x);
             for (int y = _state.yMin; y <= _state.yMax; y++)
                 DestroyCell(x, y);
         }
@@ -252,6 +349,7 @@ namespace Grid
         }
 
         // Set the ownership of every cell in a column
+        /// use AdvanceTerritory() for more advanced behaviour
         void SetColumnOwnership(int x, bool isFriendly)
         {
             for (int y = _state.yMin; y <= _state.yMax; y++)
@@ -261,7 +359,7 @@ namespace Grid
         // Keep a border value between "no friendly columns" and the capture limit
         int ClampBorder(int value)
         {
-            return Mathf.Max(_state.xMin - 1, Mathf.Min(value, _state.CaptureLimit));
+            return Mathf.Max(_state.xMin - 1, Mathf.Min(value, _state.PlayerCaptureLimit));
         }
 
         // Pull the border back inside the allowed range after the grid changes shape,
@@ -273,14 +371,13 @@ namespace Grid
                 SetColumnOwnership(x, false);
             _state.meridian = clamped;
         }
-    
-    
-    
+
+
+
         public void Redraw()
         {
-            // Iterate through grid cells
-            for (int x = _state.xMin; x <= _state.xMax; x++)
-            {
+        // Iterate through grid cells
+        for (int x = _state.xMin; x <= _state.xMax; x++) {
                 for (int y = _state.yMin; y <= _state.yMax; y++)
                 {
                     GridCell cell = _state.Cells[new Vector2Int(x, y)];
@@ -290,5 +387,6 @@ namespace Grid
                 }
             }
         }
+
     }
 }
