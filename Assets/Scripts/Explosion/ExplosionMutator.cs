@@ -1,4 +1,5 @@
 // Author: Jeremy
+// MutatorDamageRange added by Daniel
 
 /*
 HOW TO CREATE A NEW EXPLOSION MUTATOR
@@ -14,6 +15,8 @@ Cells and Units are not kept in sync, so if you remove a cell, also remove its u
 
 See Explosion.cs
 */
+
+using Effect.EntityEffect;
 
 /// <summary>
 /// Modifies an explosion after its cells and units are allocated and before damage is applied
@@ -40,3 +43,45 @@ public class MutatorDamageScale : IExplosionMutator
         explosion.Damage *= _multiplier;
     }
 }
+
+/// <summary>
+/// Adds <c>step</c> additional damage to each affected cell based on how far away the cell is from the center,
+/// while constraining the damage to <c>min</c> and <c>max</c>
+/// </summary>
+
+//Author: Daniel
+public class MutatorDamageRange : IExplosionMutator
+{
+    private readonly float? _min, _max;
+    private readonly float _step;
+
+    public MutatorDamageRange(float? min, float? max, float step)
+    {
+        _min = min;
+        _max = max;
+        _step = step;
+    }
+
+    public void Mutate(Explosion explosion)
+    {
+        if (_min != null) explosion.DamageMin = (float)_min;
+        if (_max != null) explosion.DamageMax = (float)_max;
+        explosion.DamageStep = _step;
+    }
+}
+
+/// <summary>
+/// Applies a three-second ensnare to all units selected by the explosion.
+/// </summary>
+
+//Author: Sayeed
+public class MutatorEnsnare : IExplosionMutator
+{
+    public void Mutate(Explosion explosion)
+    {
+        foreach (var unit in explosion.Units)
+        {
+            unit.AddEffect(new EffectEnsnared(unit, 3));
+        }
+    }
+} 
