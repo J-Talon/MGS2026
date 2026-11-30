@@ -5,7 +5,31 @@
 // The wave will then use an algorithm to buy enemies to spawn into the game.
 // When the wave runs out of credits to buy enemies with, and all enemies of the wave have been killed, then the wave is then finished. 
 
-// NEW WAVES CREATED WILL NEED TO HAVE [CreateAssetMenu(fileName = "New{WaveName}", menuName = "ScriptableObjects/Waves/{Wave Name}")]
+/*
+Wave creating tutorial!!
+
+How to create a wave:
+1. Create your tokened entities!
+    ex:
+    TokenedEntity myTokenedEntity = new TokenedEntity(EntityType type, int tokenCost, double weight);
+    - type is the type of entity you will be spawning
+    - tokenCost is the token cost of the entity (you can read about tokens in the GDD or in Wave.cs)
+    - weight is the chance the entity will be picked into the list of entities to spawn (chance is weight/TOTAL WEIGHT - the total weight is calculated from the sum of all weights added to a wave)
+2. Add all the tokened entities to a randomizer!
+    ex:
+    WeightedRandomEntity weightedEntities = new WeightedRandomEntity();
+    weightedEntities.Add(myTokenedEntity1);
+    weightedEntities.Add(myTokenedEntity2);
+    weightedEntities.Add(myTokenedEntity3);
+
+    add as many tokened entities as you'd like
+3. Create your wave!
+    I created a simple wave for you guys to use, you can change it or create your own
+    ex:
+        StandardWave myWave = new StandardWave(WeightedRandomEntity weightedEntities, int maxTokens);
+        - weightedEntities is the randomizer we created in the last step
+        - maxTokens is the maximum amount of tokens the wave can "spend" (you can read about tokens in the GDD or in Wave.cs)
+*/
 
 using UnityEngine;
 using System.Collections.Generic;

@@ -5,31 +5,16 @@
 Level creating tutorial!!
 
 How to create a level:
-1. Create the scriptable objects needed
-
-    Waves:
-    Assets -> Create -> ScriptableObjects -> Waves -> [NAME OF WAVE]
-    I created a standard wave to use. (StandardWave)
-
-        Add:
-            LIST OF ENTITIES TO SPAWN:
-                EntityTypeName - the type of entity you will be spawning
-                TokenCost - the token cost of the entity (you can read about tokens in the GDD or in Wave.cs)
-                Weight - weight is the chance the entity will be picked into the list of entities to spawn (chance is weight/TOTAL WEIGHT - the total weight is calculated from the sum of all weights added to a wave)
-            int Tokens - Max tokens the wave can spend (you can read about tokens in the GDD or in Wave.cs)
-
-    Level Data:
-    Assets -> Create -> ScriptableObjects -> Level -> Level Data
-
-        Add:
-            Vector2Int playerSpawnPoint = player spawn point
-            LIST OF WAVES TO PLAY:
-                Wave - the wave you created before this step
+1. Create a list of waves
+    List<wave> waves = new();
+    waves.Add(wave1);
+    waves.Add(wave2);
 
 2. Create the level
-    ex:
-        LevelData testLevelData = Resources.Load<LevelData>("Level/TestLevel/TestLevelData");
-        Level testLevel = new Level(testLevelData);
+    LevelData testLevelData = new LevelData(VECTOR2INT player_postion ,waves);
+    Level testLevel = new Level(testLevelData);
+
+    player_postion is where the player spawns.
 
 3. Start the level!
     play from the level manager
