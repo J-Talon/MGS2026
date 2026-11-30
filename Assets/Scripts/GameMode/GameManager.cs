@@ -41,10 +41,10 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(9, 1, -1));
 
         // Test Bullet Enemy
-        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(5, 3, -1));
-        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
-        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
-        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
+        // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(5, 3, -1));
+        // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
+        // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
+        // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
     }
 }

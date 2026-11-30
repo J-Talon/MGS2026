@@ -1,6 +1,7 @@
 // Author: Jeremy
 using Entities.Abstract;
 using Entities.Projectile.ProjectileTypes;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Entities.Unit.Behaviour.Attack
@@ -13,6 +14,12 @@ namespace Entities.Unit.Behaviour.Attack
 
         [field: SerializeField] private Vector2 fireDirection = new Vector2(-1, 0);
         [field: SerializeField] private float attackCooldown = 3f;
+
+        [Range(0, 10)] public int horizontalAttackRange = 10;
+        [Range(0, 10)] public int verticalAttackRange = 10;
+
+        private EntityUnit currTarget;
+
         private float attackCooldownTimer;
 
         void Start()
@@ -23,9 +30,11 @@ namespace Entities.Unit.Behaviour.Attack
         public override bool Tick()
         {
             bool attempt = false;
+            currTarget = unit.target;
+            if (currTarget == null) return false;
             // checks attackCooldownTimer. If the countdown is greater than 0, continue counting down
             if (attackCooldownTimer > 0f) attackCooldownTimer -= Time.deltaTime;
-            else
+            else if (InAttackRange())
             {
                 attempt = FirePea();
                 attackCooldownTimer = attackCooldown;
@@ -48,6 +57,18 @@ namespace Entities.Unit.Behaviour.Attack
 
             // No real fail condition for now
             return false;
+        }
+
+                // calculate if the target is within the entity's range
+        private bool InAttackRange()
+        {
+            if (currTarget == null) return false;
+
+            float horizontalDistance = math.abs(unit.GetPosition().x - currTarget.GetPosition().x);
+            float verticalDistance = math.abs(unit.GetPosition().y - currTarget.GetPosition().y);
+
+            if (horizontalDistance > horizontalAttackRange || verticalDistance > verticalAttackRange) return false;
+            return true;
         }
     }
 }

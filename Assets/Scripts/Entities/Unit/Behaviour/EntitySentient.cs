@@ -3,7 +3,9 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using Entities.Abstract;
 using Random = UnityEngine.Random;
+using Unity.Mathematics;
 
 namespace Entities.Unit.Behaviour
 {
@@ -15,6 +17,8 @@ namespace Entities.Unit.Behaviour
         // holds enemy behaviours such as random movement, attacking, etc.
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> movementBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> attackBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
+
+        public EntityUnit target;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         protected override void Awake()
@@ -45,11 +49,15 @@ namespace Entities.Unit.Behaviour
                         break;
                 }
             }
+
+            target = GetTarget();
         }
 
         public override void Tick()
         {
             base.Tick();
+
+            target = GetTarget();
 
             if (!isAlive)
                 return;
@@ -65,6 +73,58 @@ namespace Entities.Unit.Behaviour
 
             // Tick attack behaviours based on their priority and proficiency
             ExecuteBehaviours(BehaviourAction.Attack, attackBehaviours);
+        }
+
+        // Get the target, for now the best target is the closest one,
+        public EntityUnit GetTarget()
+        {
+            EntityUnit target = null;
+
+            // Collections of all turrets and players
+            IReadOnlyCollection<Entity> turrets = EntityManager.GetInstance().GetTurrets();
+            IReadOnlyCollection<Entity> players = EntityManager.GetInstance().GetPlayers();
+            IReadOnlyCollection<Entity> enemies = EntityManager.GetInstance().GetEnemyUnits();
+            
+            float minDistance = 1000f; // high number so first instance of turret or player is the first potential target
+
+            if (!isFriendly)
+            {
+                // Go through each turret and player and find the closest one to the enemy
+                foreach (EntityUnit turret in turrets)
+                {
+                    Vector3 turretPos = turret.GetPosition();
+                    if ((turretPos - this.GetPosition()).magnitude < minDistance)
+                    {
+                        minDistance = (turretPos - this.GetPosition()).magnitude;
+                        target = turret;
+                    }
+                }
+                
+                foreach (EntityUnit player in players)
+                {
+                    Vector3 playerPos = player.GetPosition();
+                    if ((playerPos - GetPosition()).magnitude < minDistance)
+                    {
+                        minDistance = (playerPos - GetPosition()).magnitude;
+                        target = player;
+                    }
+                }
+            }
+            else // for turrets
+            {
+                foreach (EntityUnit enemy in enemies)
+                {
+                    Vector3 enemyPos = enemy.GetPosition();
+                    if ((enemyPos - GetPosition()).magnitude < minDistance)
+                    {
+                        minDistance = (enemyPos - GetPosition()).magnitude;
+                        target = enemy;
+                    }
+                }
+            }
+
+            // closest to the enemy is now the target
+            return target;
         }
 
         private void ExecuteBehaviours(BehaviourAction action, Dictionary<BehaviourPriority, List<EntityBehaviour>> behavioursDict)
@@ -88,7 +148,7 @@ namespace Entities.Unit.Behaviour
 
                     // Execute the behaviour
                     hasExecuted = behaviour();
-                    // Debug.Log($"Executed behaviour: {behaviour.Method.DeclaringType.Name}");
+                     Debug.Log($"Executed behaviour: {behaviour.Method.DeclaringType.Name}");
                     if (hasExecuted && action == BehaviourAction.Move) break; // if a movement successfully executed, don't tick the rest
                 }
                 if (hasExecuted && action == BehaviourAction.Move) break; // if a movement successfully executed, don't tick the rest
