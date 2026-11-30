@@ -21,7 +21,7 @@ namespace Gameplay.Core
         {
             this.items = items ?? new();
 
-            foreach (R item in items)
+            foreach (R item in this.items)
             {
                 totalWeight += item.GetWeight();
             }
@@ -82,8 +82,6 @@ namespace Gameplay.Core
         }
     }
 
-    // Serializable for scriptable objects
-    [System.Serializable]
     public class WeightedItem<T>
     {
         protected T item;

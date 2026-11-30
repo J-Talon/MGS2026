@@ -16,29 +16,24 @@ using System.Reflection;
 
 namespace Gameplay.Wave
 {
-    [System.Serializable]
-    public abstract class Wave : ScriptableObject
+    public abstract class Wave
     {
         // This list will be filled with entities to be spawned
         // Why is this not a queue??? Because game design may change how spawning works.
-        [System.NonSerialized] protected List<EntityType> spawnList;
-        public List<TokenedEntity> possibleEntities = new List<TokenedEntity>();
-        public int tokens;
+        protected List<EntityType> spawnList;
+        protected WeightedRandomEntity weightedEntities;
+        protected int tokens;
     
+        public Wave(WeightedRandomEntity weightedEntities, int tokens)
+        {
+            this.tokens = tokens;
+            this.weightedEntities = weightedEntities;
+        }
+
         public void GenerateWave()
         {
-            // Entity warning
-            foreach (var entity in possibleEntities)
-            {
-                if (!string.IsNullOrEmpty(entity.EntityTypeName) && !entity.IsValid())
-                {
-                    Debug.LogWarning($"[{name}] Invalid EntityType name: '{entity.EntityTypeName}'", this);
-                }
-            }
-
             // set up!
             if (tokens < 0) {tokens = 0;}
-            WeightedRandomEntity weightedEntities = new WeightedRandomEntity(possibleEntities);
 
             spawnList = new();
 
@@ -98,27 +93,12 @@ namespace Gameplay.Wave
     // WRAPPER FOR WEIGHTED ITEM
     // it would be quite annoying to write out a bunch of weighted items and add the token cost on top
     // wow this looks ugly, but it works
-    [System.Serializable]
     public class TokenedEntity : WeightedItem<EntityType>
     {
-        [SerializeField] public string EntityTypeName; // I know there is a way to make it so its a dropdown menu of every entity type but i dont know how to do that.
-        [SerializeField] [Min(1)] public int tokenCost;
-        [SerializeField] [Min(1)] protected new double weight;
-
-        public EntityType GetEntity() {
-        if (item == null && !string.IsNullOrWhiteSpace(EntityTypeName))
-        {
-            item = FindField()?.GetValue(null) as EntityType;
-        }
-        return GetItem();
-        }
+        protected int tokenCost;
 
         public int GetToken() {return tokenCost;}
-        public (EntityType entity, int token) Unwrap() {return (GetEntity(), GetToken());}
-
-        private FieldInfo FindField(){
-            return string.IsNullOrWhiteSpace(EntityTypeName) ? null : typeof(EntityType).GetField(EntityTypeName.Trim(), BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase);
-        }
+        public (EntityType entity, int token) Unwrap() {return (GetItem(), GetToken());}
 
         public TokenedEntity(EntityType entity, int tokenCost, double weight) : base(entity, weight)
         {
@@ -127,12 +107,6 @@ namespace Gameplay.Wave
                 throw new Exception("Attempted to create a TokenedEntity with tokenCost <= 0 (Please rethink the token cost if you need it to be 0)");
             }
             this.tokenCost = tokenCost;
-        }
-
-        public bool IsValid()
-        {
-            var field = FindField();
-            return field != null && field.FieldType == typeof(EntityType);
         }
     }
     // This one makes sure you dont mix and match types. thats a big no no

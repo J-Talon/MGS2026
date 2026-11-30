@@ -4,16 +4,15 @@
 // Spawns the entity at a random location that is not currently occupied.
 
 using UnityEngine;
-using Gameplay.Core;
 using Entities.Abstract;
 
 namespace Gameplay.Wave
 {
-    // So it shows up in the Unity asset menu (wow)
-    [CreateAssetMenu(fileName = "NewStandardWave", menuName = "ScriptableObjects/Waves/Standard Wave")]
     public class StandardWave : Wave
     {
         protected IGridSystemView gridManager;
+
+        public StandardWave(WeightedRandomEntity weightedEntities, int tokens) : base(weightedEntities, tokens) {}
 
         public override (EntityType type, Vector2Int pos) GetNextSpawn()
         {
