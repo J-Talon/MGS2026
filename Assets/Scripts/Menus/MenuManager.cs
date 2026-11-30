@@ -39,6 +39,8 @@ public class MenuManager : MonoBehaviour
 
      [Header("Menu Prefab References")]
     [SerializeField] private GameObject waveMenu;
+        [SerializeField] private GameObject victoryMenu;
+
 
     private void Awake()
     {
@@ -65,10 +67,14 @@ public class MenuManager : MonoBehaviour
 
         // Instantiate the menus for any new ones that are made!!! ------------------
         waveMenu = Instantiate(waveMenu);
+        victoryMenu = Instantiate(victoryMenu);
 
         DontDestroyOnLoad(waveMenu);
+        DontDestroyOnLoad(victoryMenu);
 
         waveMenu.GetComponent<BaseMenu>().Close();
+        victoryMenu.GetComponent<BaseMenu>().Close();
+
       
     }
 
@@ -101,7 +107,6 @@ public class MenuManager : MonoBehaviour
         foreach (InputAction movementAction in movementDirections.Keys)
         {
             movementAction.performed -= OnMove;
-            movementAction.canceled -= OnMove;
         }
         m_UIManager.UI.Submit.performed -= HandleSubmit;
         m_UIManager.UI.Cancel.performed -= HandleCancel;
@@ -123,7 +128,7 @@ public class MenuManager : MonoBehaviour
     public void OpenSettings()
     {
         Debug.Log("Opening settings menu... [none currently]");
-        //OpenMenu(settingsMenu);
+        OpenMenu(victoryMenu);
     }
 
     public void OpenCredits()

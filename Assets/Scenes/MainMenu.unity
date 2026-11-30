@@ -288,6 +288,7 @@ MonoBehaviour:
   debugActions: 0
   mainMenu: {fileID: 669803855447574178}
   waveMenu: {fileID: 6920739881298442781, guid: 239265b938331f848a841c7c48590bc1, type: 3}
+  victoryMenu: {fileID: 2294567893275438996, guid: 98aa5fa844f06b04985259bcfe31cd62, type: 3}
 --- !u!4 &858468279
 Transform:
   m_ObjectHideFlags: 0
