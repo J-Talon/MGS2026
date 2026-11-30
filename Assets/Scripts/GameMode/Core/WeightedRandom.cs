@@ -20,6 +20,11 @@ namespace Gameplay.Core
         public WeightedRandom(List<R> items = null)
         {
             this.items = items ?? new();
+
+            foreach (R item in items)
+            {
+                totalWeight += item.GetWeight();
+            }
         }
 
         // Add into the weighted random
@@ -77,10 +82,12 @@ namespace Gameplay.Core
         }
     }
 
+    // Serializable for scriptable objects
+    [System.Serializable]
     public class WeightedItem<T>
     {
-        private readonly T item;
-        private double weight;
+        protected T item;
+        protected double weight;
 
         public WeightedItem(T item, double weight){
             this.item = item;
