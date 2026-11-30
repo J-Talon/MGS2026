@@ -288,6 +288,7 @@ MonoBehaviour:
   debugActions: 0
   mainMenu: {fileID: 669803855447574178}
   waveMenu: {fileID: 6920739881298442781, guid: 239265b938331f848a841c7c48590bc1, type: 3}
+  pauseMenu: {fileID: 7704535646183840034, guid: a849b00c601965740a0f3c43418019a7, type: 3}
 --- !u!4 &858468279
 Transform:
   m_ObjectHideFlags: 0

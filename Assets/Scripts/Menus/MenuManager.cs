@@ -39,6 +39,7 @@ public class MenuManager : MonoBehaviour
 
      [Header("Menu Prefab References")]
     [SerializeField] private GameObject waveMenu;
+    [SerializeField] private GameObject pauseMenu;
 
     private void Awake()
     {
@@ -69,6 +70,12 @@ public class MenuManager : MonoBehaviour
         DontDestroyOnLoad(waveMenu);
 
         waveMenu.GetComponent<BaseMenu>().Close();
+
+        pauseMenu = Instantiate(pauseMenu);
+
+        DontDestroyOnLoad(pauseMenu);
+
+        pauseMenu.GetComponent<BaseMenu>().Close();
       
     }
 
@@ -114,9 +121,10 @@ public class MenuManager : MonoBehaviour
 // ADD OTHER MENUS HERE --------------------------
     public void OpenPause()
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "GridTestScene") //Change to whatever scene game is on
+       if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "GridTestScene" //Change to whatever scene game is on
+            && activeMenu == null) // only pause if no other menu is open
         {
-           // OpenMenu(pauseMenu);
+            OpenMenu(pauseMenu);
         }
     }
 
@@ -180,7 +188,14 @@ public class MenuManager : MonoBehaviour
         OpenedMenus.Push(activeMenu);
         activeMenu.Open(); // Hey we finally opened the menu
 
-       if (OpenedMenus.Count == 1) m_UIManager.Enable(); // if this is the first menu opened lets enable ui inputs
+       if (OpenedMenus.Count == 1) // if this is the first menu opened 
+       {
+            m_UIManager.Enable(); // Enable ui inputs
+
+            if(InputEvents.Instance != null)
+                InputEvents.Instance.OnDisable(); // gameplay stops getting inputs
+
+       }
     }
     public void CloseMenu()
     {
