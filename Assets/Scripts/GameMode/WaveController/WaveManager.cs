@@ -6,51 +6,12 @@
     keeps waves nicely in a queue.
     handles the spawning of entities from the wave.
 
-    WaveManager(Queue<Wave> waves, int maxEntities, double spawnDelay);
-    - waves: The initial wave queue. Initially null, if you'd want you can set it to something though not needed. 
     - maxEntities is the maximum entities that can be on the grid at once (default is 4)
     - spawnDelay is the time it takes for a new entity to spawn after an entity is despawned (default is 0.5)
-*/
-
-/*
-Wave creating tutorial!!
-
-How to create a wave:
-1. Create your tokened entities!
-    ex:
-    TokenedEntity myTokenedEntity = new TokenedEntity(EntityType type, int tokenCost, double weight);
-    - type is the type of entity you will be spawning
-    - tokenCost is the token cost of the entity (you can read about tokens in the GDD or in Wave.cs)
-    - weight is the chance the entity will be picked into the list of entities to spawn (chance is weight/TOTAL WEIGHT - the total weight is calculated from the sum of all weights added to a wave)
-2. Add all the tokened entities to a randomizer!
-    ex:
-    WeightedRandomEntity weightedEntities = new WeightedRandomEntity();
-    weightedEntities.Add(myTokenedEntity1);
-    weightedEntities.Add(myTokenedEntity2);
-    weightedEntities.Add(myTokenedEntity3);
-
-    add as many tokened entities as you'd like
-3. Create your wave!
-    I created a simple wave for you guys to use, you can change it or create your own
-    ex:
-        WaveQueue myWave = new WaveQueue(WeightedRandomEntity weightedEntities, int maxTokens);
-        - weightedEntities is the randomizer we created in the last step
-        - maxTokens is the maximum amount of tokens the wave can "spend" (you can read about tokens in the GDD or in Wave.cs)
-4. Play the wave!
-    play from the wave manager
-    ex:
-    WaveManager waveManager = WaveManager.GetInstance()
-    waveManager.Add(myWave);
-    waveManager.PlayNextWave(); - simple!
-
-    waveManager.Update() must be called every tick, handle it in a monobehaviour.
-
-    you can get an event that tells you when the wave has ended using:
-    GameplayEvents.Level.waveEnded.AddEventListener(MY_FUNCTION);
+    ^ change these as you see fit
 */
 
 using UnityEngine;
-using Gameplay.Core;
 using Entities.Abstract;
 using System.Collections.Generic;
 using System;
@@ -61,35 +22,15 @@ namespace Gameplay.Wave
     public class WaveManager
     {
         private Wave activeWave;
-        protected Queue<Wave> waves;
+        protected Queue<Wave> waves= new();
 
         protected List<Entity> activeEntities = new();
         protected List<double> enemiesToSpawn = new();
-        protected int maxEntities;
-        protected double spawnDelay;
+        protected int maxEntities = 4;
+        protected double spawnDelay = 0.5;
         private bool isPlaying = false; 
 
-        private EntityManager entityManager;
-
-        public WaveManager(Queue<Wave> waves = null, int maxEntities = 4, double spawnDelay = 0.5)
-        {
-            if (maxEntities < 1) {maxEntities = 1;}
-            if (spawnDelay < 0) {spawnDelay = 0;}
-
-            if (instance != null)
-            {
-                instance.waves = waves ?? new();
-                instance.maxEntities = maxEntities;
-                instance.spawnDelay = spawnDelay;
-                return;
-            }
-
-            entityManager = EntityManager.GetInstance();
-
-            this.maxEntities = maxEntities;
-            this.spawnDelay = spawnDelay;
-            this.waves = waves ?? new();
-        }
+        private EntityManager entityManager = EntityManager.GetInstance();
 
         // Singleton instance
         private static WaveManager instance = null;
@@ -112,24 +53,28 @@ namespace Gameplay.Wave
         // Add a wave to the queue
         public void AddWave(Wave wave)
         {
+            wave.GenerateWave();
             waves.Enqueue(wave);
         }
 
-        // Play the next wave in the queue
-        public void PlayNextWave()
+        // Play the next wave in the queue. Returns false if there is no wave to be played.
+        public bool PlayNextWave()
         {
-            PlayWave(GetNextWave());
+            return PlayWave(GetNextWave());
         }
 
         // Get the next wave in the queue and dequeue it
         public Wave GetNextWave()
         {
+            if (waves.Count == 0) {return null;}
             return waves.Dequeue();
         }
 
-        // Play a wave
-        public void PlayWave(Wave wave)
+        // Plays a wave, returns if the wave was played or not (if the wave was null)
+        public bool PlayWave(Wave wave)
         {
+            if (wave == null) {return false;}
+
             activeWave = wave;
 
             // initial spawns
@@ -142,6 +87,8 @@ namespace Gameplay.Wave
                 }
             }
             isPlaying = true;
+
+            return true;
         }
 
         // End the active wave
@@ -149,6 +96,7 @@ namespace Gameplay.Wave
         {
             activeWave = null;
             activeEntities.Clear();
+            enemiesToSpawn.Clear();
 
             if (isPlaying)
             {
@@ -193,6 +141,7 @@ namespace Gameplay.Wave
                 // bit of a crude way to implement spawn delays
                 if (enemiesToSpawn.Count > 0)
                 {
+                    //
                     for (int i = enemiesToSpawn.Count - 1; i >= 0; i--)
                     {
                         if (enemiesToSpawn[i] <= 0f)
@@ -225,31 +174,5 @@ namespace Gameplay.Wave
         {
             Tick();
         }
-    }
-
-    // WRAPPER
-    // it would be quite annoying to write out a bunch of weighted items and add the token cost on top
-    // wow this looks ugly, but it works
-    public class TokenedEntity : WeightedItem<EntityType>
-    {
-        private int tokenCost;
-
-        public EntityType GetEntity() {return GetItem();}
-        public int GetToken() {return tokenCost;}
-        public (EntityType entity, int token) Unwrap() {return (GetEntity(), GetToken());}
-
-        public TokenedEntity(EntityType entity, int tokenCost, double weight) : base(entity, weight)
-        {
-            if (tokenCost <= 0)
-            {
-                throw new Exception("Attempted to create a TokenedEntity with tokenCost <= 0 (Please rethink the token cost if you need it to be 0)");
-            }
-            this.tokenCost = tokenCost;
-        }
-    }
-    // This one makes sure you dont mix and match types. thats a big no no
-    public class WeightedRandomEntity : WeightedRandom<EntityType, TokenedEntity>
-    {
-        public WeightedRandomEntity(List<TokenedEntity> items = null) : base(items) {}
     }
 }

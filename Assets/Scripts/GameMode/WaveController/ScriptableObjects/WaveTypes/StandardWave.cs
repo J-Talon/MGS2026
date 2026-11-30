@@ -9,14 +9,11 @@ using Entities.Abstract;
 
 namespace Gameplay.Wave
 {
-    public class WaveQueue : Wave
+    // So it shows up in the Unity asset menu (wow)
+    [CreateAssetMenu(fileName = "NewStandardWave", menuName = "ScriptableObjects/Waves/Standard Wave")]
+    public class StandardWave : Wave
     {
         protected IGridSystemView gridManager;
-
-        public WaveQueue (WeightedRandomEntity weightedEntities, int tokens) : base(weightedEntities, tokens)
-        {
-            gridManager = GridManager.instance;
-        }
 
         public override (EntityType type, Vector2Int pos) GetNextSpawn()
         {
@@ -34,6 +31,7 @@ namespace Gameplay.Wave
         // This could be moved to the Grid Manager, however only this class needs it as of now so maybe not.
         private GridCell GetUnoccupiedEnemyCell()
         {
+            gridManager = GridManager.instance;
             var enemyBounds = gridManager.GetEnemyGridBounds();
             Vector2Int min = enemyBounds.min;
             Vector2Int max = enemyBounds.max;
