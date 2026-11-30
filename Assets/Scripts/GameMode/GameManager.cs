@@ -1,25 +1,30 @@
 // Authors: [Jacky, Jeremy, Mark]
 
 using Entities.Abstract;
+using Gameplay.Wave;
 using UnityEngine;
-using Event;
-using Gameplay.Wave; // remove this when level are implemented.
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
     private EntityManager entityManager;
-
-    // delete when level is implemented
-    WaveManager waveManager;
+    private WaveManager waveManager;
+    private LevelManager levelManager;
 
     void Start()
     {
+        if (instance == null)
+        {
+            instance = this;
+        }
+
+        levelManager = LevelManager.GetInstance();
+        waveManager = WaveManager.GetInstance();
         entityManager = EntityManager.GetInstance();
-        entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+        // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
-        entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
+        // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
 
         // AI moveset test
@@ -51,39 +56,13 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
-        // Test waves (THIS SHOULD ALL BE MANAGED BY A LEVEL MANAGER!!!)
-        waveManager = new WaveManager();
+        LevelData testLevelData = Resources.Load<LevelData>("Level/TestLevel/TestLevelData");
+        Level testLevel = new Level(testLevelData);
 
-        TokenedEntity UnitTestDodgeRow = new TokenedEntity(EntityType.UnitTestDodgeRow, 1, 10);
-        TokenedEntity UnitTestDodgeCol = new TokenedEntity(EntityType.UnitTestDodgeCol, 1, 10);
-        TokenedEntity UnitTestDodgeAll = new TokenedEntity(EntityType.UnitTestDodgeAll, 1, 10);
-        TokenedEntity UnitTestMoveInward = new TokenedEntity(EntityType.UnitTestMoveInward, 1, 10);
-        TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
-
-        WeightedRandomEntity weightedEntities = new WeightedRandomEntity();
-        weightedEntities.Add(UnitTestDodgeRow);
-        weightedEntities.Add(UnitTestDodgeCol);
-        weightedEntities.Add(UnitTestDodgeAll);
-        weightedEntities.Add(UnitTestMoveInward);
-        weightedEntities.Add(UnitTestBuddha);
-
-        WaveQueue myWave = new WaveQueue(weightedEntities, 5);
-
-        GameplayEvents.Level.waveEnded.AddEventListener(OnWaveEnded);
-
-        // This is kinda pointless but itll make sense with more than one wave
-        waveManager.AddWave(myWave);
-        waveManager.PlayNextWave();
+        levelManager.LoadAndStart(testLevel);
     }
 
-    // TESTING I will delete this when I or someone else implements levels
-    private void OnWaveEnded(System.ValueTuple _)
-    {
-        Debug.Log("Wave is over");
-    }
-
-    // TESTING I will delete this when I or someone else implements levels
-    private void Update()
+    void Update()
     {
         waveManager.Update();
     }
