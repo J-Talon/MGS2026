@@ -14,7 +14,7 @@ public class GameManager : MonoBehaviour
         entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
-        // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(4, 0, -1), false, 0f);
+        entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
 
         // AI moveset test
@@ -32,12 +32,19 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(9, 4, -1));
 
         // Test Unit with all behaviours
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 2, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 3, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 4, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 1, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(7, 1, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(8, 1, -1));
-        entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(9, 1, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 2, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 3, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 4, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 1, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(7, 1, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(8, 1, -1));
+        // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(9, 1, -1));
+
+        // Test Bullet Enemy
+        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(5, 3, -1));
+        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
+        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
+        entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
+
     }
 }
