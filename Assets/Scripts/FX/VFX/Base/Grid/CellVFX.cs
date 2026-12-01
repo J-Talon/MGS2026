@@ -1,3 +1,4 @@
+using FX_Manager.VFX.Base;
 using UnityEngine;
 
 /*
@@ -6,7 +7,7 @@ The vfx can only be played on the grid.
 (Stuff like decals, sprites...)
 @author Wilson (1oopy)
 */
-namespace FX_Manager.VFX.Base.Grid
+namespace FX.VFX.Base.Grid
 {
     public class CellVFX : VisualEffectBase
     {

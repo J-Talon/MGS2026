@@ -3,7 +3,7 @@
 //edited by - Jordan Nov 20, 2026
 
 using System;
-using Particle.Base;
+using FX.Particle.Base;
 using UnityEditor;
 using UnityEngine;
 

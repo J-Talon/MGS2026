@@ -1,9 +1,7 @@
-
 using System.Collections.Generic;
 using JetBrains.Annotations;
 
-
-namespace Particle.Base
+namespace FX.Particle.Base
 {
     
     /**

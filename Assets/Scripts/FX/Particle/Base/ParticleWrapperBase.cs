@@ -11,7 +11,7 @@ using UnityEngine;
  *
  * 
  */
-namespace Particle.Base
+namespace FX.Particle.Base
 {
     public abstract class ParticleWrapperBase : MonoBehaviour, IParticleWrapper
     {
@@ -43,10 +43,23 @@ namespace Particle.Base
             this.OnStop();
         }
         
+        
+        /**
+         *
+         * You can also use this to return this object to the manager
+         * 
+         */
+        public void Clear() {
+            ParticleManager.GetInstance().ReturnObject(this);
+        }
+
+
         /**
          * UNDER NO CIRCUMSTANCE should you call this function by itself.
          * Instead do ParticleManager.GetInstance().ReturnObject(particle) to stop the particle from playing
          * Doing this without returning the particle will cause it to not be properly tracked by the manager.
+         *
+         *You can also use the Clear() function above to return this particle to the manager
          * 
          */
         public void StopPlaying()
@@ -57,8 +70,14 @@ namespace Particle.Base
             gameObject.transform.localScale = Vector3.one;
 
         }
-
-
+        
+        
+        /**
+         *  use this function to set the parent of a particle object
+         *  so that the scale is preserved. Useful if you need particle objects to follow
+         *  their parent objects without wanting to call Update() every tick
+         *
+         */
         public void SetScaledParent(Transform parent)
         {
             Transform form = gameObject.transform;

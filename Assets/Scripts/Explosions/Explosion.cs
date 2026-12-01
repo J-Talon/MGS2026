@@ -3,8 +3,8 @@
 using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit;
+using FX.Particle.Base;
 using JetBrains.Annotations;
-using Particle.Base;
 using TMPro;
 using UnityEngine;
 // Range-based damage and debug visualization added by Daniel

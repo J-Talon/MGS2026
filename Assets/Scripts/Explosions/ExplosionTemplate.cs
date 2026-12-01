@@ -2,7 +2,7 @@
 // Acceptable. - Talon
 
 using Entities.Abstract;
-using Particle.Base;
+using FX.Particle.Base;
 using UnityEngine;
 
 namespace Explosions {
