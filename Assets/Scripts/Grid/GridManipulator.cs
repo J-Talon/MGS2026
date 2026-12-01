@@ -59,7 +59,6 @@ namespace Grid
         }
         
         
-        
         /**
          * @Author Marky
          *  Modified by Talon
@@ -70,23 +69,10 @@ namespace Grid
         public bool AdvanceTerritory(bool friendly, int columns)
         {
             int index = 0;
-            if (friendly) { 
-                while (_state.meridian < _state.PlayerCaptureLimit && index < columns)
-                {
-                    index++;
-                    _state.meridian += 1;
-                    SetColumnOwnership(_state.meridian, true);
-                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
-                }
-            }
-            else
-            {
-                while (_state.meridian >= _state.xMin && index < columns) {
-                    index++;
-                    SetColumnOwnership(_state.meridian, false);
-                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian - 1, false));
-                    _state.meridian -= 1;
-                }
+            while (index < columns) {
+                index++;
+                int? result = this.AdvanceTerritory(friendly);
+                if (!result.HasValue) break;
             }
             
             Redraw();
@@ -99,33 +85,43 @@ namespace Grid
          * Advance territory by 1 column
          * Returns the column that was terraformed, or null if none
          */
-        public int? AdvanceTerritory(bool friendly) {
+        public int? AdvanceTerritory(bool friendly)
+        {
+
+            if (_state.meridian < _state.xMin && !friendly) 
+                return null;
+
+            if (_state.meridian >= _state.xMax && friendly)
+                return null;
             
-            if (friendly) { 
-                if (_state.meridian < _state.PlayerCaptureLimit) {
-                    _state.meridian += 1;
-                    SetColumnOwnership(_state.meridian, true);
-                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
-                    return _state.meridian;
-                }
-            }
-            else
-            {
-                if (_state.meridian >= _state.xMin)
-                {
-                    int val = _state.meridian;
-                    SetColumnOwnership(_state.meridian, false);
-                    _state.meridian -= 1;
-                    GameplayEvents.Grid.GridTerraformEvent.CallEvent((val, _state.meridian, false));
-                    return val;
-                }
-            }
+            
+            int nextX = friendly ? _state.meridian + 1 : _state.meridian;
+            
+            
+            GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(nextX, null);
+            if (nextColumn == null)
+                throw new InvalidConstraintException("[GridManipulator] Tried to advance territory but column "+ nextX +" does not exist!");
 
-            return null;
+            if (nextColumn.GetCellType() == CellType.Immutable)
+                return null;
+
+            if (friendly) {
+                _state.meridian++;
+                SetColumnOwnership(nextX, true);
+                GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
+                return _state.meridian;
+            }
+            
+            int currentMeridian = _state.meridian;
+            SetColumnOwnership(nextX, false);
+            _state.meridian--;
+            GameplayEvents.Grid.GridTerraformEvent.CallEvent((currentMeridian, _state.meridian, false));
+            return nextX;
         }
+        
 
-        
-        
+
+
         /**
          * @author Talon J
          * Advances territory by 1 column, respecting chaining rules for cell types
