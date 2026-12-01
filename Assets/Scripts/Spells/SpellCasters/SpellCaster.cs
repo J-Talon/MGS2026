@@ -2,6 +2,7 @@
 //edited by Jordan - Nov 20, 2026
 //edited by Jordan - Nov 22, 2026
 //edited by Jordan - Nov 27, 2026
+//edited by Angad - Nov 29, 2026
 
 using Entities.Unit;
 using Event;
@@ -88,18 +89,18 @@ public abstract class SpellCaster : MonoBehaviour
     }
 
     //cast a spell from a deck
-    public void CastDeckSpell(int deckIndex)
+    public bool CastDeckSpell(int deckIndex)
     {
         //if player is not allowed to control their character at the moment, then no spell cast
         if (IsActionable() == false)
         {
-            return;
+            return false;
         }
 
         //deck on cooldown, no spell cast
         if (deckCooldowns[deckIndex] > 0f)
         {
-            return;
+            return false;
         }
 
         //grab the spell we gonna use
@@ -112,6 +113,7 @@ public abstract class SpellCaster : MonoBehaviour
         SetDeckCooldowns(spellCard, deckIndex);
 
         CastSpellCard(spellCard);
+        return true;
     }
 
     public void CastSpellCard(SpellCard spellCard)
