@@ -13,18 +13,12 @@ namespace Gameplay.Core
     public class WeightedRandom<T,R> where R : WeightedItem<T>
     {
         private readonly List<R> items;
-        private double totalWeight = 0;
         public int Count() {return items.Count;}
         public IReadOnlyList<R> GetItems() {return items;}
 
         public WeightedRandom(List<R> items = null)
         {
             this.items = items ?? new();
-
-            foreach (R item in this.items)
-            {
-                totalWeight += item.GetWeight();
-            }
         }
 
         // Add into the weighted random
@@ -33,14 +27,17 @@ namespace Gameplay.Core
             if (item == null) {return;}
 
             items.Add(item);
-            totalWeight += item.GetWeight();
-
         }
 
         public R GetNext(){
             if (items.Count == 0) {return default;}
 
-            double weight = totalWeight;
+            double totalWeight = 0;
+
+            foreach (R item in items)
+            {
+                totalWeight += item.GetWeight();
+            }
 
             for (int slot=0;slot<items.Count;slot++)
             {
@@ -49,12 +46,12 @@ namespace Gameplay.Core
                     continue;
 
                 // If the roll succeeds or this is the last item, return it
-                if (slot == items.Count - 1 || Random.Range(0f, 1f) * weight < itemWeight)
+                if (slot == items.Count - 1 || Random.Range(0f, 1f) * totalWeight < itemWeight)
                 {
                     return items[slot];
                 }
 
-                weight -= itemWeight;
+                totalWeight -= itemWeight;
             }
             return default;
         }
@@ -62,7 +59,12 @@ namespace Gameplay.Core
         public T GetNextItem(){
             if (items.Count == 0) {return default;}
 
-            double weight = totalWeight;
+            double totalWeight = 0;
+
+            foreach (R item in items)
+            {
+                totalWeight += item.GetWeight();
+            }
 
             for (int slot=0;slot<items.Count;slot++)
             {
@@ -71,12 +73,12 @@ namespace Gameplay.Core
                     continue;
 
                 // If the roll succeeds or this is the last item, return it
-                if (slot == items.Count - 1 || Random.Range(0f, 1f) * weight < itemWeight)
+                if (slot == items.Count - 1 || Random.Range(0f, 1f) * totalWeight < itemWeight)
                 {
                     return items[slot].GetItem();
                 }
 
-                weight -= itemWeight;
+                totalWeight -= itemWeight;
             }
             return default;
         }
