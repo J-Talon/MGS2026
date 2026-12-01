@@ -148,7 +148,7 @@ namespace Entities.Unit.Behaviour
 
                     // Execute the behaviour
                     hasExecuted = behaviour();
-                     Debug.Log($"Executed behaviour: {behaviour.Method.DeclaringType.Name}");
+                  //   Debug.Log($"Executed behaviour: {behaviour.Method.DeclaringType.Name}");
                     if (hasExecuted && action == BehaviourAction.Move) break; // if a movement successfully executed, don't tick the rest
                 }
                 if (hasExecuted && action == BehaviourAction.Move) break; // if a movement successfully executed, don't tick the rest
