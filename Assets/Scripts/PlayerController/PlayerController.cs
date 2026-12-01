@@ -5,14 +5,9 @@
 //edited by - Jordan Nov 08, 2026
 //edited by - Jordan Nov 20, 2026
 
-using System;
-using System.Runtime.CompilerServices;
-using Effect.EntityEffect;
-using Effect.GridEffect;
 using Event;
 
 using UnityEngine;
-using Entities.Spells;
 using Entities.Unit;
 
 /// <summary>

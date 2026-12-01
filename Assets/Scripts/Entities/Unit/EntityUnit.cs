@@ -1,6 +1,7 @@
 // Authors: [Jacky, Jeremy, Mark]
 // Added collectable entity check - Wilson October 26 2026
 
+using System;
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable;
@@ -55,12 +56,16 @@ namespace Entities.Unit
             gameObject.transform.position = gameObject.transform.position + (Vector3)deltaMovement;
         }
 
-        [CanBeNull]
+
         public GridCell GetCurrentCell()
         {
             Vector2 pos = gameObject.transform.position;
             Vector2Int rounded = Vector2Int.RoundToInt(pos);
-            return GridManager.instance.GetTileAtPosition(rounded);
+
+            GridCell cell = GridManager.instance.GetTileAtPosition(rounded);
+            if (cell == null)
+                throw new NullReferenceException("[EntityUnit] The referenced entity unit isn't on a grid cell!");
+            return cell;
         }
         
         public sealed override bool TakeDamage(float attackDamage) {
