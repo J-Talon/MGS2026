@@ -58,17 +58,37 @@ namespace Grid
         {
             return _state.Cells.GetValueOrDefault(position,null);
         }
+        
+        /*
+         * @Author Talon J
+         * Takes an index for the grid, 0 indexed to max - 1
+         * returns a grid cell or none for that grid index
+         */
+        [CanBeNull]
+        public GridCell GetTileByIndex(Vector2Int index)
+        {
+            int xRange = _state.xMax - _state.xMin;
+            int yRange = _state.yMax - _state.yMin;
+
+            if (index.x > xRange || index.y > yRange) 
+                return null;
+
+            if (index.x < 0 || index.y < 0)
+                return null;
+
+            int posX = index.x + _state.xMin;
+            int posY = index.y + _state.yMin;
+            
+            return GetTileAtPosition(new  Vector2Int(posX, posY));
+        }
+
+
 
 
         public IGridSystemControl GetManipulator() {
             return _manipulator;
         }
 
-        public GridState GetState()
-        {
-            return _state;
-        }
-        
 
         //todo replace with a call to entity manager instead as that is probably more robust than grid
         public List<(Vector2Int, EntityUnit)> FindAllEntities(Func<EntityUnit, bool> criteria) {

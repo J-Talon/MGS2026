@@ -11,6 +11,7 @@ using Event;
 using UnityEngine;
 using Entities.Unit;
 using Grid;
+using Particle.Base;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -127,7 +128,7 @@ public class PlayerController : MonoBehaviour
 
         movementCooldownTimer = parentUnit.GetMovementTickTimer();
         GridCell cell = parentUnit.GetCurrentCell();
-        
+
         if (cell != null)
             crosshairController.UpdatePosition(cell.GetCellPosition());
 
