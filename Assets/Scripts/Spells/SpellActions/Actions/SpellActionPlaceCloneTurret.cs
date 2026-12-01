@@ -9,12 +9,12 @@ public class SpellActionPlaceCloneTurret : SpellAction
 {
     public override void OnPerformAction()
     {
-        MakeTurret();
+        MakeCloneTurret();
         EndAction(); //set the finish flag
     }
 
     //make Turret
-    private void MakeTurret()
+    private void MakeCloneTurret()
     {
         IGridSystemView gridView = GridManager.instance;
         Vector2Int frontOfPlayer = Vector2Int.RoundToInt(castingData.spellCaster.transform.position) + Vector2Int.right;

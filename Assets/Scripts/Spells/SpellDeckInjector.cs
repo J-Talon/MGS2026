@@ -41,7 +41,15 @@ public class SpellDeckInjector : MonoBehaviour
                     new PlaceCloneTurretSettings(),
                     new WaitSettings(1.5f),
                 }
-            )   
+            ),
+
+            new SpellCard("TankTurret", SpellClass.Amorphophallus, new SpellCooldown(2f, 3f),
+                new List<ISpellActionSettings>
+                {
+                    new PlaceTankTurretSettings(),
+                    new WaitSettings(1.5f)
+                }
+            )
         }),
         
         //lazer deck
@@ -201,7 +209,7 @@ public class SpellDeckInjector : MonoBehaviour
     };
 
     //set the decks
-    void Start()
+    void Awake()
     {
         SpellCaster spellCaster = GetComponent<SpellCaster>();
         spellCaster.SetDeck(spellDecks);
