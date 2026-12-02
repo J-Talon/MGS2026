@@ -1,6 +1,6 @@
 using Effect.Abstract;
 using Entities.Unit;
-using Particle.Base;
+using FX.Particle.Base;
 using UnityEngine;
 
 namespace Effect.EntityEffect

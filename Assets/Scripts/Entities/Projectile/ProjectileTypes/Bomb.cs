@@ -3,8 +3,8 @@
 //edited by - Jordan Nov 20, 2026
 
 using System;
+using FX.Particle.Base;
 using Grid;
-using Particle.Base;
 using UnityEditor;
 using UnityEngine;
 

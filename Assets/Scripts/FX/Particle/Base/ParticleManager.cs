@@ -1,9 +1,7 @@
-
 using System.Collections.Generic;
 using JetBrains.Annotations;
 
-
-namespace Particle.Base
+namespace FX.Particle.Base
 {
     
     /**
@@ -186,7 +184,7 @@ namespace Particle.Base
 
             _reservePool.TryGetValue(assetPath, out List<ParticleWrapperBase> reserveList);
             if (reserveList == null)
-                throw new KeyNotFoundException("Particle "+assetPath+" could not be returned to object pool!");
+                throw new KeyNotFoundException("[ParticleManager] Particle "+assetPath+" could not be returned to object pool!");
                 
             reserveList.AddRange(list);
             

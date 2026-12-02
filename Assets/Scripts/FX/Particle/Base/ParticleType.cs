@@ -5,7 +5,7 @@ using UnityEngine;
 /*
  * @Author Talon J
  */
-namespace Particle.Base
+namespace FX.Particle.Base
 {
     public class ParticleType
     {

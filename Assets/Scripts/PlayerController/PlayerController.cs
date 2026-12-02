@@ -11,7 +11,6 @@ using Event;
 using UnityEngine;
 using Entities.Unit;
 using Grid;
-using Particle.Base;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -118,10 +117,6 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // // used to check whether the square tile is friendly
-        // Vector2Int currentPosition = Vector2Int.RoundToInt(parentUnit.GetPosition());
-        // Vector2Int newPosition = currentPosition + moveDir;
-
         bool result = parentUnit.TryMoving(moveDir);
         if (!result) return;
 
@@ -130,17 +125,7 @@ public class PlayerController : MonoBehaviour
         GridCell cell = parentUnit.GetCurrentCell();
 
         if (cell != null)
-            crosshairController.UpdatePosition(cell.GetCellPosition());
-
-
-        // IGridSystemView gridView = GridManager.instance;
-        // GridCell targetTile = gridView.GetTileAtPosition(newPosition);
-        // if (targetTile != null && targetTile.isFriendly)
-        // {
-        //     movementCooldownTimer = parentUnit.GetMovementTickTimer();
-        //     parentUnit.MoveUnitSnappy(newPosition - currentPosition); // Move the player to the new position
-        //     crosshairController.UpdatePosition(newPosition); // update the crosshair position
-        // }
+            crosshairController.Move(new Vector2Int(0, moveDir.y), cell.GetCellPosition());
 
     }
 
@@ -156,13 +141,13 @@ public class PlayerController : MonoBehaviour
     // Moves crosshair left
     public void OnCrosshairLeft(System.ValueTuple _)
     {
-        crosshairController.MoveOnRow(Vector2Int.left);
+        crosshairController.Move(Vector2Int.left, parentUnit.GetCurrentCell().GetCellPosition());
     }
 
     // Moves crosshair right
     private void OnCrosshairRight(System.ValueTuple _)
     {
-        crosshairController.MoveOnRow(Vector2Int.right);
+        crosshairController.Move(Vector2Int.right, parentUnit.GetCurrentCell().GetCellPosition());
     }
 
     //when a spell is cast
@@ -185,4 +170,9 @@ added the spellCast stuff, removed the temp SpellManager stuff
 ///
 Jordan Nov 08, 2026
 now has PlayerSpellCaster instead of SpellCaster. Nothing burger change
+
+
+Talon - Refactor VFX manager
+
+
 */

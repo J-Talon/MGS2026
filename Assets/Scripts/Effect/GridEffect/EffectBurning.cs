@@ -1,8 +1,8 @@
 using Effect.Abstract;
 using Effect.EntityEffect;
 using Entities.Unit;
+using FX.Particle.Base;
 using Grid;
-using Particle.Base;
 using UnityEngine;
 
 namespace Effect.GridEffect

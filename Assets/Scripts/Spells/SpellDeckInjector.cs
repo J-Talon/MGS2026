@@ -1,6 +1,7 @@
 //author - Jordan -> Nov 08, 2026
 
 using System.Collections.Generic;
+using Explosions;
 using UnityEngine;
 
 //temp thing to inject spells into the deck, and inject that deck into teh spellCaster
