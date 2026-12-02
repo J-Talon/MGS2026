@@ -2484,10 +2484,10 @@ GameObject:
   m_Component:
   - component: {fileID: 6571854831667963314}
   - component: {fileID: 5652794007415186738}
+  - component: {fileID: 3673833155432122050}
   - component: {fileID: 8421400081856566429}
   - component: {fileID: 6789947354520754724}
   - component: {fileID: 7748860191768406634}
-  - component: {fileID: 3673833155432122050}
   m_Layer: 5
   m_Name: WaveTransition
   m_TagString: Untagged
@@ -2550,6 +2550,18 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!225 &3673833155432122050
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6920739881298442781}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!114 &8421400081856566429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2622,18 +2634,6 @@ MonoBehaviour:
   rightButtonObj: {fileID: 1517800600016270936}
   returnButtonObj: {fileID: 4316621938497628577}
   detailsMenu: {fileID: 8219584982800786189}
---- !u!225 &3673833155432122050
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6920739881298442781}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1 &8041904484784656791
 GameObject:
   m_ObjectHideFlags: 0
