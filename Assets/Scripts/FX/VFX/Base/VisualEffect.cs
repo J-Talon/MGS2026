@@ -22,7 +22,7 @@ namespace FX.VFX.Base
         protected bool initialized;
         protected int vfxID;
 
-        private bool _playing;
+
         private static int _staticId = 0;
         
         private static int GenerateId()
@@ -44,21 +44,19 @@ namespace FX.VFX.Base
             this.vfxID = GenerateId();
             initialized = true;
         }
+        
+        
+        ///called when the effect is created, after all initialization is done
+        public virtual void OnPlay() { }
 
         
-        public void Play()
-        {
-            _playing = true;
-            OnPlay();
-        }
-        
-        
-        
+        ///just for the meantime, we'll destroy it
+        ///maybe we'll put it into a reserve pool in the future
         public void Stop()
         {
-            _playing = false;
             OnStop();
-            
+            VisualEffectsManager.GetInstance().Clear(this);
+            Destroy(gameObject);
         }
         
 
@@ -95,17 +93,15 @@ namespace FX.VFX.Base
         
         public int GetId() {return vfxID;}
         
-        public string GetVFXType() {return effectType;}
-     
+        public string GetAssetPath() {return effectType;}
         
-        protected virtual void Tick(){}
+        protected virtual void Tick() { }
         
-        protected abstract void OnPlay();
-        protected abstract void OnStop();
+        protected virtual void OnStop() { }
 
-        
-        
 
-        
+
+
+
     }
 }

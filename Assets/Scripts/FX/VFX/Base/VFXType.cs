@@ -57,6 +57,7 @@ namespace FX.VFX.Base
             VisualEffectsManager.GetInstance().StartTracking(wrapper);
             
             wrapper.Setup(this);
+            wrapper.OnPlay();
             
             return wrapper;
         }

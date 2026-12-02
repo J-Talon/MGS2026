@@ -16,14 +16,5 @@ namespace FX.VFX
     public class PersistentVFX : VisualEffect
     {
         
-        protected override void OnPlay()
-        {
-            gameObject.SetActive(true);
-        }
-
-        protected override void OnStop()
-        {
-            gameObject.SetActive(false);
-        }
     }
 }

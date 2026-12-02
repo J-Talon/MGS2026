@@ -29,7 +29,6 @@ namespace FX.VFX.Base
         // strings are the exception
         // - Talon
         
-        private readonly Dictionary<VFXType, Queue<VisualEffect>> _reservePool = new();
         private readonly Dictionary<int, VisualEffect> _activeEffects = new();
 
 
@@ -48,12 +47,7 @@ namespace FX.VFX.Base
         {
             _activeEffects.Add(effect.GetId(), effect);
         }
-
-        public void ReturnItem(VisualEffect effect) {
-            _activeEffects.Remove(effect.GetId());
-            
-        }
-
+        
 
         [CanBeNull]
         public VisualEffect GetById(int id)
@@ -61,11 +55,23 @@ namespace FX.VFX.Base
             return _activeEffects.GetValueOrDefault(id, null);
         }
 
+
+        public void Clear(VisualEffect effect) {
+            _activeEffects.Remove(effect.GetId());
+        }
+
+
         public void ClearByType(VFXType type)
         {
             
         }
 
+        
+        
+        
+        
+        
+        
 
 
         // Stealing doesn't necessarily mean it will fit your use case. Consider that before you
@@ -125,12 +131,12 @@ namespace FX.VFX.Base
         //     //disable and ensure it won't be removed on scene change, etc...
         //     vfx.gameObject.SetActive(false);
         //
-        //     if (_reservePool.ContainsKey(vfx.GetVFXType()) != true) //will have to instantiate the new dictionary element since it didn't exist in pool before 
+        //     if (_reservePool.ContainsKey(vfx.GetAssetPath()) != true) //will have to instantiate the new dictionary element since it didn't exist in pool before 
         //     {
-        //         _reservePool.Add(vfx.GetVFXType(), new Queue<VisualEffect>());
+        //         _reservePool.Add(vfx.GetAssetPath(), new Queue<VisualEffect>());
         //     }
         //
-        //     _reservePool[vfx.GetVFXType()].Enqueue(vfx); //add to pool
+        //     _reservePool[vfx.GetAssetPath()].Enqueue(vfx); //add to pool
         // }
 
         // To be called manually to unregister an effect (in the event it should be destroyed rather than be pooled)
