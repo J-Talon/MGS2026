@@ -6,6 +6,7 @@ using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable;
 using Entities.Unit.Behaviour.Interfaces;
+using Grid;
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -115,7 +116,7 @@ namespace Entities.Unit
             
             oldCell.EntityUnitLeave(); //unregister from old cell
 
-            CollectableEntity collectable = newCell.occupiedCollectable;
+            CollectableEntity collectable = newCell.OccupiedCollectable;
             if (collectable != null)
             {
                 collectable.OnInteract(this);

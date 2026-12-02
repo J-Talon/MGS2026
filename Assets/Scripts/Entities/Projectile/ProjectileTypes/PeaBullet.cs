@@ -3,6 +3,7 @@
 // I believe it was Samyat. - Talon. See Entity-Projectile Handling P2 from W4.
 
 using FX.Particle.Base;
+using Grid;
 using UnityEngine;
 
 namespace Entities.Projectile.ProjectileTypes

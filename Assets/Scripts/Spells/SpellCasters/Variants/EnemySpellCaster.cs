@@ -3,6 +3,7 @@
 
 using Entities.Unit;
 using System.Collections.Generic;
+using Grid;
 using UnityEngine;
 
 public class EnemySpellCaster : SpellCaster

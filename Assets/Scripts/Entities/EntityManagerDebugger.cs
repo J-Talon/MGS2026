@@ -17,15 +17,7 @@ namespace Entities
         {
             manager = EntityManager.GetInstance();
         }
-
-        // Update is called once per frame
-        void Update()
-        {
-            // if (Keyboard.current.pKey.wasReleasedThisFrame) //spawn a projectile to test
-            // {
-            //     manager.GetEntity(EntityType.ProjectileTestZiggedSmooth, Vector3.zero, true);
-            // }
-        }
+        
 
         /// <summary>
         /// TEMP Debug IMGUI

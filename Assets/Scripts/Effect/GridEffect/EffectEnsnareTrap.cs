@@ -1,9 +1,13 @@
 using Effect.Abstract;
 using Effect.EntityEffect;
 using Entities.Unit;
+using Grid;
 
 namespace Effect.GridEffect
 {
+    /*
+     *@author Talon J 
+     */
     public class EffectEnsnareTrap: Abstract.GridEffect {
 
         public EffectEnsnareTrap(GridCell affector, double duration, bool finite) : base(affector, duration, finite) { }

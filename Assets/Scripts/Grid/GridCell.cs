@@ -8,103 +8,104 @@ using Entities.Unit;
 using JetBrains.Annotations;
 using UnityEngine;
 
-/// </summary>
-/// This script manages a single cell in the grid system.
-/// It holds properties related to the cell's state.
-/// </summary>
-public class GridCell : MonoBehaviour
+namespace Grid
 {
-    [CanBeNull] public EntityUnit occupiedUnit { get; private set; }
-    [CanBeNull] public CollectableEntity occupiedCollectable { get; private set; }
-
-    public bool isOccupied = false;
-    public bool isFriendly = false;
-    private Vector2Int cellPosition;
-
-    private LocalizedEffectManager<GridEffect> _effectManager;
-    
-    
-    // Plain colors for different states of the cell. Mainly for testing purposes. Can be removed later when we have proper textures.
-    private Color friendlyColor = Color.green;
-    private Color friendlyOffsetColor = new Color(0f, 0.5f, 0f, 1f);
-    private Color enemyColor = new Color(0.41f, 0.31f, 0.39f, 1f);
-    private Color enemyOffsetColor = new Color(0.28f, 0.20f, 0.25f, 1f);
-    //private Color enemyOffsetColor = new Color(0.75f, 0.63f, 0.72f, 1f);
-    
-    public Color GetFriendlyColor() { return friendlyColor; }
-    public void SetFriendlyColor(Color value) { friendlyColor = value; }
-    public Color GetEnemyColor() { return enemyColor; }
-    public void SetEnemyColor(Color value) { enemyColor = value; }
-
-    // References to textures and sprite renderer for visual representation
-    public Texture2D friendlyTexture;
-    public Texture2D enemyTexture;
-
-    // Reference to the SpriteRenderer component for updating the cell's appearance
-    public SpriteRenderer spriteRenderer;
-    
-    // Setter/Getters
-    public bool GetIsOccupied() { return isOccupied; }
-    public bool GetIsFriendly() { return isFriendly; }
-    public Vector2Int GetCellPosition() { return cellPosition; }
-    public void SetCellPosition(Vector2Int value) { cellPosition = value; }
-
-    
-    private void Awake() {
-        _effectManager = new LocalizedEffectManager<GridEffect>();
-    }
-
-    private void FixedUpdate() {
-        _effectManager.Tick(Time.deltaTime);
-    }
-
-    public bool AddEffect(GridEffect effect) {
-        return _effectManager.AddEffect(effect);
-    }
-
-    /// <summary>
-    /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
-    /// </summary>
-    /// <param name="isOffset">Indicates whether the cell is offset.</param>
-    public void UpdateTexture(bool isOffset)
+    /// This script manages a single cell in the grid system.
+    /// It holds properties related to the cell's state.
+    public class GridCell : MonoBehaviour
     {
-        if (isFriendly)
-            spriteRenderer.color = isOffset ? friendlyOffsetColor : friendlyColor;
-        else
-            spriteRenderer.color = isOffset ? enemyOffsetColor : enemyColor;
-    }
+        [CanBeNull] public EntityUnit OccupiedUnit { get; private set; }
+        [CanBeNull] public CollectableEntity OccupiedCollectable { get; private set; }
 
-    /// <summary>
-    /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
-    /// </summary>
-    public void EntityUnitOccupy(EntityUnit unit)
-    {
-        //(Talon J) effect system
-        _effectManager.EffectCallback((effect) => effect.OnEntityEnter(unit));
+        public bool isOccupied = false;
+        public bool isFriendly = false;
+        private Vector2Int cellPosition;
+
+        private LocalizedEffectManager<GridEffect> _effectManager;
+    
+    
+        // Plain colors for different states of the cell. Mainly for testing purposes. Can be removed later when we have proper textures.
+        private Color friendlyColor = Color.green;
+        private Color friendlyOffsetColor = new Color(0f, 0.5f, 0f, 1f);
+        private Color enemyColor = new Color(0.41f, 0.31f, 0.39f, 1f);
+        private Color enemyOffsetColor = new Color(0.28f, 0.20f, 0.25f, 1f);
+        //private Color enemyOffsetColor = new Color(0.75f, 0.63f, 0.72f, 1f);
+    
+        public Color GetFriendlyColor() { return friendlyColor; }
+        public void SetFriendlyColor(Color value) { friendlyColor = value; }
+        public Color GetEnemyColor() { return enemyColor; }
+        public void SetEnemyColor(Color value) { enemyColor = value; }
+
+        // References to textures and sprite renderer for visual representation
+        public Texture2D friendlyTexture;
+        public Texture2D enemyTexture;
+
+        // Reference to the SpriteRenderer component for updating the cell's appearance
+        public SpriteRenderer spriteRenderer;
+    
+        // Setter/Getters
+        public bool GetIsOccupied() { return isOccupied; }
+        public bool GetIsFriendly() { return isFriendly; }
+        public Vector2Int GetCellPosition() { return cellPosition; }
+        public void SetCellPosition(Vector2Int value) { cellPosition = value; }
+
+    
+        private void Awake() {
+            _effectManager = new LocalizedEffectManager<GridEffect>();
+        }
+
+        private void FixedUpdate() {
+            _effectManager.Tick(Time.deltaTime);
+        }
+
+        public bool AddEffect(GridEffect effect) {
+            return _effectManager.AddEffect(effect);
+        }
+
+        /// <summary>
+        /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
+        /// </summary>
+        /// <param name="isOffset">Indicates whether the cell is offset.</param>
+        public void UpdateTexture(bool isOffset)
+        {
+            if (isFriendly)
+                spriteRenderer.color = isOffset ? friendlyOffsetColor : friendlyColor;
+            else
+                spriteRenderer.color = isOffset ? enemyOffsetColor : enemyColor;
+        }
+
+        /// <summary>
+        /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
+        /// </summary>
+        public void EntityUnitOccupy(EntityUnit unit)
+        {
+            //(Talon J) effect system
+            _effectManager.EffectCallback((effect) => effect.OnEntityEnter(unit));
         
-        occupiedUnit = unit;
-        isOccupied = true;
-    }
+            OccupiedUnit = unit;
+            isOccupied = true;
+        }
 
-    /// <summary>
-    /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
-    /// </summary>
-    public void EntityUnitLeave()
-    {
-        //(Talon J) effect system
-        _effectManager.EffectCallback((effect) => effect.OnEntityLeave(occupiedUnit));
+        /// <summary>
+        /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
+        /// </summary>
+        public void EntityUnitLeave()
+        {
+            //(Talon J) effect system
+            _effectManager.EffectCallback((effect) => effect.OnEntityLeave(OccupiedUnit));
         
-        occupiedUnit = null;
-        isOccupied = false;
-    }
+            OccupiedUnit = null;
+            isOccupied = false;
+        }
 
-    public void CollectableOccupy(CollectableEntity collectable)
-    {
-        occupiedCollectable = collectable;
-    }
+        public void CollectableOccupy(CollectableEntity collectable)
+        {
+            OccupiedCollectable = collectable;
+        }
 
-    public void CollectableDespawn()
-    {
-        occupiedCollectable = null;
+        public void CollectableDespawn()
+        {
+            OccupiedCollectable = null;
+        }
     }
 }
