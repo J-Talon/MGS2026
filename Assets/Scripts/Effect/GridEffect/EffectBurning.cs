@@ -1,11 +1,16 @@
 using Effect.Abstract;
 using Effect.EntityEffect;
 using Entities.Unit;
+using Grid;
 using Particle.Base;
 using UnityEngine;
 
 namespace Effect.GridEffect
 {
+    /*
+     *@author Talon J
+     * 
+     */
     public class EffectBurning: Abstract.GridEffect
     {
 

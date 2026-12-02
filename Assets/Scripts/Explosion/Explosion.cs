@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit;
+using Grid;
 using JetBrains.Annotations;
 using Particle.Base;
 using UnityEngine;
@@ -86,7 +87,7 @@ public class Explosion
         Units.Clear();
         foreach (GridCell cell in Cells)
         {
-            EntityUnit unit = cell.occupiedUnit;
+            EntityUnit unit = cell.OccupiedUnit;
             if (unit == null) continue;
             if (Source != null && !Source.IsHostile(unit)) continue;
             Units.Add(unit);

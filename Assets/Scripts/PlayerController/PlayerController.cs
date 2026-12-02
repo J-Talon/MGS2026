@@ -5,15 +5,13 @@
 //edited by - Jordan Nov 08, 2026
 //edited by - Jordan Nov 20, 2026
 
-using System;
-using System.Runtime.CompilerServices;
-using Effect.EntityEffect;
-using Effect.GridEffect;
+
 using Event;
 
 using UnityEngine;
-using Entities.Spells;
 using Entities.Unit;
+using Grid;
+using Particle.Base;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.

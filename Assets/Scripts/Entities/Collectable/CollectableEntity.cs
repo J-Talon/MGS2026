@@ -2,6 +2,7 @@ using Entities.Abstract;
 using Entities.Collectable.Behaviour;
 using Entities.Collectable.Interfaces;
 using Entities.Unit;
+using Grid;
 using UnityEngine;
 
 // A collectable entity.
@@ -28,7 +29,7 @@ namespace Entities.Collectable
             }
 
             // occupy cell
-            if (cell.occupiedCollectable == null)
+            if (cell.OccupiedCollectable == null)
             {
                 cell.CollectableOccupy(this);
             } 

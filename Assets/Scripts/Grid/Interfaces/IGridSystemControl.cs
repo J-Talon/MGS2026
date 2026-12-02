@@ -1,4 +1,7 @@
 // Authors: [Jacky, Jeremy, Mark]
+
+using System;
+using Grid;
 using UnityEngine;
 
 /// <summary>
@@ -8,7 +11,7 @@ using UnityEngine;
 public enum GridSide
 {
     Left,
-    Right
+    Right,
 }
 
 /// <summary>
@@ -20,21 +23,27 @@ public enum GridRowSide
     Bottom
 }
 
+
 public interface IGridSystemControl
 {
-    void SingleColControlUpdate(bool friendly = true);
+    
+    
+    bool AdvanceTerritory(bool friendly, int columns);
+
+    
+    //advances territory by 1 column respecting chaining grid types
+    bool RespectfulAdvanceTerritory(bool friendly);
 
     /// <summary>
     /// Add a new column to the grid.
     /// </summary>
-    /// <param name="side">The side of the grid to add the column to.</param>
-    void AddGridColumn(GridSide side);
+    void AddGridColumn(GridSide side, int terraformCost, CellType cellType);
 
     /// <summary>
     /// Remove a column from the grid.
     /// </summary>
     /// <param name="side">The side of the grid to remove the column from.</param>
-    void RemoveGridColumn(GridSide side);
+    bool RemoveGridColumn(GridSide side);
 
     /// <summary>
     /// Add a new row to the grid.
@@ -46,5 +55,5 @@ public interface IGridSystemControl
     /// Remove a row from the grid.
     /// </summary>
     /// <param name="side">The side of the grid to remove the row from.</param>
-    void RemoveGridRow(GridRowSide side);
+    bool RemoveGridRow(GridRowSide side);
 }

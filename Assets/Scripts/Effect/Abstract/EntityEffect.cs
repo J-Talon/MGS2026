@@ -1,10 +1,14 @@
 using Entities.Abstract;
 using Entities.Unit;
+using Grid;
 using JetBrains.Annotations;
 using UnityEngine;
 
 namespace Effect.Abstract
 {
+    /*
+     * @author Talon J
+     */
     public abstract class EntityEffect : Effect
     {
         

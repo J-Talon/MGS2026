@@ -48,13 +48,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2154023868808182573, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
+      propertyPath: m_SortingOrder
+      value: 99
+      objectReference: {fileID: 0}
     - target: {fileID: 2772762615171163739, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: m_Name
       value: ParticleDebugSquare
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.separateAxes
@@ -78,15 +82,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].time
-      value: 0.14405374
+      value: 0.0820109
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].time
-      value: 0.5962385
+      value: 0.14733845
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].value
-      value: 0.35110712
+      value: 0.5203347
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].value
@@ -97,12 +101,20 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].inSlope
+      value: -2.9124482
+      objectReference: {fileID: 0}
+    - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inSlope
-      value: -4.1929045
+      value: -6.417715
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].inSlope
-      value: -0.28784788
+      value: -5.1155205
+      objectReference: {fileID: 0}
+    - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].outSlope
+      value: -2.9124482
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
@@ -110,15 +122,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].outSlope
-      value: -4.1929045
+      value: -6.417715
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].inWeight
-      value: 0.32966754
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].outSlope
-      value: -0.28784788
+      value: -5.1155205
+      objectReference: {fileID: 0}
+    - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[0].outWeight
+      value: 0.9095186
+      objectReference: {fileID: 0}
+    - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].outWeight
+      value: 0.81419873
       objectReference: {fileID: 0}
     - target: {fileID: 7577199323669138850, guid: dc2101158f78434f3ad17dda3fe517db, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[2].outWeight
