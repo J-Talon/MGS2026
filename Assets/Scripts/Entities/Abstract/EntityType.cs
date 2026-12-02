@@ -1,5 +1,6 @@
 using System.IO;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Projectile;
 using Entities.Unit;
 using UnityEngine;

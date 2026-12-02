@@ -4,6 +4,7 @@
 
 using Effect.Abstract;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Unit;
 using JetBrains.Annotations;
 using UnityEngine;

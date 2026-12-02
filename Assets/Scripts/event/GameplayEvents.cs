@@ -1,4 +1,5 @@
 using System;
+using Entities.Collectable.Base;
 using Grid;
 using UnityEngine;
 namespace Event
@@ -22,6 +23,26 @@ namespace Event
             public static readonly EventDispatcher<int> spellPressed = new EventDispatcher<int>();
 
             public static readonly EventDispatcher<ValueTuple> spawnTurretPressed = new EventDispatcher<ValueTuple>();
+        }
+
+
+        //call it entity events rather than entity just for clarity
+        public static class EntityEvents {
+            
+            //called immediately before 
+            public static readonly EventDispatcher<(PlayerController, CollectableEntity)> CollectablePickupEvent = new EventDispatcher<(PlayerController, CollectableEntity)>();
+            
+            //called after
+            //params: PlayerController c, int a, int b
+            //-> a: the amount added
+            //-> b: the new chlorophyll balance the player has
+            public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllIncreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
+            
+            //params: PlayerController c, int a, int b
+            //-> a: the amount removed
+            //-> b: the new chlorophyll balance the player has
+            public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllDecreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
+            
         }
 
         /// <summary>

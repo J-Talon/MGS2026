@@ -10,6 +10,9 @@ namespace Entities.Projectile
     /// </summary>
     public class EntityProjectile : Abstract.Entity, IProjectileMoveGrid, IProjectileMoveSmooth
     {
+        
+        
+        [field: SerializeField] protected float damage = 10f;
         /// <summary>
         /// Implementation of continuous movement
         /// </summary>

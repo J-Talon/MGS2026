@@ -5,6 +5,7 @@ using System;
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Unit.Behaviour.Interfaces;
 using Grid;
 using JetBrains.Annotations;
@@ -15,7 +16,7 @@ namespace Entities.Unit
     /// <summary>
     /// Base unit class. Will make use of composition for specific behaviours
     /// </summary>
-    public class EntityUnit : Abstract.Entity, IUnitMoveSnappy, IUnitMoveSmooth, IUnitFire
+    public class EntityUnit : Entity, IUnitMoveSnappy, IUnitMoveSmooth, IUnitFire
     {
         //(Talon J) effect system
         protected LocalizedEffectManager<EntityEffect> effectManager;
@@ -117,9 +118,8 @@ namespace Entities.Unit
             oldCell.EntityUnitLeave(); //unregister from old cell
 
             CollectableEntity collectable = newCell.OccupiedCollectable;
-            if (collectable != null)
-            {
-                collectable.OnInteract(this);
+            if (collectable != null) {
+                collectable.OnGridEnter(this);
             }
             
             newCell.EntityUnitOccupy(this); //register self to new cell

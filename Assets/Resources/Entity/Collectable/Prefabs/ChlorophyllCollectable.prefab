@@ -10,10 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2709714934540238264}
   - component: {fileID: -9016523079888146811}
-  - component: {fileID: 7024208239768173919}
-  - component: {fileID: 6430429853897069913}
+  - component: {fileID: 4251681713030487241}
   m_Layer: 0
-  m_Name: TestCollectable
+  m_Name: ChlorophyllCollectable
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92,7 +91,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &7024208239768173919
+--- !u!114 &4251681713030487241
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -101,30 +100,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 4352979034981964772}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c35a7a71f74d5fa4c97f77fdc7c5a01b, type: 3}
+  m_Script: {fileID: 11500000, guid: e5a43ccf468040369e70aac26344718e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CollectableEntity
-  isInvulnerable: 1
-  isFriendly: 1
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Collectable.CollectableChlorophyll
+  isInvulnerable: 0
+  isFriendly: 0
   isAlive: 1
   isPlayer: 0
   maxHealth: 100
-  damage: 10
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 1
   currentHealth: 0
   spawnTime: 0
---- !u!114 &6430429853897069913
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4352979034981964772}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 11ba3839dc6c73244a1de6b08d9177f0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChlorophyllUp
-  chloroGain: 10
+  value: 10

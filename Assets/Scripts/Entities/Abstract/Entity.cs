@@ -28,7 +28,6 @@ namespace Entities.Abstract
 
         [Header("Stats")]
         [field: SerializeField] protected float maxHealth = 100;
-        [field: SerializeField] protected float damage = 10f;
         [field: SerializeField] protected float speed = 1f;
         [field: SerializeField] protected float maxLifeSpan = 0f; // 0 means infinite lifespan
         [field: SerializeField] protected float movementTickTimer = 1f;
@@ -46,16 +45,18 @@ namespace Entities.Abstract
         // SG: are these necessary for properties with a setter?
         // Setters and Getters for encapsulation
         public void SetIsFriendly(bool value) { isFriendly = value; }
-        public void SetEntityType(EntityType type) { entityType = type; }
+
+        [Obsolete("DO NOT SET THE ENTITY TYPE. THIS WILL CAUSE UNTOLD ISSUES")]
+        public void SetEntityType(EntityType type)
+        {
+            throw new InvalidOperationException("NO");
+            entityType = type;
+        }
+        
+        
         public EntityType GetEntityType() { return entityType; }
         public bool GetIsFriendly() { return isFriendly; }
         public void SetMaxLifeSpan(float value) { maxLifeSpan = value; }
-        
-        [Obsolete("Do not use this to check if something is a player. Check the entity type instead. - Talon")]
-        public bool GetIsPlayer() { return isPlayer; }
-        
-        [Obsolete("Do not use this to check if something is a player. Check the entity type instead. - Talon")]
-        public void SetIsPlayer(bool value) { isPlayer = value; }
         
         
         public void SetSpeed(float value) { speed = value; }

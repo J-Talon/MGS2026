@@ -20,14 +20,40 @@ public class PlayerController : MonoBehaviour
 {
     protected EntityUnit parentUnit;
     protected CrosshairController crosshairController;
-    public Vector2Int GetCrosshairPosition() { return crosshairController.GetPosition(); }
+
+    //if we had a dedicated player class I'd put it there instead
+    //but we don't. so...
+    private int chlorophyll;
+    
     private float movementCooldownTimer = 0f; //a timer that actually keeps track of the remaining time before the next movement
     private PlayerSpellCaster spellCaster;
 
+
+    public Vector2Int GetCrosshairPosition() {
+        return crosshairController.GetPosition();
+    }
+
+    public void AddChlorophyll(int addition) {
+        chlorophyll += addition;
+    }
+
+    public void SubtractChlorophyll(int sub) {
+        chlorophyll -= sub;
+    }
+
+    public int GetChlorophyll() {
+        return chlorophyll;
+    }
+
+
+
+    //------------------------------------------------------------------------------------------------------------------
+    
     public void Awake()
     {
         spellCaster = GetComponent<PlayerSpellCaster>();
         crosshairController = new CrosshairController(new Vector2(5, 0));
+        chlorophyll = 0;
     }
 
     void Start()
