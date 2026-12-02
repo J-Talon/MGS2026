@@ -11,7 +11,13 @@ GameObject:
   - component: {fileID: 5071743001550006925}
   - component: {fileID: 5353037503270121729}
   - component: {fileID: 8051601326255769950}
-  - component: {fileID: 625528679891546255}
+  - component: {fileID: -3092821367994768488}
+  - component: {fileID: -4695239718936017463}
+  - component: {fileID: -4781805510172587726}
+  - component: {fileID: -5467358377014903020}
+  - component: {fileID: -3413480964765660245}
+  - component: {fileID: 6292062828069911767}
+  - component: {fileID: 2980634009470199519}
   m_Layer: 0
   m_Name: UnitTestDemon
   m_TagString: Untagged
@@ -108,16 +114,53 @@ MonoBehaviour:
   isFriendly: 0
   isAlive: 1
   isPlayer: 0
-  isHoldingBoomerang: 1
   maxHealth: 100
   damage: 10
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 1
-  behaviourProficiency: 1
   currentHealth: 0
   spawnTime: 0
---- !u!114 &625528679891546255
+  target: {fileID: 0}
+--- !u!114 &-3092821367994768488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08685c5324302f42942062c74d43edd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySpellCaster
+  spellCaster: {fileID: 0}
+--- !u!114 &-4695239718936017463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd9c5dd866446894a9dbc8c168d88e40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellDeckInjector
+--- !u!114 &-4781805510172587726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e545b4f7b732244aa0deb6d570757b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Movement.BehaviourTargetRow
+  Proficiency: 0.8
+--- !u!114 &-5467358377014903020
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -128,6 +171,53 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6a5c352209b4246a682fc792fdf726, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyRandomMovement
-  behaviourType: 1
-  behaviourPriority: 2
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Movement.BehaviourRandomMove
+  Proficiency: 0.5
+--- !u!114 &-3413480964765660245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 631519a82af251b4780e755125c94ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Attack.BehaviourFireLaser
+  Proficiency: 0.2
+  horizontalAttackRange: 10
+  verticalAttackRange: 10
+  attackCooldown: 4
+--- !u!114 &6292062828069911767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4e61a845fc2f6c41b61cf7d4ec6248d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Attack.BehaviourFireBomb
+  Proficiency: 0.4
+  horizontalAttackRange: 10
+  verticalAttackRange: 10
+  attackCooldown: 2
+--- !u!114 &2980634009470199519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447654008913998862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3aeec5f2b0f9174fa673fcae0563ad3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Attack.BehaviourFireShot
+  Proficiency: 0.5
+  horizontalAttackRange: 10
+  verticalAttackRange: 10
+  attackCooldown: 1

@@ -107,6 +107,7 @@ public class WaveTransitionMenu : BaseMenu
     //on every close
     protected override void OnClose()
     {
+        Debug.Log("wave menu clsoie ");
         if (isDetailsOpen) //closing only details menu
         {
             detailsMenu.SetActive(false);

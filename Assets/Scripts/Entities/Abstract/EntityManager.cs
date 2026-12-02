@@ -1,3 +1,7 @@
+//who the fuck authored this file?
+//edited by Jordan - November 20, 2026
+//eduted by Angad - November 28, 2026
+
 using System.Collections.Generic;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -25,10 +29,12 @@ namespace Entities.Abstract
         private readonly Dictionary<int, Entity> _activeEntities;
         private readonly Dictionary<int, Entity> players;
         private readonly Dictionary<int, Entity> enemyUnits;
+        private readonly Dictionary<int, Entity> turrets;
 
         // Getters
         public IReadOnlyCollection<Entity> GetPlayers() { return players.Values; }
         public IReadOnlyCollection<Entity> GetEnemyUnits() { return enemyUnits.Values; }
+        public IReadOnlyCollection<Entity> GetTurrets() { return turrets.Values; }
 
         private EntityManager()
         {
@@ -36,6 +42,7 @@ namespace Entities.Abstract
             _activeEntities = new Dictionary<int, Entity>();
             players = new Dictionary<int, Entity>();
             enemyUnits = new Dictionary<int, Entity>();
+            turrets = new Dictionary<int, Entity>();
         }
 
         /// <summary>
@@ -109,16 +116,18 @@ namespace Entities.Abstract
             { //can remove from pool, reset to original state and return it
                 entity = _reservePool[type].Dequeue();
                 entity.ResetToOriginal();
+                entity.SetIsFriendly(isFriendly);
                 entity.gameObject.SetActive(true);
 
                 //resets entity in new position
                 entity.transform.position = position;
             }
 
-            //Debug.Log("adding " + entity.GetEntityID());
+            //Debug.Log("adding " + entity.GetEntityType());
             _activeEntities.Add(entity.GetEntityID(), entity); //add to active dictionary for tracking
             if (type == EntityType.Player) players.Add(entity.GetEntityID(), entity); // for tracking references to players
             if (type.GetEntityClassification() == EntityClassification.Unit && !entity.GetIsFriendly()) enemyUnits.Add(entity.GetEntityID(), entity);
+            if (type.GetEntityClassification() == EntityClassification.Unit && entity.GetIsFriendly() && type != EntityType.Player) turrets.Add(entity.GetEntityID(), entity);
             return entity;
         }
 
@@ -140,6 +149,7 @@ namespace Entities.Abstract
             _activeEntities.Remove(entity.GetEntityID()); //remove from active dictionary
             players.Remove(entity.GetEntityID()); // remove from players dictionary if it is a player entity
             enemyUnits.Remove(entity.GetEntityID());
+            turrets.Remove(entity.GetEntityID());
 
             //disable and ensure it won't be removed on scene change, etc...
             entity.gameObject.SetActive(false);
@@ -160,8 +170,18 @@ namespace Entities.Abstract
             _activeEntities.Remove(entity.GetEntityID());
             players.Remove(entity.GetEntityID()); // remove from players dictionary if it is a player entity
             enemyUnits.Remove(entity.GetEntityID());
+            turrets.Remove(entity.GetEntityID());
         }
 
         #endregion Pooling
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Nov 20, 2026
+when reusing pooled entities, allegiance wasnt touched, now it is changed to what it should be with a SetIsFriendly
+
+*/
