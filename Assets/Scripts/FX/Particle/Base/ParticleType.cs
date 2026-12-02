@@ -35,9 +35,16 @@ namespace FX.Particle.Base
         public string GetAssetPath() {
             return _assetPath;
         }
-        
-        
-        
+
+
+        public ParticleWrapperBase Play(Vector3 position) {
+            return this.Play(position.x, position.y, position.z, Quaternion.identity);
+        }
+
+        public ParticleWrapperBase Play(Vector2 position) {
+            return this.Play(position.x, position.y, -1, Quaternion.identity);
+        }
+
         /**
          *
          * Creates a new particle at a given location
@@ -125,6 +132,8 @@ namespace FX.Particle.Base
         public static readonly ParticleType FIRE = new ParticleType("VFX/Particle/ParticleFireRepeat");
 
         public static readonly ParticleType DEBUG = new ParticleType("VFX/Particle/ParticleDebugSquare");
+
+        public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticlePoof");
         
 
         //particle system that plays indefinitely

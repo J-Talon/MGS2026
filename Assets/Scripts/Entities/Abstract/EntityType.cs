@@ -112,13 +112,12 @@ namespace Entities.Abstract
             new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Unit);
 
         // Example of a predefined projectile type. You can add more as needed.
-        public static readonly EntityType ProjectileTestLinearGrid =
-            new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearGrid", EntityClassification.Projectile);
-
-        //public static readonly EntityType ProjectileTestLinearSmooth = new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearSmooth", EntityClassification.Projectile);
-        // public static readonly EntityType ProjectileTestZiggedGrid = new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedGrid", EntityClassification.Projectile);
-        public static readonly EntityType ProjectileTestZiggedSmooth =
-            new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedSmooth", EntityClassification.Projectile);
+        // public static readonly EntityType ProjectileTestLinearGrid =
+        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearGrid", EntityClassification.Projectile);
+        //
+        //
+        // public static readonly EntityType ProjectileTestZiggedSmooth =
+        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedSmooth", EntityClassification.Projectile);
 
         public static readonly EntityType ProjectilePea =
             new EntityType("Entity/Spells/Pea", EntityClassification.Projectile);
@@ -131,7 +130,7 @@ namespace Entities.Abstract
         //public static readonly EntityType ProjectileBoomerang = new EntityType("Entity/Spells/Boomerang", EntityClassification.Projectile);
 
         // Example of predefined collectable type.
-        public static readonly EntityType CollectableTest = new EntityType("Entity/Collectable/Prefabs/TestCollectable",
+        public static readonly EntityType Chlorophyll = new EntityType("Entity/Collectable/Prefabs/ChlorophyllCollectable",
             EntityClassification.Collectable);
     }
 }

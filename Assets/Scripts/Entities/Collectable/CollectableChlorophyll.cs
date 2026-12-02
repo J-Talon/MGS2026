@@ -14,6 +14,9 @@ namespace Entities.Collectable
         
         public override void OnGridEnter(Entity entity)
         {
+            if (!isAlive)
+                return;
+                
             if (entity.GetEntityType() != EntityType.Player)
                 return;
             
@@ -28,7 +31,8 @@ namespace Entities.Collectable
             
             controller.AddChlorophyll(value);
             GameplayEvents.EntityEvents.ChlorophyllIncreaseEvent.CallEvent((controller, value, controller.GetChlorophyll()));
-            this.Die();
+            ParticleType.POOF.Play(this.transform.position);
+            DespawnFull();
         }
         
         public void SetValue(int val) {

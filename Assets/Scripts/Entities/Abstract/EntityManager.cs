@@ -118,6 +118,7 @@ namespace Entities.Abstract
                 entity.ResetToOriginal();
                 entity.SetIsFriendly(isFriendly);
                 entity.gameObject.SetActive(true);
+                entity.SetAlive(true);
 
                 //resets entity in new position
                 entity.transform.position = position;
@@ -146,13 +147,21 @@ namespace Entities.Abstract
         /// <param name="entity"></param>
         public void ReturnEntity(Entity entity)
         {
-            _activeEntities.Remove(entity.GetEntityID()); //remove from active dictionary
-            players.Remove(entity.GetEntityID()); // remove from players dictionary if it is a player entity
-            enemyUnits.Remove(entity.GetEntityID());
-            turrets.Remove(entity.GetEntityID());
+            int id = entity.GetEntityID();
+            bool result;
+            result = _activeEntities.Remove(id); //remove from active dictionary
+            result = result || players.Remove(id); // remove from players dictionary if it is a player entity
+            result = result || enemyUnits.Remove(id);
+            result = result || turrets.Remove(id);
+
+            if (!result) {
+                Debug.LogWarning("[EntityManager] Entity "+ entity.GetEntityType().GetAssetPath() +" with id "+id +" was not found in the active entity pool." +
+                                 " You might have a stray entity that is being acted upon even though it's not active.");
+            }
 
             //disable and ensure it won't be removed on scene change, etc...
             entity.gameObject.SetActive(false);
+            entity.SetAlive(false);
 
             if (_reservePool.ContainsKey(entity.GetEntityType()) != true) //will have to instantiate the new dictionary element since it didn't exist in pool before 
             {

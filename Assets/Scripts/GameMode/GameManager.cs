@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
     {
         entityManager = EntityManager.GetInstance();
         entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+        entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true);
 
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
         entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);

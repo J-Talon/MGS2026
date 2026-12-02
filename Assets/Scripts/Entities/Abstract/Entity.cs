@@ -57,7 +57,9 @@ namespace Entities.Abstract
         public EntityType GetEntityType() { return entityType; }
         public bool GetIsFriendly() { return isFriendly; }
         public void SetMaxLifeSpan(float value) { maxLifeSpan = value; }
-        
+
+        public void SetAlive(bool alive) { this.isAlive = alive; }
+        public bool IsAlive() { return isAlive; }
         
         public void SetSpeed(float value) { speed = value; }
         public float GetSpeed() { return speed; }
