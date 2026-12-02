@@ -1,6 +1,7 @@
 // Author: Jeremy
 
 using System.Collections.Generic;
+using Grid;
 using Entities.Abstract;
 using Entities.Unit;
 using FX.Particle.Base;
@@ -88,7 +89,7 @@ namespace Explosions
             Units.Clear();
             foreach (GridCell cell in Cells)
             {
-                EntityUnit unit = cell.occupiedUnit;
+                EntityUnit unit = cell.OccupiedUnit;
                 if (unit == null) continue;
                 if (Source != null && !Source.IsHostile(unit)) continue;
                 Units.Add(unit);

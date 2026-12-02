@@ -3,6 +3,7 @@
 
 using Entities.Abstract;
 using FX.Particle.Base;
+using Grid;
 using UnityEngine;
 
 namespace Explosions {

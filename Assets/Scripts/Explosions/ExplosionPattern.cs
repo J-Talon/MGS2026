@@ -1,6 +1,7 @@
 // Author: Jeremy
 
 using System.Collections.Generic;
+using Grid;
 using UnityEngine;
 
 namespace Explosions

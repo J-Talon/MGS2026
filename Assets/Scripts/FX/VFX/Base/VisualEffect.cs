@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Threading;
+using Grid;
 
 /*
 Abstract base class for vfx
