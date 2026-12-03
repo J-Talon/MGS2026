@@ -3,6 +3,7 @@
 //eduted by Angad - November 28, 2026
 
 using System.Collections.Generic;
+using Grid;
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -87,6 +88,15 @@ namespace Entities.Abstract
         #endregion
 
         #region Pooling Handling
+
+
+
+
+        public Entity GetEntity(EntityType type, GridCell cell, bool isFriendly = false, float maxLifeSpan = 0f) {
+            Vector2Int vec = cell.GetCellPosition();
+            Vector3 pos = new Vector3(vec.x, vec.y, 0);
+            return this.GetEntity(type, pos,  isFriendly, maxLifeSpan);
+        }
 
         /// <summary>
         /// get from pool
