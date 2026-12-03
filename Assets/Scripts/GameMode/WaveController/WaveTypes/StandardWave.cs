@@ -5,6 +5,7 @@
 
 using UnityEngine;
 using Entities.Abstract;
+using Grid;
 
 namespace Gameplay.Wave
 {
