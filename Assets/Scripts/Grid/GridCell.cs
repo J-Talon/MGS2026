@@ -91,8 +91,12 @@ namespace Grid
         /// <summary>
         /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
         /// </summary>
-        public void EntityUnitOccupy(EntityUnit unit)
-        {
+        public void EntityUnitOccupy(EntityUnit unit) {
+            
+            //this is to catch any race conditions
+            if (this.OccupiedUnit != null)
+                throw new InvalidOperationException("[GridCell] The cell is already occupied!");
+            
             //(Talon J) effect system
             _effectManager.EffectCallback((effect) => effect.OnEntityEnter(unit));
             

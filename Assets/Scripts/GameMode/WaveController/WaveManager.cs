@@ -16,6 +16,7 @@ using Entities.Abstract;
 using System.Collections.Generic;
 using System;
 using Event;
+using FX.Particle.Base;
 
 namespace Gameplay.Wave
 {
@@ -26,7 +27,7 @@ namespace Gameplay.Wave
 
         protected List<Entity> activeEntities = new();
         protected List<double> enemiesToSpawn = new();
-        protected int maxEntities = 4;
+        protected int maxEntities = 7;
         protected double spawnDelay = 0.5;
         private bool isPlaying = false; 
 
@@ -119,6 +120,8 @@ namespace Gameplay.Wave
             // TODO: Add modifiers to the entity here
             // ...GetEntity().AddModifier(); <- probably not going to look like this
             Vector3 spawnPos = new Vector3(postion.x, postion.y, -1);
+            ParticleType.POOF.Play(spawnPos);
+            
             return entityManager.GetEntity(entity, spawnPos);
         }
 

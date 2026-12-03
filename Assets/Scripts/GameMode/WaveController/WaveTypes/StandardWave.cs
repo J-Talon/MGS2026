@@ -5,6 +5,7 @@
 
 using UnityEngine;
 using Entities.Abstract;
+using GameMode.Core;
 using Grid;
 
 namespace Gameplay.Wave
@@ -31,38 +32,41 @@ namespace Gameplay.Wave
         // This could be moved to the Grid Manager, however only this class needs it as of now so maybe not.
         private GridCell GetUnoccupiedEnemyCell()
         {
-            gridManager = GridManager.instance;
-            var enemyBounds = gridManager.GetEnemyGridBounds();
-            Vector2Int min = enemyBounds.min;
-            Vector2Int max = enemyBounds.max;
+            //here let me help you a bit
+            return GridHelper.RandomBackPosition();
 
-            bool hasSpace = false;
-            for (int y = min.y; y <= max.y; y++)
-            {
-                for (int x = min.x; x <= max.x; x++)
-                {
-                    if (gridManager.GetTileAtPosition(new Vector2Int(x, y)).GetIsOccupied() == false) {
-                        hasSpace = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!hasSpace)
-            {
-                return null;
-            }
-
-            GridCell cell = null;
-
-            do
-            {
-                int randomX = Random.Range(min.x, max.x);
-                int randomY = Random.Range(min.y, max.y);
-                cell = gridManager.GetTileAtPosition(new Vector2Int(randomX, randomY));
-            } while (cell.GetIsOccupied() == true);
-
-            return cell;
+            // gridManager = GridManager.instance;
+            // var enemyBounds = gridManager.GetEnemyGridBounds();
+            // Vector2Int min = enemyBounds.min;
+            // Vector2Int max = enemyBounds.max;
+            //
+            // bool hasSpace = false;
+            // for (int y = min.y; y <= max.y; y++)
+            // {
+            //     for (int x = min.x; x <= max.x; x++)
+            //     {
+            //         if (gridManager.GetTileAtPosition(new Vector2Int(x, y)).GetIsOccupied() == false) {
+            //             hasSpace = true;
+            //             break;
+            //         }
+            //     }
+            // }
+            //
+            // if (!hasSpace)
+            // {
+            //     return null;
+            // }
+            //
+            // GridCell cell = null;
+            //
+            // do
+            // {
+            //     int randomX = Random.Range(min.x, max.x);
+            //     int randomY = Random.Range(min.y, max.y);
+            //     cell = gridManager.GetTileAtPosition(new Vector2Int(randomX, randomY));
+            // } while (cell.GetIsOccupied() == true);
+            //
+            // return cell;
         }
     }
 }

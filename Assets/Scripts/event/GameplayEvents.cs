@@ -47,7 +47,16 @@ namespace Event
             public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllDecreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
             
             
+            
+            //called when any entity inheriting entity sentient despawns
             public static readonly EventDispatcher<EntitySentient> EntityDeathEvent =  new EventDispatcher<EntitySentient>();
+            
+            
+            //called when a collectable despawns. Either because it's lifespan ran out or it was picked up, destroyed, etc.
+            //not the same as picking it up
+            //A collectable might be picked up without despawning
+            //(Though we have none that do that currently)
+            public static readonly EventDispatcher<CollectableEntity> CollectableDespawnEvent = new EventDispatcher<CollectableEntity>();
             
         }
 

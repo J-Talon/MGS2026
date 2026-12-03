@@ -13,18 +13,18 @@ namespace GameMode.LevelLogic
         protected readonly bool isFriendly;
         protected readonly float lifeSpan;
         
-        public SpawnPattern(EntityType entity, bool isFriendly = false, float lifeSpan = 0f) {
+        public SpawnPattern(EntityType entity, bool isFriendly, float lifeSpan) {
             this.entity = entity;
             this.isFriendly = isFriendly;
             this.lifeSpan = lifeSpan;
+
         }
         
         
         [CanBeNull]
         public abstract GridCell NextPosition();
 
-        public virtual EntityType GetEntityType()
-        {
+        public virtual EntityType GetEntityType() {
             return entity;
         }
 

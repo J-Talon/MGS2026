@@ -11,7 +11,8 @@ namespace Entities.Abstract
     {
         Projectile,
         Unit,
-        Collectable
+        Collectable,
+        Turret,
     }
 
 
@@ -35,6 +36,7 @@ namespace Entities.Abstract
             switch (classification)
             {
                 case EntityClassification.Unit:
+                    case EntityClassification.Turret:
                     if (_prefab.GetComponent<EntityUnit>() == null)
                         throw new MissingComponentException(
                             "[EntityType] Entities of type Unit must have a class extending from type EntityUnit:" +
@@ -106,10 +108,10 @@ namespace Entities.Abstract
             new EntityType("Entity/Unit/Prefabs/TurretTest", EntityClassification.Unit);
 
         public static readonly EntityType UnitTestCloneTurret =
-            new EntityType("Entity/Unit/Prefabs/CloneTurretTest", EntityClassification.Unit);
+            new EntityType("Entity/Unit/Prefabs/CloneTurretTest", EntityClassification.Turret);
 
         public static readonly EntityType UnitTestTankTurret =
-            new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Unit);
+            new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Turret);
 
         // Example of a predefined projectile type. You can add more as needed.
         // public static readonly EntityType ProjectileTestLinearGrid =

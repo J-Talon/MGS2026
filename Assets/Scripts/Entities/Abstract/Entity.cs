@@ -102,7 +102,7 @@ namespace Entities.Abstract
         /// <summary>
         /// initial setup on first creation
         /// </summary>
-        public void Setup(bool friendly, EntityType type)
+        public virtual void Setup(bool friendly, EntityType type)
         {
             //Debug.Log("first time setup");
             this.entityType = type;
@@ -169,7 +169,7 @@ namespace Entities.Abstract
         /// </summary>
         public virtual void DespawnFull()
         {
-            EntityManager.GetInstance().Unregister(this);
+            Despawn();
             Destroy(gameObject);
         }
 

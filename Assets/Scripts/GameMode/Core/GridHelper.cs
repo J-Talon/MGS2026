@@ -77,8 +77,7 @@ namespace GameMode.Core
                 if (cell == null) continue;
 
                 if (cell.GetIsOccupied()) continue;
-
-                ParticleType.DEBUG.Play(cell.transform.position);
+                
                 cells.Add(cell);
 
             }
@@ -108,10 +107,22 @@ namespace GameMode.Core
             }
 
             return null;
-
         }
-        
-        
+
+        [CanBeNull]
+        public static GridCell RandomBackPosition() {
+            List<GridCell> cells = BackColPositions();
+            if (cells == null || cells.Count == 0) return null;
+            GridCell cell = cells[Rand.Next(cells.Count)];
+            
+            Debug.Log(cell.GetCellPosition());
+            Debug.Log(cell.GetIsOccupied());
+            
+            return cell;
+        }
+
+
+
         //Returns a list of grid cells that are not occupied on the front row of the enemy grid area
         //return null if there are no positions 
         [CanBeNull]

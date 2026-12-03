@@ -1,5 +1,6 @@
 using System;
 using Entities.Abstract;
+using Event;
 using Grid;
 using UnityEngine;
 
@@ -30,7 +31,7 @@ namespace Entities.Collectable.Base
             cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
 
             if (cell == null) {
-                DespawnFull();
+                Despawn();
                 throw new InvalidOperationException("[Collectable] Collectable entities require grid cells");
             }
 
@@ -38,7 +39,7 @@ namespace Entities.Collectable.Base
             if (cell.OccupiedCollectable == null) {
                 cell.CollectableOccupy(this);
             }
-            else DespawnFull();
+            else Despawn();
         }
 
 
@@ -52,6 +53,12 @@ namespace Entities.Collectable.Base
             float now = Time.time;
             if (now - spawnTime >= maxLifeSpan)
                 Despawn();
+        }
+
+
+        public override void Despawn() {
+            GameplayEvents.EntityEvents.CollectableDespawnEvent.CallEvent(this);
+            base.Despawn();
         }
     }
 }

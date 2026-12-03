@@ -21,15 +21,27 @@ namespace Entities.Unit
         //(Talon J) effect system
         protected LocalizedEffectManager<EntityEffect> effectManager;
         
-        public override void OnStart()
+        
+        
+        public override void OnStart() { }
+
+
+        /* Unity's Start() function on monobehaviours isn't called immediately.
+         * This means that if we have any time critical functions such as cell occupancy (we do)
+         * there is a race condition which means 2 entities can occupy the same cell
+         * which isn't allowed
+         */
+        public override void Setup(bool friendly, EntityType type)
         {
+            base.Setup(friendly, type);
             effectManager = new  LocalizedEffectManager<EntityEffect>();
             
             IGridSystemView gridManager = GridManager.instance;   
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
         }
-        
+
+
         /// <summary>
         /// Validates passed in firing data then creates projectile from factory
         /// </summary>

@@ -27,15 +27,27 @@ namespace Entities.Abstract
         /// Key of entity type to check specific lists for those specific entities
         /// </summary>
         private readonly Dictionary<EntityType, Queue<Entity>> _reservePool;
+
         private readonly Dictionary<int, Entity> _activeEntities;
         private readonly Dictionary<int, Entity> players;
         private readonly Dictionary<int, Entity> enemyUnits;
         private readonly Dictionary<int, Entity> turrets;
 
         // Getters
-        public IReadOnlyCollection<Entity> GetPlayers() { return players.Values; }
-        public IReadOnlyCollection<Entity> GetEnemyUnits() { return enemyUnits.Values; }
-        public IReadOnlyCollection<Entity> GetTurrets() { return turrets.Values; }
+        public IReadOnlyCollection<Entity> GetPlayers()
+        {
+            return players.Values;
+        }
+
+        public IReadOnlyCollection<Entity> GetEnemyUnits()
+        {
+            return enemyUnits.Values;
+        }
+
+        public IReadOnlyCollection<Entity> GetTurrets()
+        {
+            return turrets.Values;
+        }
 
         private EntityManager()
         {
@@ -68,10 +80,12 @@ namespace Entities.Abstract
         public int GetTotalPooledEntitiesCount()
         {
             int totalPooled = 0;
-            foreach (var entityType in _reservePool) //lowkey using foreach cause idk how else to iterate through dict in a clean way
+            foreach (var entityType in
+                     _reservePool) //lowkey using foreach cause idk how else to iterate through dict in a clean way
             {
                 totalPooled += entityType.Value.Count;
             }
+
             return totalPooled;
         }
 
@@ -92,10 +106,11 @@ namespace Entities.Abstract
 
 
 
-        public Entity GetEntity(EntityType type, GridCell cell, bool isFriendly = false, float maxLifeSpan = 0f) {
+        public Entity GetEntity(EntityType type, GridCell cell, bool isFriendly = false, float maxLifeSpan = 0f)
+        {
             Vector2Int vec = cell.GetCellPosition();
             Vector3 pos = new Vector3(vec.x, vec.y, 0);
-            return this.GetEntity(type, pos,  isFriendly, maxLifeSpan);
+            return this.GetEntity(type, pos, isFriendly, maxLifeSpan);
         }
 
         /// <summary>
@@ -119,29 +134,47 @@ namespace Entities.Abstract
 
             if (_reservePool[type].Count == 0) //no entities was pooled, must make a new one
             {
-                entity = EntityFactory.SpawnEntity(type, position, isFriendly, maxLifeSpan);
-                Object.DontDestroyOnLoad(entity); //ensure entity that is part of pool system cannot be destroyed via scene change
+                entity = EntityFactory.SpawnEntity(type, position);
+                Object.DontDestroyOnLoad(
+                    entity); //ensure entity that is part of pool system cannot be destroyed via scene change
             }
             else
-            { //can remove from pool, reset to original state and return it
+            {
+                //can remove from pool, reset to original state and return it
                 entity = _reservePool[type].Dequeue();
                 entity.ResetToOriginal();
-                entity.SetIsFriendly(isFriendly);
                 entity.gameObject.SetActive(true);
                 entity.SetAlive(true);
-
                 //resets entity in new position
                 entity.transform.position = position;
             }
+            
+            //the reason why we need this is that the start method that unity uses isn't called immediately.
+            //Defining cell occupancy can create a race condition
+            entity.Setup(isFriendly, type);
+            entity.SetMaxLifeSpan(maxLifeSpan);
+            
 
             //Debug.Log("adding " + entity.GetEntityType());
             _activeEntities.Add(entity.GetEntityID(), entity); //add to active dictionary for tracking
-            if (type == EntityType.Player) players.Add(entity.GetEntityID(), entity); // for tracking references to players
-            if (type.GetEntityClassification() == EntityClassification.Unit && !entity.GetIsFriendly()) enemyUnits.Add(entity.GetEntityID(), entity);
-            if (type.GetEntityClassification() == EntityClassification.Unit && entity.GetIsFriendly() && type != EntityType.Player) turrets.Add(entity.GetEntityID(), entity);
+
+            if (type == EntityType.Player) {
+                players.Add(entity.GetEntityID(), entity); // for tracking references to players
+                return entity;
+            }
+
+            if (type.GetEntityClassification() == EntityClassification.Unit && !entity.GetIsFriendly()) {
+                enemyUnits.Add(entity.GetEntityID(), entity);
+                return entity;
+            }
+
+            if (type.GetEntityClassification() == EntityClassification.Turret && entity.GetIsFriendly()) {
+                turrets.Add(entity.GetEntityID(), entity);
+            }
+
             return entity;
         }
-
+        
 
 
         [CanBeNull]

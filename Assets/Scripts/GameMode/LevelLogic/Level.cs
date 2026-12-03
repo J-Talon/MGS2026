@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using Entities.Abstract;
+using Entities.Collectable.Base;
 using Event;
 using Gameplay.Wave;
 using Grid;
@@ -16,6 +17,9 @@ public class Level
     protected EntityManager entityManager;
     protected Entity player;
     protected LevelData data;
+    
+    protected int currentChlorophyllDrops;
+    
 
     public Level(LevelData data)
     {
@@ -28,7 +32,27 @@ public class Level
         this.data = data;
 
         GameplayEvents.Level.waveEnded.AddEventListener(OnWaveEnded);
+        GameplayEvents.EntityEvents.CollectableDespawnEvent.AddEventListener(OnPickupDespawn);
     }
+    
+    
+    //event listener
+    protected void OnWaveEnded(ValueTuple _)
+    {
+        // in dev (aka change this to add the shop menu and stuff)
+        Debug.Log("Wave ended");
+        gameManager.StartCoroutine(PlayNextAfter(3)); // temporary!!
+    }
+
+
+    //event listener
+    private void OnPickupDespawn(CollectableEntity collectable) {
+        if (collectable.GetEntityType() == EntityType.Chlorophyll)
+            currentChlorophyllDrops--;
+    }
+
+
+    //--------------------------------------------------------
 
     // Start the level
     public void Start()
@@ -55,16 +79,13 @@ public class Level
     {
         // Despawn the player
         player.Despawn();
-
         waveManager.ClearWaves();
+        
+        
+        GameplayEvents.Level.waveEnded.RemoveEventListener(OnWaveEnded);
+        GameplayEvents.EntityEvents.CollectableDespawnEvent.RemoveEventListener(OnPickupDespawn);
     }
-
-    protected void OnWaveEnded(ValueTuple _)
-    {
-        // in dev (aka change this to add the shop menu and stuff)
-        Debug.Log("Wave ended");
-        gameManager.StartCoroutine(PlayNextAfter(3)); // temporary!!
-    }
+    
 
     // temp
     IEnumerator PlayNextAfter(float duration)

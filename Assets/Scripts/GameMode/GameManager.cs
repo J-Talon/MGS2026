@@ -81,7 +81,7 @@ public class GameManager : MonoBehaviour
         waves.Add(wave1);
         waves.Add(wave2);
 
-        LevelData testLevelData = new LevelData(Vector2Int.zero, waves);
+        LevelData testLevelData = new LevelData(Vector2Int.zero, 2, waves);
         Level testLevel = new Level(testLevelData);
 
         levelManager.LoadAndStart(testLevel);
