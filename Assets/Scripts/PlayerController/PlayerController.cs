@@ -4,12 +4,14 @@
 // edited by - Wilson October 25, 2026
 //edited by - Jordan Nov 08, 2026
 //edited by - Jordan Nov 20, 2026
+//Dec 3 - Talon - Chlorophyll II
 
-
+using Entities.Abstract;
 using Event;
 
 using UnityEngine;
 using Entities.Unit;
+using Entities.Unit.Behaviour;
 using Grid;
 
 /// <summary>
@@ -23,6 +25,8 @@ public class PlayerController : MonoBehaviour
 
     //if we had a dedicated player class I'd put it there instead
     //but we don't. so...
+    //move this some place else if possible.
+    //if the player controller is only for INPUT, then it shouldn't also handle player DATA
     private int chlorophyll;
     
     private float movementCooldownTimer = 0f; //a timer that actually keeps track of the remaining time before the next movement
@@ -32,6 +36,9 @@ public class PlayerController : MonoBehaviour
     public Vector2Int GetCrosshairPosition() {
         return crosshairController.GetPosition();
     }
+    
+    
+    //--------------------------------------------------------------------------------------------
 
     public void AddChlorophyll(int addition) {
         
@@ -48,6 +55,16 @@ public class PlayerController : MonoBehaviour
         return chlorophyll;
     }
 
+    //event listener
+    public void OnEntityDeath(EntitySentient entitySentient)
+    {
+
+        if (entitySentient.GetIsFriendly()) return;
+        
+        foreach (EntityDrop drop in entitySentient.GetDrops()) {
+            drop.Apply(this);
+        }
+    }
 
 
     //------------------------------------------------------------------------------------------------------------------
@@ -78,6 +95,8 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.crosshairRightPressed.AddEventListener(OnCrosshairRight);
 
         GameplayEvents.Input.spellPressed.AddEventListener(OnSpellCast);
+        
+        GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
     }
 
     //unsubscribe the events
@@ -89,7 +108,8 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
 
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
-
+        
+        GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
         bufferedMovement = null;
     }
 

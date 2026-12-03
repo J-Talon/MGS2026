@@ -27,8 +27,8 @@ public class GameManager : MonoBehaviour
        // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
         // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
-      //  EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
-      //  s.AddDrop(new ChlorophyllDrop(10));
+        EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
+        s.AddDrop(new ChlorophyllDrop(10));
         
         
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
