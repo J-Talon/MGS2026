@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.02.00">
+	<object class="AudioFile" id="{be079f95-df85-481f-b74e-1f8a36fd6355}">
+		<property name="assetPath">
+			<value>TD Stage 1 Boss - Yuyuko Saigyouji's Theme - Ghost Lead.mp3</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>175.56</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{adf88f12-09ba-41db-8990-51467cb6804f}</destination>
+		</relationship>
+	</object>
+</objects>
