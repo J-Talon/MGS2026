@@ -5,6 +5,7 @@ using System.Collections;
 using Entities.Abstract;
 using Event;
 using Gameplay.Wave;
+using Grid;
 using UnityEngine;
 
 public class Level
