@@ -1,24 +1,38 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
+using Gameplay.Wave;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
     private EntityManager entityManager;
+    private WaveManager waveManager;
+    private LevelManager levelManager;
 
     void Start()
     {
+        if (instance == null)
+        {
+            instance = this;
+        }
+
+        levelManager = LevelManager.GetInstance();
+        waveManager = WaveManager.GetInstance();
         entityManager = EntityManager.GetInstance();
         entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
         entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
+        // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
         EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         s.AddDrop(new ChlorophyllDrop(10));
         
         
+        // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
+        // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
 
         // AI moveset test
@@ -50,5 +64,31 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
+        TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
+        TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);
+
+        WeightedRandomEntity wave1Weights = new WeightedRandomEntity();
+        wave1Weights.Add(UnitTestBuddha);
+
+        WeightedRandomEntity wave2Weights = new WeightedRandomEntity();
+        wave2Weights.Add(BulletEnemy);
+
+        StandardWave wave1 = new StandardWave(wave1Weights, 10);
+
+        StandardWave wave2 = new StandardWave(wave2Weights, 10);
+
+        List<Wave> waves = new();
+        waves.Add(wave1);
+        waves.Add(wave2);
+
+        LevelData testLevelData = new LevelData(Vector2Int.zero, waves);
+        Level testLevel = new Level(testLevelData);
+
+        levelManager.LoadAndStart(testLevel);
+    }
+
+    void Update()
+    {
+        waveManager.Update();
     }
 }
