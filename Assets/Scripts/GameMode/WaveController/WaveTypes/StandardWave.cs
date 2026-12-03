@@ -33,7 +33,7 @@ namespace Gameplay.Wave
         private GridCell GetUnoccupiedEnemyCell()
         {
             //here let me help you a bit
-            return GridHelper.RandomBackPosition();
+            return GridHelper.RandomEnemyPosition();
 
             // gridManager = GridManager.instance;
             // var enemyBounds = gridManager.GetEnemyGridBounds();

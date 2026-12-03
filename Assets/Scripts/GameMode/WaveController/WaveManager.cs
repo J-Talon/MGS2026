@@ -27,7 +27,7 @@ namespace Gameplay.Wave
 
         protected List<Entity> activeEntities = new();
         protected List<double> enemiesToSpawn = new();
-        protected int maxEntities = 7;
+        protected int maxEntities = 4;
         protected double spawnDelay = 0.5;
         private bool isPlaying = false; 
 

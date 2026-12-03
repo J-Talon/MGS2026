@@ -114,10 +114,6 @@ namespace GameMode.Core
             List<GridCell> cells = BackColPositions();
             if (cells == null || cells.Count == 0) return null;
             GridCell cell = cells[Rand.Next(cells.Count)];
-            
-            Debug.Log(cell.GetCellPosition());
-            Debug.Log(cell.GetIsOccupied());
-            
             return cell;
         }
 
