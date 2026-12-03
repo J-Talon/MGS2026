@@ -1,9 +1,10 @@
 /// Author: Angad
-// Modified: Talon J for refactoring
+// Modified: Talon J for refactoring, add entity death event
 using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Entities.Abstract;
+using Event;
 using Random = UnityEngine.Random;
 using Unity.Mathematics;
 
@@ -31,9 +32,13 @@ namespace Entities.Unit.Behaviour
             return _drops;
         }
 
-        
-        
-        
+
+        public override void Despawn() {
+            GameplayEvents.EntityEvents.EntityDeathEvent.CallEvent(this);
+            base.Despawn();
+        }
+
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         protected override void Awake()
         {

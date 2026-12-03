@@ -68,6 +68,8 @@ namespace Entities.Abstract
         public void SetMovementCooldownTimer(float value) { movementCooldownTimer = value; }
         public void ResetMovementCooldownTimer() { movementCooldownTimer = movementTickTimer; }
         public Vector3 GetPosition() { return transform.position; }
+        
+        //todo: suggest renaming to something else; unity defines a method called GetEntityId() which is 1 character different from this 
         public int GetEntityID() { return entityID; }
 
         static int AssignUniqueID()

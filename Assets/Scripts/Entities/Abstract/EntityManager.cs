@@ -150,10 +150,10 @@ namespace Entities.Abstract
             int id = entity.GetEntityID();
             bool result;
             result = _activeEntities.Remove(id); //remove from active dictionary
-            result = result || players.Remove(id); // remove from players dictionary if it is a player entity
-            result = result || enemyUnits.Remove(id);
-            result = result || turrets.Remove(id);
-
+            result = players.Remove(id) || result; // remove from players dictionary if it is a player entity
+            result = enemyUnits.Remove(id) || result;
+            result = turrets.Remove(id) || result;
+            
             if (!result) {
                 Debug.LogWarning("[EntityManager] Entity "+ entity.GetEntityType().GetAssetPath() +" with id "+id +" was not found in the active entity pool." +
                                  " You might have a stray entity that is being acted upon even though it's not active.");
@@ -163,7 +163,7 @@ namespace Entities.Abstract
             entity.gameObject.SetActive(false);
             entity.SetAlive(false);
 
-            if (_reservePool.ContainsKey(entity.GetEntityType()) != true) //will have to instantiate the new dictionary element since it didn't exist in pool before 
+            if (!_reservePool.ContainsKey(entity.GetEntityType())) //will have to instantiate the new dictionary element since it didn't exist in pool before 
             {
                 _reservePool.Add(entity.GetEntityType(), new Queue<Entity>());
             }

@@ -134,7 +134,7 @@ public class PlayerController : MonoBehaviour
         //if your movement is locked or player is not allowed to control their character because of the spell, block the movement attempt
         if (spellCaster.IsMovementLocked() == true || spellCaster.IsActionable() == false)
         {
-            Debug.Log("Movement Locked");
+           // Debug.Log("Movement Locked");
             return;
         }
 
