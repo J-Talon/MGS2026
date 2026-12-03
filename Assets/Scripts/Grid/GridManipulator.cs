@@ -280,7 +280,7 @@ namespace Grid
         }
 
         // Instantiate a single grid cell at the given coordinate. Ownership follows the border.
-        void CreateCell(int x, int y)
+        void CreateCell(int x, int y, GridColumnDecorator decorator)
         {
             // Instantiate a new grid cell at the specified position
             GridCell newCell = Object.Instantiate(_cellPrefab, new Vector3(x, y, 0), Quaternion.identity, _cellContainer);
@@ -288,6 +288,7 @@ namespace Grid
             newCell.name = $"GridCell_{x}_{y}";
             Vector2Int position = new Vector2Int(x, y);
             newCell.SetCellPosition(position);
+            newCell.SetColumnInfo(decorator);
             newCell.isFriendly = x <= _state.meridian;
             // Store the cell in the grid cells dictionary for easy access later
         
@@ -327,7 +328,7 @@ namespace Grid
             _state.CellColumns[x] = decorator;
             
             for (int y = _state.yMin; y <= _state.yMax; y++)
-                CreateCell(x, y);
+                CreateCell(x, y, decorator);
         }
 
         // Destroy a full column of grid cells at the given x coordinate
@@ -342,7 +343,7 @@ namespace Grid
         void CreateRow(int y)
         {
             for (int x = _state.xMin; x <= _state.xMax; x++)
-                CreateCell(x, y);
+                CreateCell(x, y, _state.CellColumns[x]);
         }
 
         // Destroy a full row of grid cells at the given y coordinate
