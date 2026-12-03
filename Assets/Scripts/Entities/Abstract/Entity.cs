@@ -132,7 +132,7 @@ namespace Entities.Abstract
         {
             if (!isAlive || isInvulnerable || attackDamage <= 0f) return false;
             currentHealth -= attackDamage;
-            if (currentHealth <= 0f) Die();
+            if (currentHealth <= 0f) Despawn();
             return true;
         }
 

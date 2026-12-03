@@ -1,5 +1,8 @@
+
 using System;
+using Entities.Abstract;
 using Entities.Collectable.Base;
+using Entities.Unit.Behaviour;
 using Grid;
 using UnityEngine;
 namespace Event
@@ -42,6 +45,9 @@ namespace Event
             //-> a: the amount removed
             //-> b: the new chlorophyll balance the player has
             public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllDecreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
+            
+            
+            public static readonly EventDispatcher<EntitySentient> EntityDeathEvent =  new EventDispatcher<EntitySentient>();
             
         }
 

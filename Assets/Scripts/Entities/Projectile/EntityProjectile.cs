@@ -43,7 +43,7 @@ namespace Entities.Projectile
         {
             if (maxLifeSpan > 0f && Time.time - spawnTime >= maxLifeSpan)
             {
-                Die();
+                Despawn();
             }
         }
     }

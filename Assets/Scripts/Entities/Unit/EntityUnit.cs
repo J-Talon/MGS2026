@@ -84,7 +84,7 @@ namespace Entities.Unit
             if (isCancelled) return false;
             
             currentHealth -= attackDamage;
-            if (currentHealth <= 0f) Die();
+            if (currentHealth <= 0f) Despawn();
             return true;
         }
 
@@ -128,12 +128,12 @@ namespace Entities.Unit
                 
         }
         
-        public override void Die()
+        public override void Despawn()
         {
             IGridSystemView gridManager = GridManager.instance;
             GridCell gridPosition = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             gridPosition.EntityUnitLeave(); //unregister from grid cell
-            base.Die();
+            base.Despawn();
         }
 
         public override void Tick()
@@ -143,7 +143,7 @@ namespace Entities.Unit
             effectManager.Tick(Time.deltaTime);
             
             if (!isInvulnerable && currentHealth <= 0) {
-                Die();
+                Despawn();
             }
         }
         
