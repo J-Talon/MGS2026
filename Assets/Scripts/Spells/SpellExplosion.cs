@@ -26,6 +26,6 @@ public class SpellExplosion
     public void StartExplosion(Vector2Int origin, SpellCastingData castingData)
     {
         ExplosionPattern pattern = shape(castingData.direction, size);
-        new Explosion(pattern, origin, ParticleType.SPARK, mutator, damage, castingData.spellCaster).Detonate();
+        new Explosion(pattern, origin, ParticleType.POOF, mutator, damage, castingData.spellCaster).Detonate();
     }
 }

@@ -34,11 +34,14 @@ public class PlayerController : MonoBehaviour
     }
 
     public void AddChlorophyll(int addition) {
+        
         chlorophyll += addition;
+        GameplayEvents.EntityEvents.ChlorophyllIncreaseEvent.CallEvent((this, addition, chlorophyll));
     }
 
     public void SubtractChlorophyll(int sub) {
         chlorophyll -= sub;
+        GameplayEvents.EntityEvents.ChlorophyllDecreaseEvent.CallEvent((this, sub, chlorophyll));
     }
 
     public int GetChlorophyll() {

@@ -12,8 +12,7 @@ namespace Entities.Collectable
         [SerializeField] private int value = 10;
         
         
-        public override void OnGridEnter(Entity entity)
-        {
+        public override void OnGridEnter(Entity entity) {
             if (!isAlive)
                 return;
                 
@@ -25,16 +24,21 @@ namespace Entities.Collectable
             
             //if controller is null let it throw an exception
             //cause at this state really, it should be guaranteed.
-            //if there is any possibility that this is not true (there is),
+            //if there is any possibility that this is not true (there is) (even though there really shouldn't be),
             //that points to the case that there's some tech debt to resolve
             GameplayEvents.EntityEvents.CollectablePickupEvent.CallEvent((controller, this));
             
             controller.AddChlorophyll(value);
-            GameplayEvents.EntityEvents.ChlorophyllIncreaseEvent.CallEvent((controller, value, controller.GetChlorophyll()));
-            ParticleType.POOF.Play(this.transform.position);
-            DespawnFull();
+            Despawn();
         }
-        
+
+
+        public override void Despawn() {
+            ParticleType.POOF.Play(transform.position);
+            base.Despawn();
+        }
+
+
         public void SetValue(int val) {
             this.value = val;
         }

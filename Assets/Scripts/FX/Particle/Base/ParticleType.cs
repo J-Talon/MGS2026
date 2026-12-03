@@ -131,9 +131,14 @@ namespace FX.Particle.Base
         //sample particle system that plays indefinitely
         public static readonly ParticleType FIRE = new ParticleType("VFX/Particle/ParticleFireRepeat");
 
+        //debug square that takes up an entire tile
         public static readonly ParticleType DEBUG = new ParticleType("VFX/Particle/ParticleDebugSquare");
 
-        public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticlePoof");
+        //big smoke that takes up 4 tiles
+        public static readonly ParticleType BIG_POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleBigPoof");
+        
+        //small smoke that takes up 1 tile
+        public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleSmallPoof");
         
 
         //particle system that plays indefinitely

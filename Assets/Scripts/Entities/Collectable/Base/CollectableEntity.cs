@@ -30,22 +30,28 @@ namespace Entities.Collectable.Base
             cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
 
             if (cell == null) {
-                Despawn();
+                DespawnFull();
                 throw new InvalidOperationException("[Collectable] Collectable entities require grid cells");
             }
 
             // occupy cell
             if (cell.OccupiedCollectable == null) {
                 cell.CollectableOccupy(this);
-            } 
-            else Despawn();
+            }
+            else DespawnFull();
         }
-        
-        
+
+
         //called when entity enters collectable's grid
         public abstract void OnGridEnter(Entity entity);
 
         // Update is called once per frame
-        public override void Tick() { }
+        public override void Tick() {
+            if (maxLifeSpan <= 0) return;
+            
+            float now = Time.time;
+            if (now - spawnTime >= maxLifeSpan)
+                Despawn();
+        }
     }
 }

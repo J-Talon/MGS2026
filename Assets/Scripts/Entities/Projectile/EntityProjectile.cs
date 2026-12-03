@@ -1,5 +1,6 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using Entities.Abstract;
 using Entities.Projectile.Interfaces;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Entities.Projectile
     /// <summary>
     /// Base projectile class. Will make use of composition for specific behaviours
     /// </summary>
-    public class EntityProjectile : Abstract.Entity, IProjectileMoveGrid, IProjectileMoveSmooth
+    public class EntityProjectile : Entity, IProjectileMoveGrid, IProjectileMoveSmooth
     {
         
         
@@ -46,4 +47,4 @@ namespace Entities.Projectile
             }
         }
     }
-}
+}   

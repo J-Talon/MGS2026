@@ -43,6 +43,7 @@ namespace Entities.Abstract
             // I.e projectiles. Just set the velocity after spawning. 
         
             entity.Setup(isFriendly, type);
+            entity.SetMaxLifeSpan(maxLifeSpan);
             return entity;
         }
     }

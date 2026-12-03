@@ -154,6 +154,7 @@ namespace Entities.Abstract
         /// <summary>
         /// Handles death logic and triggers events.
         /// </summary>
+        [Obsolete("Use Despawn() instead")]
         public virtual void Die()
         {
             if (!isAlive) return;

@@ -20,10 +20,25 @@ namespace Entities.Unit.Behaviour
 
         public EntityUnit target;
 
+        private List<EntityDrop> _drops = new  List<EntityDrop>();
+
+
+        public void AddDrop(EntityDrop drop) {
+            _drops.Add(drop);
+        }
+
+        public List<EntityDrop> GetDrops() {
+            return _drops;
+        }
+
+        
+        
+        
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         protected override void Awake()
         {
             base.Awake();
+            
 
             // initialize dictionaries with empty arrays for each priority level
             foreach (BehaviourPriority priority in System.Enum.GetValues(typeof(BehaviourPriority)))
@@ -46,7 +61,7 @@ namespace Entities.Unit.Behaviour
                         break;
                     default:
                         Debug.LogWarning($"Unknown behaviour action: {ebehaviour.BehaviourAction} for entity: {gameObject.name}");
-                        break;
+                        break;  //throw an exception here instead please
                 }
             }
 
