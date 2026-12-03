@@ -34,6 +34,7 @@ namespace Gameplay.Wave
         {
             //here let me help you a bit
             return GridHelper.RandomEnemyPosition();
+            //Also see: SpawnPattern.cs
 
             // gridManager = GridManager.instance;
             // var enemyBounds = gridManager.GetEnemyGridBounds();

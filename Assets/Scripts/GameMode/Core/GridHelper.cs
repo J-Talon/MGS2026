@@ -1,12 +1,14 @@
 using System.Collections.Generic;
-using FX.Particle.Base;
 using Grid;
 using JetBrains.Annotations;
 using UnityEngine;
 using Random = System.Random;
 
 
-//todo rename core to util
+/*
+ *@author Talon J
+ * Helper class for the grid
+ */
 namespace GameMode.Core
 {
     public static class GridHelper
