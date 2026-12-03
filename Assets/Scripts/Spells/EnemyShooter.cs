@@ -1,9 +1,12 @@
 //author - Jordan -> Nov 20, 2026
 
+using System;
 using Entities.Unit;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+
+[Obsolete("was used for testing")]
 public class EnemyShooter : MonoBehaviour
 {
     //a temp file to actually make the enemies shoot stuff if you attach this script to them.

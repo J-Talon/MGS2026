@@ -1,4 +1,5 @@
 using System;
+using Grid;
 using UnityEngine;
 namespace Event
 {
@@ -29,15 +30,32 @@ namespace Event
         /// </summary>
         public static class Grid
         {
-
+            //called when the number of rows in the grid changes
+            public static readonly EventDispatcher<(GridRowSide, GridState)> GridRowDimensionUpdateEvent = new EventDispatcher<(GridRowSide, GridState)>(); 
+            
+            //called when the number of columns in the grid changes
+            public static readonly EventDispatcher<(GridSide, GridState)> GridColumnDimensionUpdateEvent = new EventDispatcher<(GridSide,  GridState)>();
+            
+            //params: int column affected (x position), int newMeridian, bool friendlyTakeover
+            //called when a single column is terraformed (see AdvanceTerritory)
+            //
+            public static readonly EventDispatcher<(int, int, bool)> GridTerraformEvent = new EventDispatcher<(int, int, bool)>(); 
         }
 
+        /// <summary>
+        /// Group the event relating to levels (waves and modifiers) ||
+        /// Flow Rule: Called From (LevelManager.cs OR Wave.cs) -> Listened from anywhere
+        /// </summary>
+        public static class Level
+        {
+            public static readonly EventDispatcher<ValueTuple> waveEnded = new EventDispatcher<ValueTuple>();  
+        }
+        
         public static class Spells
         {
             public static readonly EventDispatcher<(SpellCaster caster, SpellCard spellCard)> spellCasted = new EventDispatcher<(SpellCaster caster, SpellCard spellCard)>();
         }
-
-        public static readonly EventDispatcher<bool> gridColUpdateEvent = new EventDispatcher<bool>();  //< int, float param
+        
     }
 
 }
@@ -105,12 +123,18 @@ Basically means that during the movement cooldown, if i am holding down another 
 And to account for someone changing their buffered input to a different one, the moveReleased deals with it (hence the name)
 For more details about this stuff, go to InputEvents.cs and PlayerController.cs
 
-Edited by Wilson - October 25 2025
+Edited by Wilson - October 25 2026
 Added crosshair left and right pressed events
 
 ///
 Edited by Jordan - Nov 08, 2026
 simplified the spell event stuff so its easier if we need more spellDeck and buttons. Aka, the same thing i did for the Oct 14 2026 movement stuff, but for spells
+
+Edited by Wilson - November 23 2026
+added level events (wave ended)
+///
+Edited by Talon Nov 26
+Refactor some grid events
 
 ///
 Edited by Jordan - Nov 27, 2026

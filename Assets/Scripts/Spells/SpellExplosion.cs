@@ -1,6 +1,7 @@
 //author - Jordan -> Nov 08, 2026
 
-using Particle.Base;
+using Explosions;
+using FX.Particle.Base;
 using UnityEngine;
 
 //the explosion (aka the actual attack)
