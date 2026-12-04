@@ -37,6 +37,7 @@ using Entities.Abstract;
 using Gameplay.Core;
 using System;
 using System.Reflection;
+using GameMode.LevelLogic;
 
 namespace Gameplay.Wave
 {
@@ -44,14 +45,20 @@ namespace Gameplay.Wave
     {
         // This list will be filled with entities to be spawned
         // Why is this not a queue??? Because game design may change how spawning works.
+
+        
         protected List<EntityType> spawnList;
         protected WeightedRandomEntity weightedEntities;
         protected int tokens;
+
+        protected SpawnPattern chlorophyllSpawn;
     
+        //maybe pass in the level data????
         public Wave(WeightedRandomEntity weightedEntities, int tokens)
         {
             this.tokens = tokens;
             this.weightedEntities = weightedEntities;
+            chlorophyllSpawn = new PatternFriendlyRandom(EntityType.Chlorophyll, true, 10);
         }
 
         public void GenerateWave()
@@ -108,10 +115,16 @@ namespace Gameplay.Wave
         // Gets the next entity to be spawned and its location
         public abstract (EntityType type, Vector2Int pos) GetNextSpawn();
 
+        
         public bool IsEmpty()
         {
             return spawnList.Count == 0;
         }
+        
+            
+        public virtual void Tick() { }
+
+        
     }
 
     // WRAPPER FOR WEIGHTED ITEM

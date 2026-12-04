@@ -13,6 +13,9 @@ namespace Entities.Collectable
         
         
         public override void OnGridEnter(Entity entity) {
+            
+            Debug.Log("OnGridEnter");
+            
             if (!isAlive)
                 return;
                 

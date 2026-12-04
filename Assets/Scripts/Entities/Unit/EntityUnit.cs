@@ -140,10 +140,8 @@ namespace Entities.Unit
                 
         }
         
-        public override void Despawn()
-        {
-            IGridSystemView gridManager = GridManager.instance;
-            GridCell gridPosition = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
+        public override void Despawn() {
+            GridCell gridPosition = GetCurrentCell();
             gridPosition.EntityUnitLeave(); //unregister from grid cell
             base.Despawn();
         }

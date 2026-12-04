@@ -5,6 +5,8 @@
 
 using UnityEngine;
 using Entities.Abstract;
+using Entities.Collectable.Base;
+using Event;
 using GameMode.Core;
 using Grid;
 
@@ -14,7 +16,12 @@ namespace Gameplay.Wave
     {
         protected IGridSystemView gridManager;
 
-        public StandardWave(WeightedRandomEntity weightedEntities, int tokens) : base(weightedEntities, tokens) {}
+        private int currentDrops = 0;
+        private float lastDropTime = 0;
+
+        public StandardWave(WeightedRandomEntity weightedEntities, int tokens) : base(weightedEntities, tokens) {
+            GameplayEvents.EntityEvents.CollectableDespawnEvent.AddEventListener(OnPickupDespawn);
+        }
 
         public override (EntityType type, Vector2Int pos) GetNextSpawn()
         {
@@ -28,6 +35,52 @@ namespace Gameplay.Wave
 
             return (null, default);
         }
+        
+        
+        //-------------------------------------------------
+        //-------------------------------------------------
+        
+        
+        //I'm just gonna hardcode the chlorophyll generation for now and then come back to it in a near refactor
+        //-Talon
+        //cause I'm borderline shotgun shelling right now with the amount of stuff I've modified for this task
+        //I gotta commit this in before continuing otherwise I'm gonna potentially make some nasty merges
+        public override void Tick() {
+            const int maxConcurrentDrops = 2;
+            const float seconds = 8;
+            
+            float now = Time.time;
+
+            if (now - lastDropTime <= seconds)
+                return;
+
+            if (currentDrops >= maxConcurrentDrops)
+                return;
+            
+            lastDropTime = now;
+            Entity spawned = chlorophyllSpawn.Spawn();
+            if (spawned == null)
+                return;
+            
+            currentDrops++;
+        }
+
+
+        //event handler
+        public void OnPickupDespawn(CollectableEntity entity) {
+            
+            if (entity.GetEntityType() == EntityType.Chlorophyll)
+             currentDrops--;
+        }
+
+        ~StandardWave() {
+            GameplayEvents.EntityEvents.CollectableDespawnEvent.RemoveEventListener(OnPickupDespawn);
+        }
+        
+        
+        //-------------------------------------------------
+        //-------------------------------------------------
+
 
         // This could be moved to the Grid Manager, however only this class needs it as of now so maybe not.
         private GridCell GetUnoccupiedEnemyCell()

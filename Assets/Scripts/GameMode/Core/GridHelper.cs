@@ -79,6 +79,7 @@ namespace GameMode.Core
                 if (cell == null) continue;
 
                 if (cell.GetIsOccupied()) continue;
+                if (cell.OccupiedCollectable != null) continue;
                 
                 cells.Add(cell);
 

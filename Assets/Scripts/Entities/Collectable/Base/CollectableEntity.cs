@@ -20,27 +20,32 @@ namespace Entities.Collectable.Base
         private IGridSystemView gridManager;
         protected GridCell cell;
 
-        public override void OnStart()
-        {
+        public override void OnStart() { }
+
+        
+        
+        public override void Setup(bool friendly, EntityType type) {
             isInvulnerable = true;
-            isFriendly = true;
             
-            //todo replace with compressed logic from EntityUnit
-            //for getting grid cells
             gridManager = GridManager.instance;
             cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
-
+            
             if (cell == null) {
                 Despawn();
-                throw new InvalidOperationException("[Collectable] Collectable entities require grid cells");
+                throw new InvalidOperationException("[Collectable] Collectable entities require grid cells!");
             }
-
-            // occupy cell
+            
             if (cell.OccupiedCollectable == null) {
                 cell.CollectableOccupy(this);
             }
-            else Despawn();
+            else {
+                Despawn();
+                throw new InvalidOperationException("[Collectable] Cannot spawn collectable on an already occupied cell!");
+            }
+            
+            base.Setup(true, type);
         }
+        
 
 
         //called when entity enters collectable's grid
@@ -57,6 +62,7 @@ namespace Entities.Collectable.Base
 
 
         public override void Despawn() {
+            cell.CollectableDespawn();
             GameplayEvents.EntityEvents.CollectableDespawnEvent.CallEvent(this);
             base.Despawn();
         }

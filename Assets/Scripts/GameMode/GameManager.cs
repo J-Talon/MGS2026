@@ -89,6 +89,6 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        waveManager.Update();
+        waveManager.Tick();
     }
 }
