@@ -59,7 +59,7 @@ namespace Entities.Projectile.ProjectileTypes
             }
         }
 
-        public override void Die() {
+        public override void Despawn() {
             ParticleType.SPARK.Play(target.x, target.y, -1);
 
             IGridSystemView gridView = GridManager.instance;
@@ -68,7 +68,7 @@ namespace Entities.Projectile.ProjectileTypes
             DamageTile(gridView, target + new Vector2Int(0, -1));
             DamageTile(gridView, target + new Vector2Int(1, 0));
             DamageTile(gridView, target + new Vector2Int(-1, 0));
-            base.Die();
+            base.Despawn();
         }
 
         public override void Tick() { 

@@ -2,8 +2,10 @@
 // Added collectable entity occupation - Wilson October 26 2026
 //edited by Jordan - Nov 22, 2026 -> chagned enemy colours cause im colour blind
 
+using System;
 using Effect.Abstract;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Unit;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -20,6 +22,7 @@ namespace Grid
         public bool isOccupied = false;
         public bool isFriendly = false;
         private Vector2Int cellPosition;
+        private GridColumnDecorator _cellColumnInfo;
 
         private LocalizedEffectManager<GridEffect> _effectManager;
     
@@ -53,13 +56,24 @@ namespace Grid
         private void Awake() {
             _effectManager = new LocalizedEffectManager<GridEffect>();
         }
-
+        
+        
+        
         private void FixedUpdate() {
             _effectManager.Tick(Time.deltaTime);
         }
 
         public bool AddEffect(GridEffect effect) {
             return _effectManager.AddEffect(effect);
+        }
+
+
+        public void SetColumnInfo(GridColumnDecorator columnInfo)
+        {
+            if (cellPosition.x != columnInfo.GetXIndex())
+                throw new InvalidOperationException("[GridCell] The x value of column and index do not match!");
+            
+            this._cellColumnInfo = columnInfo;
         }
 
         /// <summary>
@@ -77,11 +91,16 @@ namespace Grid
         /// <summary>
         /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
         /// </summary>
-        public void EntityUnitOccupy(EntityUnit unit)
-        {
+        public void EntityUnitOccupy(EntityUnit unit) {
+            
+            //this is to catch any race conditions
+            if (this.OccupiedUnit != null)
+                throw new InvalidOperationException("[GridCell] The cell is already occupied!");
+            
             //(Talon J) effect system
             _effectManager.EffectCallback((effect) => effect.OnEntityEnter(unit));
-        
+            
+            _cellColumnInfo.IncreaseOccupancy();
             OccupiedUnit = unit;
             isOccupied = true;
         }
@@ -93,7 +112,8 @@ namespace Grid
         {
             //(Talon J) effect system
             _effectManager.EffectCallback((effect) => effect.OnEntityLeave(OccupiedUnit));
-        
+
+            _cellColumnInfo.DecreaseOccupancy();
             OccupiedUnit = null;
             isOccupied = false;
         }

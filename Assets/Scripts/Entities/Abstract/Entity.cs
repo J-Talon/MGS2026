@@ -28,7 +28,6 @@ namespace Entities.Abstract
 
         [Header("Stats")]
         [field: SerializeField] protected float maxHealth = 100;
-        [field: SerializeField] protected float damage = 10f;
         [field: SerializeField] protected float speed = 1f;
         [field: SerializeField] protected float maxLifeSpan = 0f; // 0 means infinite lifespan
         [field: SerializeField] protected float movementTickTimer = 1f;
@@ -46,17 +45,21 @@ namespace Entities.Abstract
         // SG: are these necessary for properties with a setter?
         // Setters and Getters for encapsulation
         public void SetIsFriendly(bool value) { isFriendly = value; }
-        public void SetEntityType(EntityType type) { entityType = type; }
+
+        [Obsolete("DO NOT SET THE ENTITY TYPE. THIS WILL CAUSE UNTOLD ISSUES")]
+        public void SetEntityType(EntityType type)
+        {
+            throw new InvalidOperationException("NO");
+            entityType = type;
+        }
+        
+        
         public EntityType GetEntityType() { return entityType; }
         public bool GetIsFriendly() { return isFriendly; }
         public void SetMaxLifeSpan(float value) { maxLifeSpan = value; }
-        
-        [Obsolete("Do not use this to check if something is a player. Check the entity type instead. - Talon")]
-        public bool GetIsPlayer() { return isPlayer; }
-        
-        [Obsolete("Do not use this to check if something is a player. Check the entity type instead. - Talon")]
-        public void SetIsPlayer(bool value) { isPlayer = value; }
-        
+
+        public void SetAlive(bool alive) { this.isAlive = alive; }
+        public bool IsAlive() { return isAlive; }
         
         public void SetSpeed(float value) { speed = value; }
         public float GetSpeed() { return speed; }
@@ -65,6 +68,8 @@ namespace Entities.Abstract
         public void SetMovementCooldownTimer(float value) { movementCooldownTimer = value; }
         public void ResetMovementCooldownTimer() { movementCooldownTimer = movementTickTimer; }
         public Vector3 GetPosition() { return transform.position; }
+        
+        //todo: suggest renaming to something else; unity defines a method called GetEntityId() which is 1 character different from this 
         public int GetEntityID() { return entityID; }
 
         static int AssignUniqueID()
@@ -97,7 +102,7 @@ namespace Entities.Abstract
         /// <summary>
         /// initial setup on first creation
         /// </summary>
-        public void Setup(bool friendly, EntityType type)
+        public virtual void Setup(bool friendly, EntityType type)
         {
             //Debug.Log("first time setup");
             this.entityType = type;
@@ -129,7 +134,7 @@ namespace Entities.Abstract
         {
             if (!isAlive || isInvulnerable || attackDamage <= 0f) return false;
             currentHealth -= attackDamage;
-            if (currentHealth <= 0f) Die();
+            if (currentHealth <= 0f) Despawn();
             return true;
         }
 
@@ -151,6 +156,7 @@ namespace Entities.Abstract
         /// <summary>
         /// Handles death logic and triggers events.
         /// </summary>
+        [Obsolete("Use Despawn() instead")]
         public virtual void Die()
         {
             if (!isAlive) return;
@@ -163,7 +169,7 @@ namespace Entities.Abstract
         /// </summary>
         public virtual void DespawnFull()
         {
-            EntityManager.GetInstance().Unregister(this);
+            Despawn();
             Destroy(gameObject);
         }
 

@@ -16,7 +16,7 @@ namespace Entities.Abstract
         /// <param name="isFriendly">Defaults to false (enemy player), otherwise set to true if part of freindly side</param>
         /// <param name="maxLifeSpan">Unused, Ignore</param>
         /// <returns></returns>
-        public static Entity SpawnEntity(EntityType type, Vector3 position, bool isFriendly = false, float maxLifeSpan = 0f)
+        public static Entity SpawnEntity(EntityType type, Vector3 position)
         {
             GameObject prefabToSpawn = type.GetPrefab();
             if (prefabToSpawn == null)
@@ -41,8 +41,7 @@ namespace Entities.Abstract
             // (Jeremy) TODO - pass in JSON data to setup entity variables (e.g. health, speed, etc.) if needed in the future
             // (Talon) - Actually this isn't strictly necessary. You can also set values for the thing after spawning it.
             // I.e projectiles. Just set the velocity after spawning. 
-        
-            entity.Setup(isFriendly, type);
+            
             return entity;
         }
     }

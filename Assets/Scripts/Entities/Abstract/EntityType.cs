@@ -1,5 +1,6 @@
 using System.IO;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Projectile;
 using Entities.Unit;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace Entities.Abstract
     {
         Projectile,
         Unit,
-        Collectable
+        Collectable,
+        Turret,
     }
 
 
@@ -34,6 +36,7 @@ namespace Entities.Abstract
             switch (classification)
             {
                 case EntityClassification.Unit:
+                    case EntityClassification.Turret:
                     if (_prefab.GetComponent<EntityUnit>() == null)
                         throw new MissingComponentException(
                             "[EntityType] Entities of type Unit must have a class extending from type EntityUnit:" +
@@ -105,19 +108,18 @@ namespace Entities.Abstract
             new EntityType("Entity/Unit/Prefabs/TurretTest", EntityClassification.Unit);
 
         public static readonly EntityType UnitTestCloneTurret =
-            new EntityType("Entity/Unit/Prefabs/CloneTurretTest", EntityClassification.Unit);
+            new EntityType("Entity/Unit/Prefabs/CloneTurretTest", EntityClassification.Turret);
 
         public static readonly EntityType UnitTestTankTurret =
-            new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Unit);
+            new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Turret);
 
         // Example of a predefined projectile type. You can add more as needed.
-        public static readonly EntityType ProjectileTestLinearGrid =
-            new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearGrid", EntityClassification.Projectile);
-
-        //public static readonly EntityType ProjectileTestLinearSmooth = new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearSmooth", EntityClassification.Projectile);
-        // public static readonly EntityType ProjectileTestZiggedGrid = new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedGrid", EntityClassification.Projectile);
-        public static readonly EntityType ProjectileTestZiggedSmooth =
-            new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedSmooth", EntityClassification.Projectile);
+        // public static readonly EntityType ProjectileTestLinearGrid =
+        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearGrid", EntityClassification.Projectile);
+        //
+        //
+        // public static readonly EntityType ProjectileTestZiggedSmooth =
+        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedSmooth", EntityClassification.Projectile);
 
         public static readonly EntityType ProjectilePea =
             new EntityType("Entity/Spells/Pea", EntityClassification.Projectile);
@@ -130,7 +132,7 @@ namespace Entities.Abstract
         //public static readonly EntityType ProjectileBoomerang = new EntityType("Entity/Spells/Boomerang", EntityClassification.Projectile);
 
         // Example of predefined collectable type.
-        public static readonly EntityType CollectableTest = new EntityType("Entity/Collectable/Prefabs/TestCollectable",
+        public static readonly EntityType Chlorophyll = new EntityType("Entity/Collectable/Prefabs/ChlorophyllCollectable",
             EntityClassification.Collectable);
     }
 }

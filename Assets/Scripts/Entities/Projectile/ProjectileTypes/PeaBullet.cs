@@ -42,13 +42,13 @@ namespace Entities.Projectile.ProjectileTypes
 
                 if (cell == null)
                 {
-                    Die();
+                    Despawn();
                     return;
                 }
 
                 Vector2Int vec = cell.GetCellPosition();
                 ParticleType.SPARK.Play(vec.x, vec.y, -1);
-                Die();
+                Despawn();
             }
         }
     }
