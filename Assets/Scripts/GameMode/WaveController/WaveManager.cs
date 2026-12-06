@@ -16,6 +16,7 @@ using Entities.Abstract;
 using System.Collections.Generic;
 using System;
 using Event;
+using FX.Particle.Base;
 
 namespace Gameplay.Wave
 {
@@ -26,10 +27,11 @@ namespace Gameplay.Wave
 
         protected List<Entity> activeEntities = new();
         protected List<double> enemiesToSpawn = new();
-        protected int maxEntities = 4;
+        protected int maxEntities = 4;   //this should be moved into the wave object
         protected double spawnDelay = 0.5;
         private bool isPlaying = false; 
 
+        //this... doesn't need to be a singleton
         private EntityManager entityManager = EntityManager.GetInstance();
 
         // Singleton instance
@@ -112,67 +114,76 @@ namespace Gameplay.Wave
             EndWave();
             waves.Clear();
         }
-
+        
+        
+        //todo move into the wave itself
+        
         // Spawn an entity. Could be put into Entity Manager instead.
         private Entity SpawnEntityAt(Vector2Int postion, EntityType entity)
         {
             // TODO: Add modifiers to the entity here
             // ...GetEntity().AddModifier(); <- probably not going to look like this
             Vector3 spawnPos = new Vector3(postion.x, postion.y, -1);
+            //ParticleType.POOF.Play(spawnPos);
+            
             return entityManager.GetEntity(entity, spawnPos);
         }
 
-        private void Tick()
+        public void Tick()
         {
-            if (isPlaying){
-                // Will change if I find a better way of knowing if an entity has perished or not.
-                for (int i = activeEntities.Count - 1; i >= 0; i--)
-                {
-                    Entity entity = activeEntities[i];
-
-                    if (!entity.isActiveAndEnabled)
-                    {
-                        activeEntities.Remove(entity);
-
-                        enemiesToSpawn.Add(spawnDelay);
-                    }
-                }
-
-                // bit of a crude way to implement spawn delays
-                if (enemiesToSpawn.Count > 0)
-                {
-                    //
-                    for (int i = enemiesToSpawn.Count - 1; i >= 0; i--)
-                    {
-                        if (enemiesToSpawn[i] <= 0f)
-                        {
-                            var next = activeWave.GetNextSpawn();
-                            if (next.type != null && next.pos != null)
-                            {
-                                activeEntities.Add(SpawnEntityAt(next.pos, next.type));
-                            }
-                            enemiesToSpawn.RemoveAt(i);
-                        }
-                        else
-                        {
-                            enemiesToSpawn[i] -= Time.deltaTime;
-                        }
-                    }
-                }
-                
-                // end if there are no entities left to spawn and no active entities
-                if (activeEntities.Count == 0 && activeWave.IsEmpty())
-                {
-                    EndWave();
-                }
-                
+            
+            if (!isPlaying) {
+                return;
             }
+            
+            //I'm just going to hardcode the chlorophyll for now and then come back to it in a very near refactor
+            activeWave.Tick();
+            
+            // Will change if I find a better way of knowing if an entity has perished or not.
+                //todo please replace with EntityDeathEvent - Talon
+                
+            for (int i = activeEntities.Count - 1; i >= 0; i--)
+            {
+                Entity entity = activeEntities[i];
+
+                if (!entity.isActiveAndEnabled)
+                {
+                    activeEntities.Remove(entity);
+
+                    enemiesToSpawn.Add(spawnDelay);
+                }
+            }
+
+            // bit of a crude way to implement spawn delays
+            if (enemiesToSpawn.Count > 0)
+            {
+                //
+                for (int i = enemiesToSpawn.Count - 1; i >= 0; i--)
+                {
+                    if (enemiesToSpawn[i] <= 0f)
+                    {
+                        var next = activeWave.GetNextSpawn();
+                        if (next.type != null && next.pos != null)
+                        {
+                            activeEntities.Add(SpawnEntityAt(next.pos, next.type));
+                        }
+                        enemiesToSpawn.RemoveAt(i);
+                    }
+                    else
+                    {
+                        enemiesToSpawn[i] -= Time.deltaTime;
+                    }
+                }
+            }
+            
+            // end if there are no entities left to spawn and no active entities
+            if (activeEntities.Count == 0 && activeWave.IsEmpty())
+            {
+                EndWave();
+            }
+            
+            
         }
 
-        // Call this every tick
-        public void Update()
-        {
-            Tick();
-        }
     }
 }

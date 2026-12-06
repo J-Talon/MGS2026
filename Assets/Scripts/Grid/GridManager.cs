@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Data;
 using Entities.Unit;
 using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Grid
@@ -58,31 +59,69 @@ namespace Grid
         {
             return _state.Cells.GetValueOrDefault(position,null);
         }
-        
+
+
+        /*
+         * @Author Talon J
+         * Takes an index for the grid, 0 indexed to max - 1
+         * returns a grid cell or none for that grid index
+         * 
+         *   2 [][][][][]
+         *   1 [][][][][]
+         *   0 [][][][][]
+         *     0 1 2 3 4
+         * 
+         */
+        [CanBeNull]
+        public GridCell GetTileByIndex(int x, int y) {
+            int xRange = _state.xMax - _state.xMin;
+            int yRange = _state.yMax - _state.yMin;
+
+            if (x > xRange || y > yRange) 
+                return null;
+
+            if (x < 0 || y < 0)
+                return null;
+
+            int posX = x + _state.xMin;
+            int posY = y + _state.yMin;
+            
+            return GetTileAtPosition(new  Vector2Int(posX, posY));
+        }
+
+
         /*
          * @Author Talon J
          * Takes an index for the grid, 0 indexed to max - 1
          * returns a grid cell or none for that grid index
          */
         [CanBeNull]
-        public GridCell GetTileByIndex(Vector2Int index)
-        {
-            int xRange = _state.xMax - _state.xMin;
-            int yRange = _state.yMax - _state.yMin;
-
-            if (index.x > xRange || index.y > yRange) 
-                return null;
-
-            if (index.x < 0 || index.y < 0)
-                return null;
-
-            int posX = index.x + _state.xMin;
-            int posY = index.y + _state.yMin;
-            
-            return GetTileAtPosition(new  Vector2Int(posX, posY));
+        public GridCell GetTileByIndex(Vector2Int index) {
+            return GetTileByIndex(index.x, index.y);
         }
 
 
+        public int NumColumns() {
+            return _state.xMax -  _state.xMin;
+        }
+
+        public int NumRows() {
+            return _state.yMax - _state.yMin;
+        }
+
+
+        public int ColIndexOf(int x)
+        {
+            if (x > _state.xMax || x < _state.xMin) return -1;
+            return x - _state.xMin;
+        }
+
+
+
+        [CanBeNull]
+        public GridColumnDecorator GetColumn(int x) {
+            return _state.CellColumns.GetValueOrDefault(x, null);
+        }
 
 
         public IGridSystemControl GetManipulator() {

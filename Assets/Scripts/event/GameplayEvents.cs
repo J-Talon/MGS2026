@@ -1,4 +1,8 @@
+
 using System;
+using Entities.Abstract;
+using Entities.Collectable.Base;
+using Entities.Unit.Behaviour;
 using Grid;
 using UnityEngine;
 namespace Event
@@ -22,6 +26,38 @@ namespace Event
             public static readonly EventDispatcher<int> spellPressed = new EventDispatcher<int>();
 
             public static readonly EventDispatcher<ValueTuple> spawnTurretPressed = new EventDispatcher<ValueTuple>();
+        }
+
+
+        //call it entity events rather than entity just for clarity
+        public static class EntityEvents {
+            
+            //called immediately before 
+            public static readonly EventDispatcher<(PlayerController, CollectableEntity)> CollectablePickupEvent = new EventDispatcher<(PlayerController, CollectableEntity)>();
+            
+            //called after
+            //params: PlayerController c, int a, int b
+            //-> a: the amount added
+            //-> b: the new chlorophyll balance the player has
+            public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllIncreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
+            
+            //params: PlayerController c, int a, int b
+            //-> a: the amount removed
+            //-> b: the new chlorophyll balance the player has
+            public static readonly EventDispatcher<(PlayerController, int, int)> ChlorophyllDecreaseEvent = new EventDispatcher<(PlayerController, int, int)>();
+            
+            
+            
+            //called when any entity inheriting entity sentient despawns
+            public static readonly EventDispatcher<EntitySentient> EntityDeathEvent =  new EventDispatcher<EntitySentient>();
+            
+            
+            //called when a collectable despawns. Either because it's lifespan ran out or it was picked up, destroyed, etc.
+            //not the same as picking it up
+            //A collectable might be picked up without despawning
+            //(Though we have none that do that currently)
+            public static readonly EventDispatcher<CollectableEntity> CollectableDespawnEvent = new EventDispatcher<CollectableEntity>();
+            
         }
 
         /// <summary>

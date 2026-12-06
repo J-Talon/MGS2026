@@ -35,9 +35,16 @@ namespace FX.Particle.Base
         public string GetAssetPath() {
             return _assetPath;
         }
-        
-        
-        
+
+
+        public ParticleWrapperBase Play(Vector3 position) {
+            return this.Play(position.x, position.y, position.z, Quaternion.identity);
+        }
+
+        public ParticleWrapperBase Play(Vector2 position) {
+            return this.Play(position.x, position.y, -1, Quaternion.identity);
+        }
+
         /**
          *
          * Creates a new particle at a given location
@@ -124,7 +131,14 @@ namespace FX.Particle.Base
         //sample particle system that plays indefinitely
         public static readonly ParticleType FIRE = new ParticleType("VFX/Particle/ParticleFireRepeat");
 
+        //debug square that takes up an entire tile
         public static readonly ParticleType DEBUG = new ParticleType("VFX/Particle/ParticleDebugSquare");
+
+        //big smoke that takes up 4 tiles
+        public static readonly ParticleType BIG_POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleBigPoof");
+        
+        //small smoke that takes up 1 tile
+        public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleSmallPoof");
         
 
         //particle system that plays indefinitely

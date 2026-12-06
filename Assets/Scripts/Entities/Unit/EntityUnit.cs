@@ -5,6 +5,7 @@ using System;
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable;
+using Entities.Collectable.Base;
 using Entities.Unit.Behaviour.Interfaces;
 using Grid;
 using JetBrains.Annotations;
@@ -15,20 +16,32 @@ namespace Entities.Unit
     /// <summary>
     /// Base unit class. Will make use of composition for specific behaviours
     /// </summary>
-    public class EntityUnit : Abstract.Entity, IUnitMoveSnappy, IUnitMoveSmooth, IUnitFire
+    public class EntityUnit : Entity, IUnitMoveSnappy, IUnitMoveSmooth, IUnitFire
     {
         //(Talon J) effect system
         protected LocalizedEffectManager<EntityEffect> effectManager;
         
-        public override void OnStart()
+        
+        
+        public override void OnStart() { }
+
+
+        /* Unity's Start() function on monobehaviours isn't called immediately.
+         * This means that if we have any time critical functions such as cell occupancy (we do)
+         * there is a race condition which means 2 entities can occupy the same cell
+         * which isn't allowed
+         */
+        public override void Setup(bool friendly, EntityType type)
         {
+            base.Setup(friendly, type);
             effectManager = new  LocalizedEffectManager<EntityEffect>();
             
             IGridSystemView gridManager = GridManager.instance;   
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
         }
-        
+
+
         /// <summary>
         /// Validates passed in firing data then creates projectile from factory
         /// </summary>
@@ -83,7 +96,7 @@ namespace Entities.Unit
             if (isCancelled) return false;
             
             currentHealth -= attackDamage;
-            if (currentHealth <= 0f) Die();
+            if (currentHealth <= 0f) Despawn();
             return true;
         }
 
@@ -117,9 +130,8 @@ namespace Entities.Unit
             oldCell.EntityUnitLeave(); //unregister from old cell
 
             CollectableEntity collectable = newCell.OccupiedCollectable;
-            if (collectable != null)
-            {
-                collectable.OnInteract(this);
+            if (collectable != null) {
+                collectable.OnGridEnter(this);
             }
             
             newCell.EntityUnitOccupy(this); //register self to new cell
@@ -128,12 +140,10 @@ namespace Entities.Unit
                 
         }
         
-        public override void Die()
-        {
-            IGridSystemView gridManager = GridManager.instance;
-            GridCell gridPosition = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
+        public override void Despawn() {
+            GridCell gridPosition = GetCurrentCell();
             gridPosition.EntityUnitLeave(); //unregister from grid cell
-            base.Die();
+            base.Despawn();
         }
 
         public override void Tick()
@@ -143,7 +153,7 @@ namespace Entities.Unit
             effectManager.Tick(Time.deltaTime);
             
             if (!isInvulnerable && currentHealth <= 0) {
-                Die();
+                Despawn();
             }
         }
         

@@ -1,5 +1,6 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using Entities.Abstract;
 using Entities.Projectile.Interfaces;
 using UnityEngine;
 
@@ -8,8 +9,11 @@ namespace Entities.Projectile
     /// <summary>
     /// Base projectile class. Will make use of composition for specific behaviours
     /// </summary>
-    public class EntityProjectile : Abstract.Entity, IProjectileMoveGrid, IProjectileMoveSmooth
+    public class EntityProjectile : Entity, IProjectileMoveGrid, IProjectileMoveSmooth
     {
+        
+        
+        [field: SerializeField] protected float damage = 10f;
         /// <summary>
         /// Implementation of continuous movement
         /// </summary>
@@ -39,8 +43,8 @@ namespace Entities.Projectile
         {
             if (maxLifeSpan > 0f && Time.time - spawnTime >= maxLifeSpan)
             {
-                Die();
+                Despawn();
             }
         }
     }
-}
+}   

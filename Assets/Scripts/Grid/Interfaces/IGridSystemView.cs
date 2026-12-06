@@ -42,6 +42,13 @@ public interface IGridSystemView
     /// <returns>Bounds of the grid as a ValueTuple with the min and max bounds as Vector2Int: (Min Bounds, Max Bounds)</returns>
     (Vector2Int min, Vector2Int max) GetEnemyGridBounds();
 
+    
+    /**
+     * Gets column info for a column
+     * 
+     */
+    GridColumnDecorator GetColumn(int x);
+
     /// <summary>
     /// Does a linear search to find every entity matching a criteria
     /// </summary>

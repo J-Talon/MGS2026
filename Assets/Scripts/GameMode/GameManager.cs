@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using Entities.Abstract;
+using Entities.Unit.Behaviour;
 using Gameplay.Wave;
 using UnityEngine;
 
@@ -22,8 +23,14 @@ public class GameManager : MonoBehaviour
         levelManager = LevelManager.GetInstance();
         waveManager = WaveManager.GetInstance();
         entityManager = EntityManager.GetInstance();
+       // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+       // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
         // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
+        EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
+        s.AddDrop(new ChlorophyllDrop(10));
+        
+        
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
         // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
@@ -77,7 +84,7 @@ public class GameManager : MonoBehaviour
         waves.Add(wave1);
         waves.Add(wave2);
 
-        LevelData testLevelData = new LevelData(Vector2Int.zero, waves);
+        LevelData testLevelData = new LevelData(Vector2Int.zero, 2, waves);
         Level testLevel = new Level(testLevelData);
 
         levelManager.LoadAndStart(testLevel);
@@ -85,6 +92,6 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        waveManager.Update();
+        waveManager.Tick();
     }
 }
