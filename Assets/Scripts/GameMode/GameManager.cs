@@ -57,6 +57,9 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
+        // Test Corruptor Enemy
+        entityManager.GetEntity(EntityType.UnitCorruptor, new Vector3(9, 3, -1));
+
         TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
         TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);
 
