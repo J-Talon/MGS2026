@@ -40,8 +40,7 @@ namespace Entities.Unit.Behaviour.Movement
             if (!moved)
             {
                 bool moveUpFirst = Random.value < 0.5f;
-                if (moveUpFirst) moved = unit.MoveUp();
-                else moved = unit.MoveDown();
+                moved = moveUpFirst ? (unit.MoveUp() || unit.MoveDown()) : (unit.MoveDown() || unit.MoveUp());
             }
 
             return moved;

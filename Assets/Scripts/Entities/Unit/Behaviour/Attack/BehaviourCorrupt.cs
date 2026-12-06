@@ -18,30 +18,76 @@ namespace Entities.Unit.Behaviour.Attack
         public override BehaviourPriority BehaviourPriority { get; } = BehaviourPriority.High;
         private readonly IGridSystemView gridManager = GridManager.instance;
 
-        // Charge up time for executing attack
-        public float chargeDuration = 5f;
-        private float chargeTimer;
-
-        void Start()
+        private enum State
         {
-            chargeTimer = chargeDuration;
+            Moving,
+            Charging,
+            Cooldown
         }
+
+        public float chargeDuration = 5f;
+        public float cooldownDuration = 3f;
+        private State state;
+        private float timer;
+
+        // For pooled entities that become re-enabled. This resets the state.
+        private void OnEnable() => EnterState(State.Moving);
 
         public override bool Tick()
         {
+            switch (state)
+            {
+                // Don't do anything until movement behaviours puts unit at border. Only then will state change.
+                case State.Moving:
+                    if (AtBorder()) EnterState(State.Charging);
+                    return false;
+
+                // 
+                case State.Charging:
+                    if (!AtBorder())
+                    {
+                        EnterState(State.Moving);
+                        return false;
+                    } // player pushed the border back
+
+                    timer -= Time.deltaTime;
+                    if (timer > 0f) return false;
+                    bool corrupted = Corrupt();
+                    EnterState(State.Cooldown);
+                    return corrupted;
+
+                case State.Cooldown:
+                    timer -= Time.deltaTime;
+                    if (timer <= 0f) EnterState(State.Moving);
+                    return false;
+            }
+
             return false;
+        }
+
+        private bool AtBorder()
+        {
+            (Vector2Int min, _) = gridManager.GetEnemyGridBounds();
+            return Vector2Int.RoundToInt(unit.GetPosition()).x == min.x;
         }
 
         private bool Corrupt()
         {
-            return false;
+            return GridManager.instance.GetManipulator().RespectfulAdvanceTerritory(false);
         }
 
-        /// <summary>
-        /// Clear player turrets and collectibles. Push players back.
-        /// </summary>
-        private void Cleanup()
+        private void EnterState(State next)
         {
+            state = next;
+            switch (state)
+            {
+                case State.Charging:
+                    timer = chargeDuration;
+                    break;
+                case State.Cooldown:
+                    timer = cooldownDuration;
+                    break;
+            }
         }
     }
 }
