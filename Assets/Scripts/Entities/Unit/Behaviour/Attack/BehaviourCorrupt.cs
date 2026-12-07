@@ -42,13 +42,14 @@ namespace Entities.Unit.Behaviour.Attack
                     if (AtBorder()) EnterState(State.Charging);
                     return false;
 
-                // 
+                // Currently channelling terraforming action
                 case State.Charging:
+                    // No longer at border edge
                     if (!AtBorder())
                     {
                         EnterState(State.Moving);
                         return false;
-                    } // player pushed the border back
+                    }
 
                     timer -= Time.deltaTime;
                     if (timer > 0f) return false;
@@ -56,6 +57,7 @@ namespace Entities.Unit.Behaviour.Attack
                     EnterState(State.Cooldown);
                     return corrupted;
 
+                // Cooldown state before any other action can be done
                 case State.Cooldown:
                     timer -= Time.deltaTime;
                     if (timer <= 0f) EnterState(State.Moving);
