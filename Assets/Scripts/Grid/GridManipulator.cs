@@ -6,7 +6,6 @@ using Entities.Abstract;
 using Entities.Collectable.Base;
 using Entities.Unit;
 using Event;
-using Unity.VisualScripting;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
