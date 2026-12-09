@@ -20,10 +20,11 @@ namespace Entities.Unit
     {
         //(Talon J) effect system
         protected LocalizedEffectManager<EntityEffect> effectManager;
-        
-        
-        
-        public override void OnStart() { }
+
+
+        public override void OnStart()
+        {
+        }
 
 
         /* Unity's Start() function on monobehaviours isn't called immediately.
@@ -34,9 +35,9 @@ namespace Entities.Unit
         public override void Setup(bool friendly, EntityType type)
         {
             base.Setup(friendly, type);
-            effectManager = new  LocalizedEffectManager<EntityEffect>();
-            
-            IGridSystemView gridManager = GridManager.instance;   
+            effectManager = new LocalizedEffectManager<EntityEffect>();
+
+            IGridSystemView gridManager = GridManager.instance;
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
         }
@@ -53,11 +54,12 @@ namespace Entities.Unit
             IGridSystemView gridManager = GridManager.instance;
             GridCell newCell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(firePos));
             if (newCell != null) //new cell exists
-                EntityManager.GetInstance().GetEntity(projectileType, new Vector3(firePos.x, firePos.y, -1), isFriendly);
-        
+                EntityManager.GetInstance()
+                    .GetEntity(projectileType, new Vector3(firePos.x, firePos.y, -1), isFriendly);
         }
 
-        public bool AddEffect(EntityEffect effect) {
+        public bool AddEffect(EntityEffect effect)
+        {
             return this.effectManager.AddEffect(effect);
         }
 
@@ -81,20 +83,24 @@ namespace Entities.Unit
                 throw new NullReferenceException("[EntityUnit] The referenced entity unit isn't on a grid cell!");
             return cell;
         }
-        
-        public sealed override bool TakeDamage(float attackDamage) {
+
+        public sealed override bool TakeDamage(float attackDamage)
+        {
             return this.TakeDamage(attackDamage, null);
         }
 
         public virtual bool TakeDamage(float attackDamage, [CanBeNull] Entity source)
         {
             if (!isAlive || isInvulnerable || attackDamage <= 0f) return false;
-            
+
             //(Talon J) effect system
             bool isCancelled = false;
-            effectManager.EffectCallback((effect) => { effect.PreOnEntityDamage(source, ref attackDamage, ref isCancelled); });
+            effectManager.EffectCallback((effect) =>
+            {
+                effect.PreOnEntityDamage(source, ref attackDamage, ref isCancelled);
+            });
             if (isCancelled) return false;
-            
+
             currentHealth -= attackDamage;
             if (currentHealth <= 0f) Despawn();
             return true;
@@ -114,33 +120,61 @@ namespace Entities.Unit
             Vector2 newPos = gameObject.transform.position + (Vector3Int)deltaMovement;
             IGridSystemView gridManager = GridManager.instance;
             GridCell newCell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(newPos));
-            
-            
+
+
             if (newCell.isOccupied) //new cell is not occupied, can move there
                 return false;
-            
+
             GridCell oldCell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(oldPos));
-            
-             //   (Talon J) effect system
-             bool isCancelled = false;
-             effectManager.EffectCallback((effect) => { effect.PreOnGridMove(oldCell, newCell, deltaMovement, ref isCancelled); });
-             if (isCancelled) return false;
-            
-            
+
+            //   (Talon J) effect system
+            bool isCancelled = false;
+            effectManager.EffectCallback((effect) =>
+            {
+                effect.PreOnGridMove(oldCell, newCell, deltaMovement, ref isCancelled);
+            });
+            if (isCancelled) return false;
+
+
             oldCell.EntityUnitLeave(); //unregister from old cell
 
             CollectableEntity collectable = newCell.OccupiedCollectable;
-            if (collectable != null) {
+            if (collectable != null)
+            {
                 collectable.OnGridEnter(this);
             }
-            
+
             newCell.EntityUnitOccupy(this); //register self to new cell
             gameObject.transform.position = newPos;
             return true;
-                
         }
-        
-        public override void Despawn() {
+
+        /// <summary>
+        /// Moves the unit even if an effect would cancel the move (e.g. ensnare). Used for terraform knockback.
+        /// Returns false if the target cell is missing, occupied, or not this unit's territory.
+        /// </summary>
+        public bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
+        {
+            Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);
+            Vector2Int newPos = oldPos + deltaMovement;
+            IGridSystemView grid = GridManager.instance;
+            GridCell oldCell = grid.GetTileAtPosition(oldPos);
+            GridCell newCell = grid.GetTileAtPosition(newPos);
+
+            // Fail cases
+            if (newCell == null || newCell.isOccupied || newCell.isFriendly != isFriendly) return false;
+
+            // Perform move
+            oldCell.EntityUnitLeave();
+            CollectableEntity collectable = newCell.OccupiedCollectable;
+            if (collectable != null) collectable.OnGridEnter(this);
+            newCell.EntityUnitOccupy(this);
+            transform.position = new Vector3(newPos.x, newPos.y, transform.position.z);
+            return true;
+        }
+
+        public override void Despawn()
+        {
             GridCell gridPosition = GetCurrentCell();
             gridPosition.EntityUnitLeave(); //unregister from grid cell
             base.Despawn();
@@ -149,14 +183,15 @@ namespace Entities.Unit
         public override void Tick()
         {
             if (!isAlive) return;
-            
+
             effectManager.Tick(Time.deltaTime);
-            
-            if (!isInvulnerable && currentHealth <= 0) {
+
+            if (!isInvulnerable && currentHealth <= 0)
+            {
                 Despawn();
             }
         }
-        
+
         public bool MoveUp()
         {
             return TryMoving(Vector2Int.up);
@@ -181,17 +216,18 @@ namespace Entities.Unit
         public bool TryMoving(Vector2Int dir)
         {
             Vector2Int currentPosition = Vector2Int.RoundToInt(GetPosition());
-            Vector2Int newPosition = currentPosition + dir;   
+            Vector2Int newPosition = currentPosition + dir;
 
             IGridSystemView gridView = GridManager.instance;
             GridCell targetTile = gridView.GetTileAtPosition(newPosition);
 
             if (targetTile != null && targetTile.isFriendly == this.isFriendly && !targetTile.isOccupied)
             {
-                MoveUnitSnappy(newPosition-currentPosition);
+                MoveUnitSnappy(newPosition - currentPosition);
                 return true;
                 // Debug.Log("Valid move: " + dir.dir);
             }
+
             return false;
         }
     }

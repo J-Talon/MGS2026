@@ -138,7 +138,6 @@ namespace Grid
             GridColumnDecorator decorator = null;
             int? terraformedColumn = null;
             int iters = 0;
-            int terraformed = 0;
             do
             {
                 if (iters > 0)
@@ -153,7 +152,6 @@ namespace Grid
                 terraformedColumn = AdvanceTerritory(friendly);
                 if (terraformedColumn == null) break;
 
-                terraformed++;
                 ClearTerraformedColumn(terraformedColumn.Value, friendly);
 
                 decorator = _state.CellColumns.GetValueOrDefault(terraformedColumn.Value, null);
@@ -189,14 +187,11 @@ namespace Grid
                 EntityUnit unit = cell.OccupiedUnit;
                 if (!unit || unit.GetIsFriendly() == newOwnerFriendly) continue;
 
+                // If player then push left
                 if (EntityType.Player.Equals(unit.GetEntityType()))
                 {
-                    if (!unit.MoveLeft())
-                    {
-                        // Handle blockers
-                        bool attempt = PushPlayer(unit, position);
-                        if (!attempt) unit.Despawn();
-                    }
+                    if (!PushPlayer(unit, position))
+                        Debug.LogWarning("[GridManipulator] No room to push player off terraformed column " + x);
 
                     continue;
                 }
@@ -207,66 +202,80 @@ namespace Grid
         }
 
         /// <summary>
-        /// Handler for instances where player occupies a cell that is terraformed.
-        /// Destroy blocking non-player entities. Shift players left.
-        /// If unable to shifft players, attempt to push into vertical spaces instead.
+        /// Moves a player off a terraformed column into the column to its left.
+        /// Tries the player's own row first, then rows above/below in order of distance.
+        /// Returns false only if every row is full of players all the way to the grid edge.
         /// </summary>
         private bool PushPlayer(EntityUnit player, Vector2Int position)
         {
-            // Attempt push in initial row
-            bool attempt = PushPlayerRow(player, position);
-
-            // Expand attempts to nearby rows
-            if (!attempt)
+            int targetX = position.x - 1;
+            foreach (int y in RowsByDistance(position.y))
             {
-                int yOffset = position.y;
-                // TODO!!!
-                // Vector2Int newStartPosition = new Vector2Int(position.x, yOffset);
-                // attempt = PushPlayerRow(player, newStartPosition);
+                if (!MakeRoom(targetX, y)) continue;
+                player.ForceMoveUnitSnappy(new Vector2Int(-1, y - position.y));
+                return true;
             }
 
-            return attempt;
+            return false;
         }
 
         /// <summary>
-        /// Handles the interactions within a row. See PushPlayer.
+        /// Frees cell (x, y): players from x leftward are shifted left one cell,
+        /// and the first non-player unit in the way is despawned.
+        /// Returns false if the row is players all the way to the grid edge.
         /// </summary>
-        private bool PushPlayerRow(EntityUnit player, Vector2Int start)
+        private bool MakeRoom(int targetColumn, int row)
         {
-            List<EntityUnit> playersToShift = new List<EntityUnit>();
-            playersToShift.Add(player);
+            int? freeColumn = FindPushTarget(targetColumn, row);
+            if (freeColumn == null) return false;
 
-            bool isThereAvailableCell = false;
-            for (int xOffset = start.x - 1; xOffset >= _state.xMin; xOffset--)
-            {
-                Vector2Int deltaCoord = new Vector2Int(xOffset, start.y);
-                GridCell deltaCell = _state.Cells[deltaCoord];
+            EntityUnit blocker = _state.Cells[new Vector2Int(freeColumn.Value, row)].OccupiedUnit;
+            if (blocker != null) blocker.Despawn();
 
-                EntityUnit unit = deltaCell.OccupiedUnit;
-                if (unit == null && !deltaCell.isOccupied)
-                {
-                    isThereAvailableCell = true;
-                    break;
-                }
-
-                if (unit.GetEntityType().Equals(EntityType.Player)) playersToShift.Add(unit);
-                else
-                {
-                    unit.Despawn();
-                    isThereAvailableCell = true;
-                    break;
-                }
-            }
-
-            if (!isThereAvailableCell) return false;
-
-            for (int i = playersToShift.Count - 1; i >= 0; i--)
-            {
-                player = playersToShift[i];
-                player.MoveLeft();
-            }
+            // shift the chain of players, starting with the one next to the freed cell
+            for (int column = freeColumn.Value + 1; column <= targetColumn; column++)
+                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(Vector2Int.left);
 
             return true;
+        }
+
+        /// <summary>
+        /// Scans row leftward from startColumn for the first cell that is empty or holds a non-player unit.
+        /// Returns that column, or null if the row is players all the way to the grid edge.
+        /// </summary>
+        private int? FindPushTarget(int startColumn, int row)
+        {
+            for (int column = startColumn; column >= _state.xMin; column--)
+            {
+                EntityUnit occupant = _state.Cells[new Vector2Int(column, row)].OccupiedUnit;
+                if (occupant == null || !EntityType.Player.Equals(occupant.GetEntityType())) return column;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Rows ordered by distance from originRow, nearest first, staying within grid bounds.
+        /// At each distance, whether the row above or below comes first is random.
+        /// </summary>
+        private IEnumerable<int> RowsByDistance(int originRow)
+        {
+            yield return originRow;
+            int maxDistance = _state.yMax - _state.yMin;
+            for (int distance = 1; distance <= maxDistance; distance++)
+            {
+                int rowAbove = originRow + distance;
+                int rowBelow = originRow - distance;
+
+                // Randomize order of top or bottom row
+                bool aboveFirst = Random.value < 0.5f;
+                int firstRow = aboveFirst ? rowAbove : rowBelow;
+                int secondRow = aboveFirst ? rowBelow : rowAbove;
+
+                // Check if row is within bounds
+                if (firstRow >= _state.yMin && firstRow <= _state.yMax) yield return firstRow;
+                if (secondRow >= _state.yMin && secondRow <= _state.yMax) yield return secondRow;
+            }
         }
 
         /// <summary>
