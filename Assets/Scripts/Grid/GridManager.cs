@@ -33,7 +33,6 @@ namespace Grid
         public GridManagerLevelData gridLevelData;
         // References
         public GridCell gridCellPrefab;
-        public Transform cameraTransform;
 
         /// <summary>
         /// For organizing grid cells
@@ -202,14 +201,6 @@ namespace Grid
         {
             return (new Vector2Int(_state.meridian + 1, _state.yMin), new Vector2Int(_state.xMax, _state.yMax));
         }
-    
-
-        // Camera repositioning to center the grid in the scene view
-        void CenterCamera()
-        {
-            cameraTransform.position = new Vector3((_state.xMin + _state.xMax) / 2f, (_state.yMin + _state.yMax) / 2f, -10f);
-        }
-    
 
         /// OnDrawGizmos - Renders the grid in-editor by taking 'gridLevelData' parameters and displaying them with cubes.
         /// Notes:  doesn't update to Grid-scaling once adjusted in 'Game';
@@ -272,8 +263,6 @@ namespace Grid
             if (debuggerEnable == true) {
                 gameObject.AddComponent<GridManagerDebugger>();
             }
-        
-            CenterCamera();
         }
 
         /// <summary>

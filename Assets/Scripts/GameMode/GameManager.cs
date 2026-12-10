@@ -5,6 +5,7 @@ using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using Gameplay.Wave;
 using UnityEngine;
+using GameCamera;
 
 public class GameManager : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class GameManager : MonoBehaviour
     private EntityManager entityManager;
     private WaveManager waveManager;
     private LevelManager levelManager;
+    private CameraController cameraController;
 
     void Start()
     {
@@ -20,17 +22,24 @@ public class GameManager : MonoBehaviour
             instance = this;
         }
 
+        cameraController = CameraController.Instance;
+        cameraController.CenterOnGridSnap();
+        // cameraController.CenterOnGridSmooth();
+        // cameraController.Shake(0.1f);
+        // cameraController.Shake(0.5f);
+        // cameraController.Shake(1f);
+
         levelManager = LevelManager.GetInstance();
         waveManager = WaveManager.GetInstance();
         entityManager = EntityManager.GetInstance();
-       // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
-       // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
+
+        // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+        // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
         // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
-        EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
-        s.AddDrop(new ChlorophyllDrop(10));
-        
-        
+        // EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
+        // s.AddDrop(new ChlorophyllDrop(10));
+
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
         // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
