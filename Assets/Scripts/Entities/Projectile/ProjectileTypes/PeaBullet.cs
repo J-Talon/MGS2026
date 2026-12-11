@@ -55,7 +55,7 @@ namespace Entities.Projectile.ProjectileTypes
 }
 
 /*
- Changelog
+Changelog
 
 Jordan - Nov 20, 2026
 

@@ -2,6 +2,9 @@
 
 using System.Collections.Generic;
 using System.Data;
+using Entities.Abstract;
+using Entities.Collectable.Base;
+using Entities.Unit;
 using Event;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -19,7 +22,7 @@ namespace Grid
         readonly GridState _state;
         readonly GridCell _cellPrefab;
         readonly Transform _cellContainer;
-    
+
         //use the event system API we have
         // public event Action Changed;
 
@@ -50,15 +53,16 @@ namespace Grid
 
             _state.meridian = ClampBorder(_state.xMin + levelData.startingFriendlyColumns - 1); //-1 cause of 0 indexing
 
-            for (int x = _state.xMin; x <= _state.xMax; x++) {
+            for (int x = _state.xMin; x <= _state.xMax; x++)
+            {
                 CellType cellType = _state.ComputeColumnType(x);
                 CreateColumn(x, (int)cellType, cellType);
             }
 
             this.Redraw();
         }
-        
-        
+
+
         /**
          * @Author Marky
          *  Modified by Talon
@@ -69,17 +73,18 @@ namespace Grid
         public bool AdvanceTerritory(bool friendly, int columns)
         {
             int index = 0;
-            while (index < columns) {
+            while (index < columns)
+            {
                 index++;
                 int? result = this.AdvanceTerritory(friendly);
                 if (!result.HasValue) break;
             }
-            
+
             Redraw();
             return index >= columns;
         }
-        
-        
+
+
         /**
          * @Author Talon J
          * Advance territory by 1 column
@@ -87,39 +92,38 @@ namespace Grid
          */
         public int? AdvanceTerritory(bool friendly)
         {
-
-            if (_state.meridian < _state.xMin && !friendly) 
+            if (_state.meridian < _state.xMin && !friendly)
                 return null;
 
             if (_state.meridian >= _state.xMax && friendly)
                 return null;
-            
-            
+
+
             int nextX = friendly ? _state.meridian + 1 : _state.meridian;
-            
-            
+
+
             GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(nextX, null);
             if (nextColumn == null)
-                throw new InvalidConstraintException("[GridManipulator] Tried to advance territory but column "+ nextX +" does not exist!");
+                throw new InvalidConstraintException("[GridManipulator] Tried to advance territory but column " +
+                                                     nextX + " does not exist!");
 
             if (nextColumn.GetCellType() == CellType.Immutable)
                 return null;
 
-            if (friendly) {
+            if (friendly)
+            {
                 _state.meridian++;
                 SetColumnOwnership(nextX, true);
                 GameplayEvents.Grid.GridTerraformEvent.CallEvent((_state.meridian, _state.meridian, true));
                 return _state.meridian;
             }
-            
+
             int currentMeridian = _state.meridian;
             SetColumnOwnership(nextX, false);
             _state.meridian--;
             GameplayEvents.Grid.GridTerraformEvent.CallEvent((currentMeridian, _state.meridian, false));
             return nextX;
         }
-        
-
 
 
         /**
@@ -130,7 +134,6 @@ namespace Grid
          */
         public bool RespectfulAdvanceTerritory(bool friendly)
         {
-
             GridColumnDecorator decorator = null;
             int? terraformedColumn = null;
             int iters = 0;
@@ -141,12 +144,14 @@ namespace Grid
                     int next = friendly ? _state.meridian + 1 : _state.meridian;
                     GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(next, null);
                     if (nextColumn == null) break;
-                    
+
                     if (nextColumn.GetCellType() != CellType.Chaining) break;
                 }
 
                 terraformedColumn = AdvanceTerritory(friendly);
                 if (terraformedColumn == null) break;
+
+                ClearTerraformedColumn(terraformedColumn.Value, friendly);
 
                 decorator = _state.CellColumns.GetValueOrDefault(terraformedColumn.Value, null);
 
@@ -154,13 +159,123 @@ namespace Grid
 
                 if (decorator.GetCellType() != CellType.Chaining) break;
                 iters++;
-
             } while (true);
-            
+
             Redraw();
             return iters > 0;
         }
 
+        /// <summary>
+        /// Clears column x after it is terraformed to newOwnerFriendly:
+        /// collectables and the losing side's non-player units are despawned.
+        /// </summary>
+        private void ClearTerraformedColumn(int x, bool newOwnerFriendly)
+        {
+            // Iterate each cell in column
+            for (int y = _state.yMin; y <= _state.yMax; y++)
+            {
+                // Get cell
+                Vector2Int position = new Vector2Int(x, y);
+                GridCell cell = _state.Cells[position];
+
+                // Despawn any collectibles
+                CollectableEntity collectable = cell.OccupiedCollectable;
+                if (collectable) collectable.Despawn(); // also clears cell.OccupiedCollectable
+
+                // If on the same team, continue
+                EntityUnit unit = cell.OccupiedUnit;
+                if (!unit || unit.GetIsFriendly() == newOwnerFriendly) continue;
+
+                // If player then push left
+                if (EntityType.Player.Equals(unit.GetEntityType()))
+                {
+                    if (!PushPlayer(unit, position))
+                        Debug.LogWarning("[GridManipulator] No room to push player off terraformed column " + x);
+
+                    continue;
+                }
+
+                // Handle all other units. EntityUnit.Despawn frees the cell
+                unit.Despawn();
+            }
+        }
+
+        /// <summary>
+        /// Moves a player off a terraformed column into the column to its left.
+        /// Tries the player's own row first, then rows above/below in order of distance.
+        /// Returns false only if every row is full of players all the way to the grid edge.
+        /// </summary>
+        private bool PushPlayer(EntityUnit player, Vector2Int position)
+        {
+            int targetX = position.x - 1;
+            foreach (int y in RowsByDistance(position.y))
+            {
+                if (!MakeRoom(targetX, y)) continue;
+                player.ForceMoveUnitSnappy(new Vector2Int(-1, y - position.y));
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Frees cell (x, y): players from x leftward are shifted left one cell,
+        /// and the first non-player unit in the way is despawned.
+        /// Returns false if the row is players all the way to the grid edge.
+        /// </summary>
+        private bool MakeRoom(int targetColumn, int row)
+        {
+            int? freeColumn = FindPushTarget(targetColumn, row);
+            if (freeColumn == null) return false;
+
+            EntityUnit blocker = _state.Cells[new Vector2Int(freeColumn.Value, row)].OccupiedUnit;
+            if (blocker != null) blocker.Despawn();
+
+            // shift the chain of players, starting with the one next to the freed cell
+            for (int column = freeColumn.Value + 1; column <= targetColumn; column++)
+                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(Vector2Int.left);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Scans row leftward from startColumn for the first cell that is empty or holds a non-player unit.
+        /// Returns that column, or null if the row is players all the way to the grid edge.
+        /// </summary>
+        private int? FindPushTarget(int startColumn, int row)
+        {
+            for (int column = startColumn; column >= _state.xMin; column--)
+            {
+                EntityUnit occupant = _state.Cells[new Vector2Int(column, row)].OccupiedUnit;
+                if (occupant == null || !EntityType.Player.Equals(occupant.GetEntityType())) return column;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Rows ordered by distance from originRow, nearest first, staying within grid bounds.
+        /// At each distance, whether the row above or below comes first is random.
+        /// </summary>
+        private IEnumerable<int> RowsByDistance(int originRow)
+        {
+            yield return originRow;
+            int maxDistance = _state.yMax - _state.yMin;
+            for (int distance = 1; distance <= maxDistance; distance++)
+            {
+                int rowAbove = originRow + distance;
+                int rowBelow = originRow - distance;
+
+                // Randomize order of top or bottom row
+                bool aboveFirst = Random.value < 0.5f;
+                int firstRow = aboveFirst ? rowAbove : rowBelow;
+                int secondRow = aboveFirst ? rowBelow : rowAbove;
+
+                // Check if row is within bounds
+                if (firstRow >= _state.yMin && firstRow <= _state.yMax) yield return firstRow;
+                if (secondRow >= _state.yMin && secondRow <= _state.yMax) yield return secondRow;
+            }
+        }
 
         /// <summary>
         /// Extend the grid by one column on the given side.
@@ -186,7 +301,6 @@ namespace Grid
 
             CreateColumn(side == GridSide.Right ? _state.xMax : _state.xMin, terraformCost, cellType);
             GameplayEvents.Grid.GridColumnDimensionUpdateEvent.CallEvent((side, _state));
-
         }
 
         /// <summary>
@@ -198,7 +312,7 @@ namespace Grid
         {
             if (_state.xMin == _state.xMax)
                 return false;
-        
+
 
             if (side == GridSide.Right)
             {
@@ -212,27 +326,27 @@ namespace Grid
             }
             // Removing on the right shifts the uncapturable columns left, removing on the left can empty
             // the player's territory; either way the border may need pulling back into range
-  
+
             EnforceBorderLimits();
             GameplayEvents.Grid.GridColumnDimensionUpdateEvent.CallEvent((side, _state));
             return true;
         }
 
-        
+
         /**
          * Updates column types to match rules dictated by the column data
          * @author Talon
          */
-        private void UpdateColumnTypes() {
+        private void UpdateColumnTypes()
+        {
             for (int x = _state.xMin; x <= _state.xMax; x++)
             {
                 GridColumnDecorator decorator = _state.CellColumns.GetValueOrDefault(x, null);
                 if (decorator == null) continue;
-                
+
                 CellType type = _state.ComputeColumnType(x);
                 decorator.SetCellType(type);
             }
-            
         }
 
         /// <summary>
@@ -251,6 +365,7 @@ namespace Grid
                 _state.yMin -= 1;
                 CreateRow(_state.yMin);
             }
+
             GameplayEvents.Grid.GridRowDimensionUpdateEvent.CallEvent((side, _state));
         }
 
@@ -262,7 +377,7 @@ namespace Grid
         {
             if (_state.yMin == _state.yMax)
                 return false;
-        
+
             if (side == GridRowSide.Top)
             {
                 DestroyRow(_state.yMax);
@@ -276,14 +391,14 @@ namespace Grid
 
             GameplayEvents.Grid.GridRowDimensionUpdateEvent.CallEvent((side, _state));
             return true;
-        
         }
 
         // Instantiate a single grid cell at the given coordinate. Ownership follows the border.
         void CreateCell(int x, int y, GridColumnDecorator decorator)
         {
             // Instantiate a new grid cell at the specified position
-            GridCell newCell = Object.Instantiate(_cellPrefab, new Vector3(x, y, 0), Quaternion.identity, _cellContainer);
+            GridCell newCell =
+                Object.Instantiate(_cellPrefab, new Vector3(x, y, 0), Quaternion.identity, _cellContainer);
             // Name the cell for easier identification in the hierarchy
             newCell.name = $"GridCell_{x}_{y}";
             Vector2Int position = new Vector2Int(x, y);
@@ -291,14 +406,12 @@ namespace Grid
             newCell.SetColumnInfo(decorator);
             newCell.isFriendly = x <= _state.meridian;
             // Store the cell in the grid cells dictionary for easy access later
-        
+
             // in interest of not rethreading the current architecture
             // columns will act more like markers rather than collections
-        
-        
+
+
             _state.Cells[position] = newCell;
-        
-        
         }
 
         // Destroy a single grid cell at the given coordinate, if it exists
@@ -312,9 +425,7 @@ namespace Grid
             }
         }
 
-    
-    
-    
+
         // Instantiate a full column of grid cells at the given x coordinate
         // DOES NOT SHIFT column data to align with endpoints
         // use AddGridColumn() instead 
@@ -322,11 +433,12 @@ namespace Grid
         {
             GridColumnDecorator decorator = _state.CellColumns.GetValueOrDefault(x, null);
             if (decorator != null)
-                throw new DuplicateNameException("[GridManipulator] Tried to create duplicate column on x coordinate "+ x);
-            
+                throw new DuplicateNameException("[GridManipulator] Tried to create duplicate column on x coordinate " +
+                                                 x);
+
             decorator = new GridColumnDecorator(x, cellType, terraformCost);
             _state.CellColumns[x] = decorator;
-            
+
             for (int y = _state.yMin; y <= _state.yMax; y++)
                 CreateCell(x, y, decorator);
         }
@@ -378,20 +490,21 @@ namespace Grid
         }
 
 
-
         public void Redraw()
         {
-        // Iterate through grid cells
-        for (int x = _state.xMin; x <= _state.xMax; x++) {
+            // Iterate through grid cells
+            for (int x = _state.xMin; x <= _state.xMax; x++)
+            {
                 for (int y = _state.yMin; y <= _state.yMax; y++)
                 {
                     GridCell cell = _state.Cells[new Vector2Int(x, y)];
                     // Update the texture based on whether the cell is friendly or enemy and if it's offset
-                    bool isOffset = ((x + y) & 1) == 1; // Simple checkerboard pattern for offset (& instead of % so negative coordinates work)
+                    bool isOffset =
+                        ((x + y) & 1) ==
+                        1; // Simple checkerboard pattern for offset (& instead of % so negative coordinates work)
                     cell.UpdateTexture(isOffset);
                 }
             }
         }
-
     }
 }

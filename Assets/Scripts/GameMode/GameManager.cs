@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
+using GameMode.Core;
 using Gameplay.Wave;
 using UnityEngine;
 using GameCamera;
@@ -72,6 +73,9 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
+
+        // Test Corruptor Enemy
+        entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
         TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
         TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);

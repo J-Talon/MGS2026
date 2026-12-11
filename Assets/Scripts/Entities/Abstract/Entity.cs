@@ -50,7 +50,7 @@ namespace Entities.Abstract
         public void SetEntityType(EntityType type)
         {
             throw new InvalidOperationException("NO");
-            entityType = type;
+            // entityType = type;
         }
         
         
