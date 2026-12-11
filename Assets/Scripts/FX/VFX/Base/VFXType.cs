@@ -11,6 +11,8 @@ The VFX can include particles in them!
 @author Wilson (1oopy)
 
 Talon - Refactored the system to streamline handling
+
+edited by Jordan - Dec 11, 2026
 */
 namespace FX.VFX.Base
 {
@@ -88,3 +90,13 @@ namespace FX.VFX.Base
         
     }
 }
+
+/*
+Changelog
+
+Jordan - Dec 11, 2026
+
+swapped wrapper setup to be before StartTracking(wrapper)
+this was because it was bugged and made all the thingys have the same id, giving a warning, then breaking. Swapping the order seems to have fixed the id sharing thing
+ 
+*/
