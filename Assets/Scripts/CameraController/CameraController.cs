@@ -3,6 +3,7 @@
 using UnityEngine;
 using System;
 using Grid;
+using Event;
 
 namespace GameCamera
 {
@@ -66,6 +67,9 @@ namespace GameCamera
 
             // Subscribe to any events here
             // ...
+            GameplayEvents.Grid.GridColumnDimensionUpdateEvent.AddEventListener(OnGridColumnsChanged);
+            GameplayEvents.Grid.GridRowDimensionUpdateEvent.AddEventListener(OnGridRowsChanged);
+            GameplayEvents.Grid.GridTerraformEvent.AddEventListener(OnGridTerraform);
         }
 
         private void OnDestroy()
@@ -75,7 +79,28 @@ namespace GameCamera
 
             // Destroy any event listeners here
             // ...
+            GameplayEvents.Grid.GridColumnDimensionUpdateEvent.RemoveEventListener(OnGridColumnsChanged);
+            GameplayEvents.Grid.GridRowDimensionUpdateEvent.RemoveEventListener(OnGridRowsChanged);
+            GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnGridTerraform);
         }
+
+        #region Listeners
+
+        // Listener events here
+        // ...
+        private void OnGridColumnsChanged((GridSide, GridState) _) => CenterOnGridSmooth();
+
+        private void OnGridRowsChanged((GridRowSide, GridState) _) => CenterOnGridSmooth();
+
+        private void OnGridTerraform((int, int, bool) _) => Shake(1f);
+        // If you want to use the values from the event then write listener like this:
+        // ...
+        // private void OnGridTerraform((int column, int newMeridian, bool friendlyTakeover) terraform)
+        // {
+        //     if (!terraform.friendlyTakeover) Shake(1f);
+        // }
+
+        #endregion
 
         // LateUpdate so the camera moves after everything else has moved/updated this frame
         // Ticks all translation and shake movements
