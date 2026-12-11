@@ -54,10 +54,10 @@ namespace FX.VFX.Base
 
             o.transform.position = new Vector3(x, y, 0f);
             o.transform.rotation = rotation;
-            
-            VisualEffectsManager.GetInstance().StartTracking(wrapper);
-            
+
             wrapper.Setup(this);
+            VisualEffectsManager.GetInstance().StartTracking(wrapper);
+
             wrapper.OnPlay();
             
             return wrapper;

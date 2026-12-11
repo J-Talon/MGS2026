@@ -16,6 +16,8 @@ public class Level
     protected IGridSystemView gridManager;
     protected EntityManager entityManager;
     protected Entity player;
+    protected Entity player2;
+    protected Entity player3;
     protected LevelData data;
     
     protected int currentChlorophyllDrops;
@@ -59,6 +61,8 @@ public class Level
     {
         // Spawn player
         player = entityManager.GetEntity(EntityType.Player, new Vector3(data.playerSpawnPoint.x, data.playerSpawnPoint.y, -1), true);
+        player2 = entityManager.GetEntity(EntityType.Player, new Vector3(data.playerSpawnPoint.x + 1, data.playerSpawnPoint.y, -1), true);
+        player3 = entityManager.GetEntity(EntityType.Player, new Vector3(data.playerSpawnPoint.x + 2, data.playerSpawnPoint.y, -1), true);
 
         // Clear the previous waves
         waveManager.ClearWaves();
