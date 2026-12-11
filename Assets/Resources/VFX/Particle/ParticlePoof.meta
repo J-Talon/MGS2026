@@ -1,12 +1,7 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Resources/Entity/Unit/Prefabs/UnitCorruptor.prefab.meta
 guid: 9613f18328c32624f83dabe934113661
-PrefabImporter:
-========
-guid: 839fb89fa5210979f919faf2ad3ff5d1
 folderAsset: yes
 DefaultImporter:
->>>>>>>> origin/GhastlyDream:Assets/Resources/VFX/Particle/ParticlePoof.meta
   externalObjects: {}
   userData: 
   assetBundleName: 
