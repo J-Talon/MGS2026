@@ -100,6 +100,9 @@ namespace Entities.Abstract
 
         public static readonly EntityType UnitTestBuddha =
             new EntityType("Entity/Unit/Prefabs/UnitTestBuddha", EntityClassification.Unit);
+        
+        public static readonly EntityType UnitCorruptor =
+            new EntityType("Entity/Unit/Prefabs/UnitCorruptor", EntityClassification.Unit);
 
         public static readonly EntityType UnitTestDemon =
             new EntityType("Entity/Unit/Prefabs/UnitTestDemon", EntityClassification.Unit);

@@ -17,7 +17,11 @@ namespace GameMode.Core
         private static readonly Random Rand = new Random();
         
         
-        public static int[] ColArray((Vector2Int min, Vector2Int max) bounds) {
+        public static int[] ColArray((Vector2Int min, Vector2Int max) bounds)
+        {
+            // Invalid bounds
+            if (bounds.max.x < bounds.min.x) return System.Array.Empty<int>();
+
             int[] cols = new int[bounds.max.x - bounds.min.x];
             for (int x = bounds.min.x, index = 0; x < bounds.max.x; x++, index ++) {
                 cols[index] = x;
@@ -179,7 +183,7 @@ namespace GameMode.Core
         {
             GridManager manager = GridManager.instance;
             
-
+            
             foreach (int index in RandomFriendlyCols()) {
                 GridColumnDecorator dec = manager.GetColumn(index);
 

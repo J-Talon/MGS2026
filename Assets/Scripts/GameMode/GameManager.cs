@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
+using GameMode.Core;
 using Gameplay.Wave;
 using UnityEngine;
 
@@ -23,14 +24,14 @@ public class GameManager : MonoBehaviour
         levelManager = LevelManager.GetInstance();
         waveManager = WaveManager.GetInstance();
         entityManager = EntityManager.GetInstance();
-       // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
-       // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
+        // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+        // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
         // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
 
-        EntitySentient s = (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
-        s.AddDrop(new ChlorophyllDrop(10));
-        
-        
+        // EntitySentient s =
+        //     (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
+        // s.AddDrop(new ChlorophyllDrop(10));
+
         // entityManager.GetEntity(EntityType.UnitTest, new Vector3(5, 2, -1), false, 0f);
         // entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
         // entityManager.GetEntity(EntityType.CollectableTest, new Vector3(3, 3, -1), true, 0f);
@@ -63,6 +64,9 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
+
+        // Test Corruptor Enemy
+        entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
         TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
         TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);
