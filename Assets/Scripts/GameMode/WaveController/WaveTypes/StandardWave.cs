@@ -3,16 +3,17 @@
 // Entities are taken out the list one by one like a queue.
 // Spawns the entity at a random location that is not currently occupied.
 
-using UnityEngine;
 using Entities.Abstract;
 using Entities.Collectable.Base;
 using Event;
 using GameMode.Core;
+using GameMode.WaveController.Abstract;
 using Grid;
+using UnityEngine;
 
-namespace Gameplay.Wave
+namespace GameMode.WaveController.WaveTypes
 {
-    public class StandardWave : Wave
+    public class StandardWave : GameMode.WaveController.Abstract.Wave
     {
         protected IGridSystemView gridManager;
 

@@ -84,7 +84,9 @@ namespace Event
         /// </summary>
         public static class Level
         {
-            public static readonly EventDispatcher<ValueTuple> waveEnded = new EventDispatcher<ValueTuple>();  
+            public static readonly EventDispatcher<ValueTuple> waveEnded = new EventDispatcher<ValueTuple>();
+
+            public static readonly EventDispatcher<GameMode.LevelLogic.Level> levelCompleteEvent = new EventDispatcher<GameMode.LevelLogic.Level>();
         }
         
         public static class Spells

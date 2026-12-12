@@ -23,33 +23,36 @@ How to create a level:
         levelManager.LoadAndStart(testLevel);
 */
 
-public class LevelManager
+namespace GameMode.LevelLogic
 {
-    private Level loadedLevel;
-
-    // Singleton instance
-    private static LevelManager instance = null;
-
-    public static LevelManager GetInstance()
+    public class LevelManager
     {
-        if (instance == null)
-            instance = new LevelManager();
+        private Level _loadedLevel = null;
 
-        return instance;
-    }
+        // Singleton instance
+        private static LevelManager _instance = null;
 
-    public LevelManager()
-    {
-        loadedLevel = null;
-    }
-
-    public void LoadAndStart(Level level)
-    {
-        if (loadedLevel != null)
+        public static LevelManager GetInstance()
         {
-            loadedLevel.End();
+            if (_instance == null)
+                _instance = new LevelManager();
+
+            return _instance;
         }
-        loadedLevel = level;
-        loadedLevel.Start();
+        
+        
+        
+        
+
+    
+        //the whole point of a singleton is to have a private constructor
+        // public LevelManager()
+        // {
+        //     loadedLevel = null;
+        // }
+        
+
+
+
     }
 }

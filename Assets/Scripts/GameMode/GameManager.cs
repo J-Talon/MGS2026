@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using GameMode.Core;
+using GameMode.LevelLogic;
 using Gameplay.Wave;
 using UnityEngine;
 
@@ -66,29 +67,30 @@ public class GameManager : MonoBehaviour
         // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
         // Test Corruptor Enemy
-        entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
-
-        TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
-        TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);
-
-        WeightedRandomEntity wave1Weights = new WeightedRandomEntity();
-        wave1Weights.Add(UnitTestBuddha);
-
-        WeightedRandomEntity wave2Weights = new WeightedRandomEntity();
-        wave2Weights.Add(BulletEnemy);
-
-        StandardWave wave1 = new StandardWave(wave1Weights, 10);
-
-        StandardWave wave2 = new StandardWave(wave2Weights, 10);
-
-        List<Wave> waves = new();
-        waves.Add(wave1);
-        waves.Add(wave2);
-
-        LevelData testLevelData = new LevelData(Vector2Int.zero, 2, waves);
-        Level testLevel = new Level(testLevelData);
-
-        levelManager.LoadAndStart(testLevel);
+        //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
+        //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
+        //
+        // TokenedEntity UnitTestBuddha = new TokenedEntity(EntityType.UnitTestBuddha, 1, 10);
+        // TokenedEntity BulletEnemy = new TokenedEntity(EntityType.BulletEnemy, 1, 10);
+        //
+        // WeightedRandomEntity wave1Weights = new WeightedRandomEntity();
+        // wave1Weights.Add(UnitTestBuddha);
+        //
+        // WeightedRandomEntity wave2Weights = new WeightedRandomEntity();
+        // wave2Weights.Add(BulletEnemy);
+        //
+        // StandardWave wave1 = new StandardWave(wave1Weights, 10);
+        //
+        // StandardWave wave2 = new StandardWave(wave2Weights, 10);
+        //
+        // List<Wave> waves = new();
+        // waves.Add(wave1);
+        // waves.Add(wave2);
+        //
+        // LevelData testLevelData = new LevelData(Vector2Int.zero, 2, waves);
+        // Level testLevel = new Level(testLevelData);
+        //
+        // levelManager.LoadAndStart(testLevel);
     }
 
     void Update()

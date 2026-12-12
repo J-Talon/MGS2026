@@ -3,7 +3,7 @@ using GameMode.Core;
 using Grid;
 using JetBrains.Annotations;
 
-namespace GameMode.LevelLogic
+namespace GameMode.LevelLogic.framework
 {
 
     public abstract class SpawnPattern

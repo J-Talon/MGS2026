@@ -20,10 +20,12 @@ using FX.Particle.Base;
 
 namespace Gameplay.Wave
 {
+    
+    [Obsolete("Levels manage their own waves")]
     public class WaveManager
     {
-        private Wave activeWave;
-        protected Queue<Wave> waves= new();
+        private GameMode.WaveController.Abstract.Wave activeWave;
+        protected Queue<GameMode.WaveController.Abstract.Wave> waves= new();
 
         protected List<Entity> activeEntities = new();
         protected List<double> enemiesToSpawn = new();
@@ -53,7 +55,7 @@ namespace Gameplay.Wave
         public void SetSpawnDelay(double spawnDelay) {this.spawnDelay = spawnDelay;}
 
         // Add a wave to the queue
-        public void AddWave(Wave wave)
+        public void AddWave(GameMode.WaveController.Abstract.Wave wave)
         {
             wave.GenerateWave();
             waves.Enqueue(wave);
@@ -66,14 +68,14 @@ namespace Gameplay.Wave
         }
 
         // Get the next wave in the queue and dequeue it
-        public Wave GetNextWave()
+        public GameMode.WaveController.Abstract.Wave GetNextWave()
         {
             if (waves.Count == 0) {return null;}
             return waves.Dequeue();
         }
 
         // Plays a wave, returns if the wave was played or not (if the wave was null)
-        public bool PlayWave(Wave wave)
+        public bool PlayWave(GameMode.WaveController.Abstract.Wave wave)
         {
             if (wave == null) {return false;}
 

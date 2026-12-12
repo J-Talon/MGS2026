@@ -31,15 +31,15 @@ How to create a wave:
         - maxTokens is the maximum amount of tokens the wave can "spend" (you can read about tokens in the GDD or in Wave.cs)
 */
 
-using UnityEngine;
+using System;
 using System.Collections.Generic;
 using Entities.Abstract;
-using Gameplay.Core;
-using System;
-using System.Reflection;
 using GameMode.LevelLogic;
+using GameMode.LevelLogic.framework;
+using Gameplay.Core;
+using UnityEngine;
 
-namespace Gameplay.Wave
+namespace GameMode.WaveController.Abstract
 {
     public abstract class Wave
     {
@@ -60,6 +60,15 @@ namespace Gameplay.Wave
             this.weightedEntities = weightedEntities;
             chlorophyllSpawn = new PatternFriendlyRandom(EntityType.Chlorophyll, true, 10);
         }
+
+
+        public virtual void Start() { }
+
+        public virtual void End() { }
+        
+        public virtual void Tick() { }
+
+
 
         public void GenerateWave()
         {
@@ -120,9 +129,6 @@ namespace Gameplay.Wave
         {
             return spawnList.Count == 0;
         }
-        
-            
-        public virtual void Tick() { }
 
         
     }
@@ -141,7 +147,7 @@ namespace Gameplay.Wave
         {
             if (tokenCost <= 0)
             {
-                throw new Exception("Attempted to create a TokenedEntity with tokenCost <= 0 (Please rethink the token cost if you need it to be 0)");
+                throw new Exception("[TokenedEntity] Attempted to create a TokenedEntity with tokenCost <= 0 (Please rethink the token cost if you need it to be 0)");
             }
             this.tokenCost = tokenCost;
         }
