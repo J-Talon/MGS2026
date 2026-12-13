@@ -80,6 +80,7 @@ namespace GameMode.LevelLogic.Config
            wave3.InitialEntity(new PatternEnemyRandom(EntityType.BulletEnemy), 1, 2f);
            
     
+           //building
            //===================================
            Level level = new Level(PlayerPosition);
            level.Build(wave1)

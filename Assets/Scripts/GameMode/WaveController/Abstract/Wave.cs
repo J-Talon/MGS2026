@@ -243,6 +243,10 @@ namespace GameMode.WaveController.Abstract
             return _activeEntities;
         }
 
+        public bool IsActive() {
+            return _active;
+        }
+
         public int GetInitialTokens() {
             return _initialTokens;
         }

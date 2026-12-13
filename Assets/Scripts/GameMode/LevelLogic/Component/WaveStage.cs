@@ -1,4 +1,5 @@
 using System;
+using System.Data;
 using Entities.Abstract;
 using GameMode.WaveController.Abstract;
 using UnityEngine;
@@ -15,10 +16,13 @@ namespace GameMode.LevelLogic.Component {
         public WaveStage(Wave parent) {
             this.parent = parent;
         }
-        
 
 
-        public virtual void OnEnter() { }
+
+        public virtual void OnEnter() {
+            if (!parent.IsActive())
+                throw new InvalidConstraintException("[WaveStage] The wave must be active for a stage to apply!");
+        }
 
         public virtual void OnExit() { }
 
@@ -50,13 +54,13 @@ namespace GameMode.LevelLogic.Component {
         }
         
         public override bool IsDone() {
-            Debug.Log(_tokenBudget <= 0 || _done);
-            
             return _tokenBudget <= 0 || _done;
         }
         
 
         public override void OnEnter() {
+            base.OnEnter();
+            
             _tokenBudget = (int)Math.Floor(parent.GetInitialTokens() * _budgetPercent);
             while (_tokenBudget > 0 && parent.HasVacancy()) {
                 
@@ -113,6 +117,7 @@ namespace GameMode.LevelLogic.Component {
 
 
         public override void OnEnter() {
+            base.OnEnter();
             this._budget = (int)Math.Floor(parent.GetInitialTokens() * _budgetPercent);
         }
 
@@ -170,6 +175,7 @@ namespace GameMode.LevelLogic.Component {
         }
 
         public override void OnEnter() {
+            base.OnEnter();
             _timeStarted = Time.time;
         }
 
@@ -205,6 +211,7 @@ namespace GameMode.LevelLogic.Component {
         }
 
         public override void OnEnter() {
+            base.OnEnter();
             foreach (WaveStage stage in _stages)
                 stage.OnEnter();
         }

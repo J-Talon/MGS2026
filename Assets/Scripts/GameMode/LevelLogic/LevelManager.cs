@@ -22,8 +22,56 @@ If it is unable to, it will return false when trying to start the level
 */
 
 
+using System.Data;
+using System.IO;
+using UnityEngine;
+
 namespace GameMode.LevelLogic
 {
+
+    
+    //please ONLY use this for loading scriptable object-based levels
+    public class EmbeddedLevel
+    {
+
+        private string _assetPath;
+        private ILevelConfiguration _configuration;
+
+        public EmbeddedLevel(string assetPath) {
+            this._assetPath = assetPath;
+            ScriptableObject o = Resources.Load<ScriptableObject>(_assetPath);
+
+            if (o == null)
+                throw new FileNotFoundException("[EmbeddedLevel] Could not find the level configuration: "+_assetPath);
+            
+            if (!(o is ILevelConfiguration))
+                throw new InvalidConstraintException("[EmbeddedLevel] "+assetPath +" is not a Level configuration!");
+
+            _configuration = (ILevelConfiguration)o;
+        }
+
+
+        public ILevelConfiguration GetConfiguration() {
+            return _configuration;
+        }
+
+
+        public static EmbeddedLevel Level1 = new EmbeddedLevel("Level/DataLevel1");
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
     public class LevelManager
     {
 
@@ -43,6 +91,13 @@ namespace GameMode.LevelLogic
 
         private LevelManager() { }
 
+
+
+
+        public bool LoadAndStart(EmbeddedLevel level) {
+           return this.LoadAndStart(level.GetConfiguration());
+        }
+        
 
         //@author Wilson
         //Modified by Talon

@@ -1,19 +1,14 @@
 // Authors: [Jacky, Jeremy, Mark]
 
-using System.Collections.Generic;
+
 using Entities.Abstract;
-using Entities.Unit.Behaviour;
-using GameMode.Core;
 using GameMode.LevelLogic;
-using GameMode.LevelLogic.Config;
-using Gameplay.Wave;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
     private EntityManager entityManager;
-    private WaveManager waveManager;
     private LevelManager levelManager;
 
     void Start()
@@ -61,9 +56,7 @@ public class GameManager : MonoBehaviour
         //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
         
         
-        //temporary
-        ScriptableObject o = Resources.Load<ScriptableObject>("Level/DataLevel1");
-        levelManager.LoadAndStart((ILevelConfiguration)o);
+        levelManager.LoadAndStart(EmbeddedLevel.Level1);
     }
 
     void Update() {
