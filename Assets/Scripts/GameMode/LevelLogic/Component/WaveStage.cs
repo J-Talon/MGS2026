@@ -74,7 +74,14 @@ namespace GameMode.LevelLogic.Component {
     }
 
 
-    //
+    /*
+     * Stage which spawns enemies on a timer
+     * The stage will wait <timer> seconds * a random deviation from [0, deviationPercent) + delay 
+     * before spawning the next enemy
+     *
+     * this stage will complete once the budget has been depleted or the wave is
+     * unable to spawn any more enemies because it has run out of tokens
+     */
     public class StageTimerSpawn : WaveStage
     {
 
@@ -145,43 +152,7 @@ namespace GameMode.LevelLogic.Component {
             return parent.IsSpent() || _budget <= 0 || !parent.Affordable(_budget);
         }
     }
-
-
-
-    public class CompoundStage : WaveStage {
-        private WaveStage[] _stages;
-        public CompoundStage(Wave parent, params WaveStage[] stages) : base(parent) {
-            this._stages = stages;
-        }
-
-        public override void OnEnter() {
-            foreach (WaveStage stage in _stages)
-                stage.OnEnter();
-        }
-
-        public override void OnExit() {
-            foreach (WaveStage stage in _stages)
-                stage.OnExit();
-        }
-
-        public override void Tick() {
-            foreach (WaveStage stage in _stages)
-                stage.Tick();
-        }
-
-
-        public override bool IsDone() {
-            bool done = true;
-            foreach (WaveStage stage in _stages)
-                done = done && stage.IsDone();
-            return done;
-        }
-    }
-
-
-
-
-
+    
 
 
     //---------------------------------------------------------------------------
@@ -223,6 +194,39 @@ namespace GameMode.LevelLogic.Component {
     }
 
 
+    
+    //in case you want to have multiple types of wave stages going at the same time
+    //This stage only finishes IF ALL SUBSTAGES are complete
+    //currently not that useful unless game design decides to add more behaviours to spawning
+    public class CompoundStage : WaveStage {
+        private WaveStage[] _stages;
+        public CompoundStage(Wave parent, params WaveStage[] stages) : base(parent) {
+            this._stages = stages;
+        }
+
+        public override void OnEnter() {
+            foreach (WaveStage stage in _stages)
+                stage.OnEnter();
+        }
+
+        public override void OnExit() {
+            foreach (WaveStage stage in _stages)
+                stage.OnExit();
+        }
+
+        public override void Tick() {
+            foreach (WaveStage stage in _stages)
+                stage.Tick();
+        }
+
+
+        public override bool IsDone() {
+            bool done = true;
+            foreach (WaveStage stage in _stages)
+                done = done && stage.IsDone();
+            return done;
+        }
+    }
     
 
 
