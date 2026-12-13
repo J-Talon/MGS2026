@@ -29,7 +29,8 @@ namespace Event
         }
 
 
-        //call it entity events rather than entity just for clarity
+        /// It is good practice to name an event based on the convention [Action]Event
+        /// E.g   EntityDeathEvent : where [EntityDeath] is the action
         public static class EntityEvents {
             
             //called immediately before 
@@ -63,6 +64,10 @@ namespace Event
         /// <summary>
         /// Group the event for the Grid ||
         /// Flow Rule: Called From (file.cs OR anywhere) -> Listened From (file.cs Or Anywhere) [Ideally either called OR listen from one file]
+        ///
+        ///
+        /// It is good practice to name an event based on the convention [Action]Event
+        /// E.g   EntityDeathEvent : where [EntityDeath] is the action
         /// </summary>
         public static class Grid
         {
@@ -74,21 +79,29 @@ namespace Event
             
             //params: int column affected (x position), int newMeridian, bool friendlyTakeover
             //called when a single column is terraformed (see AdvanceTerritory)
-            //
             public static readonly EventDispatcher<(int, int, bool)> GridTerraformEvent = new EventDispatcher<(int, int, bool)>(); 
         }
 
         /// <summary>
         /// Group the event relating to levels (waves and modifiers) ||
         /// Flow Rule: Called From (LevelManager.cs OR Wave.cs) -> Listened from anywhere
+        /// 
+        /// It is good practice to name an event based on the convention [Action]Event
+        /// E.g   EntityDeathEvent : where [EntityDeath] is the action
         /// </summary>
         public static class Level
         {
-            public static readonly EventDispatcher<ValueTuple> waveEnded = new EventDispatcher<ValueTuple>();
+            public static readonly EventDispatcher<ValueTuple> WaveCompleteEvent = new EventDispatcher<ValueTuple>();
 
             public static readonly EventDispatcher<GameMode.LevelLogic.Level> levelCompleteEvent = new EventDispatcher<GameMode.LevelLogic.Level>();
         }
         
+        
+        
+        
+        
+        /// It is good practice to name an event based on the convention [Action]Event
+        /// E.g   EntityDeathEvent : where [EntityDeath] is the action
         public static class Spells
         {
             public static readonly EventDispatcher<(SpellCaster caster, SpellCard spellCard)> spellCasted = new EventDispatcher<(SpellCaster caster, SpellCard spellCard)>();

@@ -1,17 +1,24 @@
 using System;
 using Entities.Abstract;
 using GameMode.WaveController.Abstract;
+using UnityEngine;
 
 namespace GameMode.LevelLogic.framework {
     
     //subactions within a wave
-    public abstract class WaveStage {
+    public abstract class WaveStage
+    {
 
-        protected readonly Wave parent;
+        protected Wave parent = null;
 
-        public WaveStage(Wave parent) {
-            this.parent = parent;
+        public WaveStage() { }
+
+        public void SetParent(Wave wave) {
+            if (parent != null)
+                throw new InvalidOperationException("[WaveStage] Cannot reassign ownership to different wave!");
+            this.parent = wave;
         }
+
 
         public virtual void OnEnter() { }
 
@@ -23,36 +30,57 @@ namespace GameMode.LevelLogic.framework {
     }
 
 
-    public class StageBurstSpawn : WaveStage
-    {
-        private bool done;
-        private int tokenBudget;
-        public StageBurstSpawn(Wave parent, float budgetPercent) : base(parent) {
-            done = false;
-            tokenBudget = (int)Math.Floor(parent.GetInitialTokens() * budgetPercent);
+    public class StageBurstSpawn : WaveStage {
+        private bool _done;
+        private int _tokenBudget;
+        private readonly float _budgetPercent;
+        public StageBurstSpawn(float budgetPercent) : base() {
+            _done = false;
+            this._budgetPercent = budgetPercent;
         }
         
         public override bool IsDone() {
-            return tokenBudget <= 0 || done;
+            return _tokenBudget <= 0 || _done;
         }
 
 
         public override void OnEnter() {
-            while (tokenBudget > 0 && parent.HasVacancy()) {
-               (int cost, Entity spawned) result = parent.NextEntityByBudget(tokenBudget);
+            _tokenBudget = (int)Math.Floor(parent.GetInitialTokens() * _budgetPercent);
+            while (_tokenBudget > 0 && parent.HasVacancy()) {
+                
+               (int cost, Entity spawned) result = parent.NextEntityByBudget(_tokenBudget);
                if (result.spawned == null) {
-                   done = true;
+                   _done = true;
                    break;
                }
                
-               tokenBudget -= result.cost;
+               _tokenBudget -= result.cost;
+               
             }
         }
     }
 
 
-    
-    
+    public class StageWaitForSeconds : WaveStage
+    {
+        private float _timeStarted;
+        private readonly float _timeToWait;
+        public StageWaitForSeconds(float seconds) {
+            this._timeToWait = seconds;
+        }
+
+        public override void OnEnter() {
+            _timeStarted = Time.time;
+        }
+
+        public override bool IsDone() {
+            return Time.time - _timeStarted >= _timeToWait;
+        }
+    }
+
+
+
+
     // public class StageRollingSpawn : WaveStage {
     //     
     //     public StageRollingSpawn(Wave parent, float budgetPercent) : base(parent) {
@@ -67,7 +95,7 @@ namespace GameMode.LevelLogic.framework {
     // }
     //
     
-    //define stages for the boss here
+    //define stages for the boss, delay, events, etc here
     
 
 

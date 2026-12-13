@@ -83,7 +83,7 @@ namespace GameMode.Core
                 totalWeight += items[slot].GetWeight();
             }
             
-            for (int slot = indexLow; slot < Math.Min(indexHigh, items.Count); slot++) {
+            for (int slot = indexLow; slot < Math.Min(indexHigh + 1, items.Count); slot++) {
                 double itemWeight = items[slot].GetWeight();
                 if (itemWeight <= 0)
                     throw new InvalidConstraintException("[WeightedRandom] Weight of an item should be >= 0!");

@@ -41,15 +41,16 @@ namespace GameMode.LevelLogic
         protected Vector3 _spawnPoint;
         
         
-        
+        //todo feed in end events
 
-        public Level(List<Wave> waves, List<ConcurrentAction> actions, Vector3 spawnPoint)
+        public Level(Vector3 spawnPoint)
         {
             this._active = false;
             this._currentWave = null;
 
-            this._stages = waves;
-            this._actions = actions;
+            this._stages = new List<Wave>();
+            this._actions = new List<ConcurrentAction>();
+            
             this._spawnPoint = spawnPoint;
             
             
@@ -58,16 +59,22 @@ namespace GameMode.LevelLogic
             entityManager = EntityManager.GetInstance();
             gridManager  = GridManager.instance;
             gameManager = GameManager.instance;
-            
-            
-            GameplayEvents.Level.waveEnded.AddEventListener(OnWaveEnded);
         }
-        
-        
+
+
+
+        public Level Build(Wave wave) {
+            if (this._active)
+                throw new InvalidOperationException("[Level] cannot build while level is active!");
+            this._stages.Add(wave);
+            return this;
+        }
+
+
 
         public void Start() {
             if (this._active)
-                throw new InvalidConstraintException("[Level] Level is already active!");
+                throw new InvalidOperationException("[Level] Level is already active!");
             
             player = entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
             this._active = true;
@@ -96,23 +103,26 @@ namespace GameMode.LevelLogic
         }
         
 
-        //event listener
-        protected void OnWaveEnded(ValueTuple _) {
-            
-            //shops, etc
-            //then next wave
-            this.NextWave();
+        public void Tick() {
+            if (_currentWave != null)
+                _currentWave.Tick();
         }
 
-        
 
         // Ends the level
-        public void End()
-        {
+        public void End() {
             // Despawn the player
             player.Despawn();
-            GameplayEvents.Level.waveEnded.RemoveEventListener(OnWaveEnded);
+            _currentWave = null;
         }
+        
+        
+        
+        
+        
+        
+        
+        
         
         
         

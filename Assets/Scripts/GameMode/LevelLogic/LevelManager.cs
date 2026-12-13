@@ -1,38 +1,37 @@
 // Nov 29: Wilson
 // This manager is pretty simple for now
 
+//Dec 12
+//Talon: Refactors
+
 /*
 Level creating tutorial!!
 
 How to create a level:
-1. Create a list of waves
-    List<wave> waves = new();
-    waves.Add(wave1);
-    waves.Add(wave2);
+1. Create either a scriptable object, or a file containing wave level data
+If creating a scriptable object, have it inherit from ILevelConfiguration and skip step 2.
+(See the Level1 scriptable object in  LevelLogic/Config/Level1.cs)
 
-2. Create the level
-    LevelData testLevelData = new LevelData(VECTOR2INT player_postion ,waves);
-    Level testLevel = new Level(testLevelData);
+2. Load the data into an ILevelConfiguration object
+If loading from file, this is where you need to parse the data from Json etc, and map it into C#
 
-    player_postion is where the player spawns.
 
-3. Start the level!
-    play from the level manager
-    ex:
-        levelManager = LevelManager.GetInstance();
-        levelManager.LoadAndStart(testLevel);
+3. Pass the configuration object into the level manager and start the level
+The level manager will attempt to build the configuration object.
+If it is unable to, it will return false when trying to start the level
 */
 
-using System.Collections.Generic;
 
 namespace GameMode.LevelLogic
 {
     public class LevelManager
     {
-        private Dictionary<string, Level> _levels;
 
         // Singleton instance
         private static LevelManager _instance = null;
+
+
+        private Level _loadedLevel = null;
 
         public static LevelManager GetInstance()
         {
@@ -42,21 +41,31 @@ namespace GameMode.LevelLogic
             return _instance;
         }
 
-        private LevelManager() {
-            this._levels = new Dictionary<string, Level>();
+        private LevelManager() { }
+
+
+        //@author Wilson
+        //Modified by Talon
+        public bool LoadAndStart(ILevelConfiguration configuration) {
+            if (_loadedLevel != null) {
+                _loadedLevel.End();
+            }
+
+            _loadedLevel = configuration.Build();
+            
+            if (_loadedLevel == null)
+                return false;
+            
+            _loadedLevel.Start();
+            return true;
         }
-        
-        
-        
-
-        //the whole point of a singleton is to have a private constructor
-        // public LevelManager()
-        // {
-        //     loadedLevel = null;
-        // }
-        
 
 
-
+        
+        
+        public void Tick() {
+            if (_loadedLevel != null)
+                _loadedLevel.Tick();
+        }
     }
 }

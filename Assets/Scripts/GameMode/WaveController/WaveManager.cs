@@ -106,7 +106,7 @@ namespace Gameplay.Wave
             {
                 isPlaying = false;
                 // Call the wave ended event
-                GameplayEvents.Level.waveEnded.CallEvent(ValueTuple.Create());
+                GameplayEvents.Level.WaveCompleteEvent.CallEvent(ValueTuple.Create());
             }
         }
 

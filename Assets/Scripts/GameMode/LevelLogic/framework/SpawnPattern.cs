@@ -40,6 +40,18 @@ namespace GameMode.LevelLogic.framework
     
     //--------------------------------------------------------------------------------
     
+    
+    
+    public class PatternEnemyBack: SpawnPattern {
+        
+        public PatternEnemyBack(EntityType entity, bool isFriendly = false, float lifeSpan = 0) : base(entity, isFriendly, lifeSpan) { }
+        
+        public override GridCell NextPosition() {
+            return GridHelper.RandomBackPosition();
+        }
+    }
+    
+    
     public class PatternFriendlyRandom: SpawnPattern {
         
         public PatternFriendlyRandom(EntityType entity, bool isFriendly = false, float lifeSpan = 0) : base(entity, isFriendly, lifeSpan) { }

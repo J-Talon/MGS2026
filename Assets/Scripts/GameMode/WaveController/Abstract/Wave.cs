@@ -35,6 +35,7 @@ using System;
 using System.Collections.Generic;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
+using Event;
 using GameMode.Core;
 using GameMode.LevelLogic.framework;
 using JetBrains.Annotations;
@@ -42,7 +43,7 @@ using Debug = UnityEngine.Debug;
 
 namespace GameMode.WaveController.Abstract
 {
-    public abstract class Wave
+    public class Wave
     {
         // This list will be filled with entities to be spawned
         // Why is this not a queue??? Because game design may change how spawning works.
@@ -56,19 +57,18 @@ namespace GameMode.WaveController.Abstract
         private WaveStage _currentStage;
         private readonly int _initialTokens;
 
-        private readonly Dictionary<int, Entity> _activeEntities;
+        private readonly Dictionary<int, EntitySentient> _activeEntities;
         private readonly int _maxEntities;
         
         
-        public Wave(WaveStage stage, int tokens, int maxEntities) {
+        public Wave(int tokens, int maxEntities) {
             this.tokens = tokens;
             this._catalog = new WeightedRandomEntity();
             _stages = new  List<WaveStage>();
-            _stages.Add(stage);
             _currentStage = null;
             _active = false;
             this._initialTokens = tokens;
-            this._activeEntities = new Dictionary<int, Entity>();
+            this._activeEntities = new Dictionary<int, EntitySentient>();
             this._maxEntities = maxEntities;
         }
 
@@ -76,6 +76,7 @@ namespace GameMode.WaveController.Abstract
         public Wave Build(WaveStage stage) {
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not build a wave while it is active!");
+            stage.SetParent(this);
             _stages.Add(stage);
             return this;
         }
@@ -88,8 +89,14 @@ namespace GameMode.WaveController.Abstract
             _catalog.Add(spawn);
             return this;
         }
-        
-        
+
+        public Wave AddEntity(SpawnPattern pattern, int tokenCost, float weight) {
+           return this.AddEntity(new TokenedEntity(pattern, tokenCost,weight));
+        }
+
+
+
+
         public virtual void ShiftNextStage() {
             if (_currentStage != null) 
                 _currentStage.OnExit();
@@ -110,14 +117,19 @@ namespace GameMode.WaveController.Abstract
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not re-use a wave!");
             
+            GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
+            
             _active = true;
-            _currentStage = _stages[0];
-            _stages.RemoveAt(0);
-            _currentStage.OnEnter();
+            this.ShiftNextStage();
         }
-        
 
-        public virtual void End() { }
+
+        public virtual void End() {
+            
+            
+            GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
+            GameplayEvents.Level.WaveCompleteEvent.CallEvent(new ValueTuple());
+        }
 
         
         
@@ -135,9 +147,11 @@ namespace GameMode.WaveController.Abstract
                 this.ShiftNextStage();
         }
 
-        
+        //@author Talon J
         // Spawns the next entity in the wave
         // returns: the entity spawned, or null if failed to spawn
+        //[!] this method does not respect the token budget [!]
+        //it may return null even if there are enough tokens to spawn an entity
         public virtual (int, Entity) NextEntity() {
             if (!HasVacancy())
                 return (0, null);
@@ -152,28 +166,39 @@ namespace GameMode.WaveController.Abstract
             if (spawned == null)
                 return (0, null);
 
-            _activeEntities[spawned.GetEntityID()] = spawned;
+            if (spawned is EntitySentient)
+                _activeEntities[spawned.GetEntityID()] = (EntitySentient)spawned;
+            
+            
             return (next.GetCost(), spawned);
         }
         
-        
-        
+        //@author Talon J
+        // Spawns the next entity in the wave
+        // returns: the entity spawned, or null if failed to spawn
+        // respects the token budget; it will choose from a subset of entities to spawn based on available budget
         public virtual (int, Entity) NextEntityByBudget(int tokenBudget)
         {
             if (!HasVacancy())
                 return (0, null);
             
             TokenedEntity next = _catalog.NextByBudget(Math.Min(tokenBudget, tokens));
-            if (next == null) return (0, null);
-            
+
+            if (next == null) {
+                return (0, null);
+            }
+
             (SpawnPattern pat, int cost) = next.Unwrap();
             tokens -= cost;
             Entity spawned = pat.Spawn();
 
-            if (spawned == null)
+            if (spawned == null) {
                 return (0, null);
+            }
 
-            _activeEntities[spawned.GetEntityID()] = spawned;
+            if (spawned is EntitySentient)
+                _activeEntities[spawned.GetEntityID()] = (EntitySentient)spawned;
+            
             return (next.GetCost(), spawned);
         }
 
@@ -187,20 +212,15 @@ namespace GameMode.WaveController.Abstract
         //--------------------------------------------------------------------
 
 
+        //Event Handler
         public void OnEntityDeath(EntitySentient sentient) {
-            
-            
-            
-            
+            _activeEntities.Remove(sentient.GetEntityID());
         }
 
-
-
-
-
+        
         //------------------------------------------------------------------------------------------
 
-        public Dictionary<int, Entity> GetActiveEntities() {
+        public Dictionary<int, EntitySentient> GetActiveEntities() {
             return _activeEntities;
         }
 
@@ -243,7 +263,8 @@ namespace GameMode.WaveController.Abstract
     }
     
     
-
+    //@author Wilson
+    //edited by Talon
     public class WeightedRandomEntity : WeightedRandom<SpawnPattern, TokenedEntity>
     {
         public WeightedRandomEntity(List<TokenedEntity> items = null) : base(items) { }
@@ -254,16 +275,10 @@ namespace GameMode.WaveController.Abstract
             items.Sort((token1, token2) => {
                 return token1.GetCost() > token2.GetCost() ? 1 : -1;
             });
-
-            string debug = "";
-            foreach (TokenedEntity e in items) {
-                debug += e.GetCost() +" ";
-            }
-            
-            Debug.Log(debug);
         }
 
 
+        //@author Talon
         [CanBeNull]
         public TokenedEntity NextByBudget(int tokens) {
             int maxIndex = ConstrainByBudget(tokens);
@@ -274,13 +289,19 @@ namespace GameMode.WaveController.Abstract
         
         
         /*
-         Binary search
+         @author Talon J
+         Binary search for index of tokened entity that is within budget for the wave stage
          */
         private int ConstrainByBudget(int tokens) {
             if (tokens <= 0) return -1;
 
-            if (items.Count == 1)
-                return 0;
+            if (items.Count == 1) {
+                if (items[0].GetCost() <= tokens)
+                    return 0;
+                
+                return -1;
+            }
+            
 
             if (items.Count <= 0)
                 return -1;
