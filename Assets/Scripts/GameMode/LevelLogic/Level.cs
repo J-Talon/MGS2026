@@ -1,17 +1,11 @@
 // Nov 29: Wilson
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data;
 using Entities.Abstract;
-using Entities.Collectable.Base;
 using Event;
-using FX.Particle.Base;
-using GameMode.LevelLogic.framework;
+using GameMode.LevelLogic.Component;
 using GameMode.WaveController.Abstract;
-using Gameplay.Wave;
-using Grid;
 using UnityEngine;
 
 namespace GameMode.LevelLogic
@@ -25,7 +19,6 @@ namespace GameMode.LevelLogic
     {
 
         private readonly List<Wave> _stages; //sequence of waves
-        private List<ConcurrentAction> _actions; //concurrent modifiers
         
         private bool _active; //whether the level is started
         private Wave _currentWave;
@@ -45,9 +38,7 @@ namespace GameMode.LevelLogic
         {
             this._active = false;
             this._currentWave = null;
-
             this._stages = new List<Wave>();
-            this._actions = new List<ConcurrentAction>();
             
             this._spawnPoint = spawnPoint;
             
@@ -109,7 +100,6 @@ namespace GameMode.LevelLogic
         // Ends the level
         public void End() {
             Debug.Log("level complete");
-            ParticleType.BIG_POOF.Play(0,0,0);
             // Despawn the player
             player.Despawn();
             _currentWave = null;

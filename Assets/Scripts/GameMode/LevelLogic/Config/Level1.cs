@@ -42,10 +42,17 @@ namespace GameMode.LevelLogic.Config
            //unfortunately there isn't a real good solution without a lot more architecture
            //so we might need to make do with this for now
            
+           //geez this is gonna be one heck of a json / toml / etc file if this is parsed
+           //we might needa make an editor for this if we decide to go forward with parsing
+           
+           //ioc container anyone?
+           //hah I wish
+           
            //wave1
            //=========================
            
-           wave1.Build(new StageTimerSpawn(wave1,0.5f, 3, 0.25f,1))
+           wave1.Build(new StageAddModifier(wave1, new ModifierChlorophyllDrop(2,10,10f)))
+               .Build(new StageTimerSpawn(wave1,0.5f, 3, 0.25f,1))
                .Build(new StageWaitForVacancy(wave1, 4))
                .Build(new StageWaitForSeconds(wave1, 1))
                .Build(new StageBurstSpawn(wave1, 0.5f));
@@ -56,7 +63,7 @@ namespace GameMode.LevelLogic.Config
            //=========================
 
            wave2.Build(new StageWaitForSeconds(wave2, 3))
-               .Build(new CompoundStage(wave2, 
+               .Build(new StageCompound(wave2, 
                     new StageBurstSpawn(wave2,0.5f),
                     new StageTimerSpawn(wave2, 0.4f, 1, 0, 1)
                    ));
@@ -69,14 +76,14 @@ namespace GameMode.LevelLogic.Config
 
 
            wave3.Build(new StageWaitForSeconds(wave3, 3))
-               .Build(new CompoundStage(wave3,
+               .Build(new StageCompound(wave3,
                    new StageBurstSpawn(wave3, 0.25f),
                    new StageTimerSpawn(wave3, 0.4f, 1, 1, 1)
                ));
 
 
            wave3.InitialEntity(new PatternEnemyRandom(EntityType.UnitTestDemon), 5, 0.15f);
-           wave3.InitialEntity(new PatternEnemyBack(EntityType.UnitCorruptor), 5, 0.3f);
+           wave3.InitialEntity(new PatternEnemyBack(EntityType.UnitCorruptor), 5, 0.2f);
            wave3.InitialEntity(new PatternEnemyRandom(EntityType.BulletEnemy), 1, 2f);
            
     

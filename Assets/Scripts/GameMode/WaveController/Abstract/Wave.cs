@@ -37,11 +37,9 @@ using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using Event;
 using GameMode.Core;
-using GameMode.LevelLogic;
 using GameMode.LevelLogic.Component;
-using GameMode.LevelLogic.framework;
 using JetBrains.Annotations;
-using Debug = UnityEngine.Debug;
+
 
 namespace GameMode.WaveController.Abstract
 {
@@ -51,7 +49,12 @@ namespace GameMode.WaveController.Abstract
         // Why is this not a queue??? Because game design may change how spawning works.
         
         private WeightedRandomEntity _catalog;
+        
         private readonly List<WaveStage> _stages;
+        
+        private readonly List<ConcurrentModifier> _modifiers; //sorta like the effect system
+        private readonly HashSet<ModifierType> _currentModifiers;  //decided to keep this separate since we don't want people mixing up effects
+        
         protected int tokens;
 
         private bool _complete;
@@ -67,7 +70,11 @@ namespace GameMode.WaveController.Abstract
             this._complete = false;
             this.tokens = tokens;
             this._catalog = new WeightedRandomEntity();
+            
             _stages = new  List<WaveStage>();
+            _modifiers = new List<ConcurrentModifier>();
+            _currentModifiers = new HashSet<ModifierType>();
+            
             _currentStage = null;
             _active = false;
             this._initialTokens = tokens;
@@ -99,9 +106,7 @@ namespace GameMode.WaveController.Abstract
         }
 
 
-
-
-        public virtual void ShiftNextStage() {
+        protected virtual void ShiftNextStage() {
             if (_currentStage != null) 
                 _currentStage.OnExit();
 
@@ -136,6 +141,7 @@ namespace GameMode.WaveController.Abstract
                 return;
 
             _currentStage = null;
+            ModifierCallback((action) => action.OnExit());
             
             this._complete = true;
             GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
@@ -151,8 +157,7 @@ namespace GameMode.WaveController.Abstract
             
             if (!_active)
                 throw new InvalidOperationException("[Wave] Wave was not started! Call Start() first!");
-
-
+            
             if (_stages.Count <= 0 && _activeEntities.Count <= 0 && _currentStage == null) {
                 this.End();
                 return;
@@ -167,7 +172,7 @@ namespace GameMode.WaveController.Abstract
             }
             
             _currentStage.Tick();
-
+            ModifierCallback((action) => action.Tick());
         }
 
         //@author Talon J
@@ -189,8 +194,8 @@ namespace GameMode.WaveController.Abstract
             if (spawned == null)
                 return (0, null);
 
-            if (spawned is EntitySentient)
-                _activeEntities[spawned.GetEntityID()] = (EntitySentient)spawned;
+            if (spawned is EntitySentient sentient)
+                _activeEntities[sentient.GetEntityID()] = sentient;
             
             
             return (next.GetCost(), spawned);
@@ -219,12 +224,56 @@ namespace GameMode.WaveController.Abstract
                 return (0, null);
             }
 
-            if (spawned is EntitySentient)
-                _activeEntities[spawned.GetEntityID()] = (EntitySentient)spawned;
+            if (spawned is EntitySentient sentient)
+                _activeEntities[sentient.GetEntityID()] = sentient;
             
 
             return (next.GetCost(), spawned);
         }
+
+
+
+
+        public bool RemoveModifier(ModifierType type)
+        {
+            if (!_currentModifiers.Contains(type)) return true;
+
+            _currentModifiers.Remove(type);
+            for (int i = _modifiers.Count - 1; i >= 0; i--) {
+                if (_modifiers[i].GetModifierType() == type) {
+                    ConcurrentModifier modifier = _modifiers[i];
+                    modifier.OnExit();
+                    _modifiers.RemoveAt(i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
+        public bool AddModifier(ConcurrentModifier modifier) {
+            ModifierType type = modifier.GetModifierType();
+            if (!_currentModifiers.Add(type)) return false;
+
+            _modifiers.Add(modifier);
+            modifier.OnEnter();
+            return true;
+        }
+
+        
+        
+        
+        private void ModifierCallback(Action<ConcurrentModifier> action) {
+            for (int i = _modifiers.Count - 1; i >= 0; i--) {
+                ConcurrentModifier modifier = _modifiers[i];
+                action(modifier);
+            }
+        }
+        
+        
+        
+        
         
 
         //event handlers
@@ -232,7 +281,7 @@ namespace GameMode.WaveController.Abstract
 
 
         //Event Handler
-        public void OnEntityDeath(EntitySentient sentient) {
+        private void OnEntityDeath(EntitySentient sentient) {
             _activeEntities.Remove(sentient.GetEntityID());
         }
 
@@ -274,6 +323,11 @@ namespace GameMode.WaveController.Abstract
         
         
     }
+    
+    
+    
+    
+    //------------------------------------------------------------------------------------------------------
 
     // WRAPPER FOR WEIGHTED ITEM
     // it would be quite annoying to write out a bunch of weighted items and add the token cost on top

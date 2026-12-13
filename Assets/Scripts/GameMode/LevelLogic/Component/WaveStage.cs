@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using Entities.Abstract;
 using GameMode.WaveController.Abstract;
+using Unity.VisualScripting;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -33,7 +34,7 @@ namespace GameMode.LevelLogic.Component {
 
     
     //define stages for the boss, delay, events, etc here
-
+    //todo: break this up into files for spawning, control flow, modifiers 
     
     
     //spawning behaviour
@@ -204,9 +205,9 @@ namespace GameMode.LevelLogic.Component {
     //in case you want to have multiple types of wave stages going at the same time
     //This stage only finishes IF ALL SUBSTAGES are complete
     //currently not that useful unless game design decides to add more behaviours to spawning
-    public class CompoundStage : WaveStage {
+    public class StageCompound : WaveStage {
         private WaveStage[] _stages;
-        public CompoundStage(Wave parent, params WaveStage[] stages) : base(parent) {
+        public StageCompound(Wave parent, params WaveStage[] stages) : base(parent) {
             this._stages = stages;
         }
 
@@ -236,8 +237,24 @@ namespace GameMode.LevelLogic.Component {
     }
     
 
+    
+    //modifiers
+    //------------------------------------------------------------------
 
+    public class StageAddModifier : WaveStage {
+        private ConcurrentModifier _modifier;
+        public StageAddModifier(Wave wave, ConcurrentModifier modifier) : base(wave) {
+            this._modifier = modifier;
+        }
 
+        public override void OnEnter() {
+            parent.AddModifier(_modifier);
+        }
+
+        public override bool IsDone() {
+            return true;
+        }
+    }
 
 
 }
