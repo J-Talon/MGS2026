@@ -7,6 +7,7 @@ using System.Data;
 using Entities.Abstract;
 using Entities.Collectable.Base;
 using Event;
+using FX.Particle.Base;
 using GameMode.LevelLogic.framework;
 using GameMode.WaveController.Abstract;
 using Gameplay.Wave;
@@ -31,9 +32,7 @@ namespace GameMode.LevelLogic
 
 
 
-
-        protected GameManager gameManager;
-        protected IGridSystemView gridManager;
+        
         protected EntityManager entityManager;
         protected Entity player;
         
@@ -41,7 +40,6 @@ namespace GameMode.LevelLogic
         protected Vector3 _spawnPoint;
         
         
-        //todo feed in end events
 
         public Level(Vector3 spawnPoint)
         {
@@ -57,8 +55,6 @@ namespace GameMode.LevelLogic
           
             //todo standardize singletons
             entityManager = EntityManager.GetInstance();
-            gridManager  = GridManager.instance;
-            gameManager = GameManager.instance;
         }
 
 
@@ -79,6 +75,8 @@ namespace GameMode.LevelLogic
             player = entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
             this._active = true;
             
+            
+            GameplayEvents.Level.WaveCompleteEvent.AddEventListener(OnWaveEnded);
             NextWave();
         }
         
@@ -86,7 +84,6 @@ namespace GameMode.LevelLogic
         //return: true -> level complete
         //false: -> level not complete, there are still waves remaining
         private bool NextWave() {
-
             if (_currentWave != null)
                 _currentWave.End();
 
@@ -111,17 +108,28 @@ namespace GameMode.LevelLogic
 
         // Ends the level
         public void End() {
+            Debug.Log("level complete");
+            ParticleType.BIG_POOF.Play(0,0,0);
             // Despawn the player
             player.Despawn();
             _currentWave = null;
+            GameplayEvents.Level.WaveCompleteEvent.RemoveEventListener(OnWaveEnded);
         }
         
         
+        //--------------------------------------------
+
+        //event handler
+        //this could also be done by having a reference in the wave class
+        //I'm opting for this method to avoid circular dependency
+        public void OnWaveEnded(ValueTuple _) {
+            Debug.Log("Wave ended");
+           NextWave();
+        }
+
         
-        
-        
-        
-        
+
+        //--------------------------------------------
         
         
         

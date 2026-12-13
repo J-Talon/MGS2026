@@ -37,6 +37,8 @@ using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using Event;
 using GameMode.Core;
+using GameMode.LevelLogic;
+using GameMode.LevelLogic.Component;
 using GameMode.LevelLogic.framework;
 using JetBrains.Annotations;
 using Debug = UnityEngine.Debug;
@@ -51,17 +53,18 @@ namespace GameMode.WaveController.Abstract
         private WeightedRandomEntity _catalog;
         private readonly List<WaveStage> _stages;
         protected int tokens;
-    
-        
+
+        private bool _complete;
         private bool _active;
         private WaveStage _currentStage;
         private readonly int _initialTokens;
-
+        
         private readonly Dictionary<int, EntitySentient> _activeEntities;
         private readonly int _maxEntities;
         
         
         public Wave(int tokens, int maxEntities) {
+            this._complete = false;
             this.tokens = tokens;
             this._catalog = new WeightedRandomEntity();
             _stages = new  List<WaveStage>();
@@ -72,17 +75,18 @@ namespace GameMode.WaveController.Abstract
             this._maxEntities = maxEntities;
         }
 
+
         //recommended to NOT build a level while the level is running
         public Wave Build(WaveStage stage) {
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not build a wave while it is active!");
-            stage.SetParent(this);
             _stages.Add(stage);
             return this;
         }
 
         
-        public Wave AddEntity(TokenedEntity spawn) {
+        //Will change this in the future to allow safe dynamic editing
+        public Wave InitialEntity(TokenedEntity spawn) {
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not build a wave while it is active!");
                 
@@ -90,8 +94,8 @@ namespace GameMode.WaveController.Abstract
             return this;
         }
 
-        public Wave AddEntity(SpawnPattern pattern, int tokenCost, float weight) {
-           return this.AddEntity(new TokenedEntity(pattern, tokenCost,weight));
+        public Wave InitialEntity(SpawnPattern pattern, int tokenCost, float weight) {
+           return this.InitialEntity(new TokenedEntity(pattern, tokenCost,weight));
         }
 
 
@@ -101,10 +105,10 @@ namespace GameMode.WaveController.Abstract
             if (_currentStage != null) 
                 _currentStage.OnExit();
 
-            if (_stages.Count <= 0) {
-                this.End();
+            _currentStage = null;
+
+            if (_stages.Count <= 0) 
                 return;
-            }
             
             _currentStage = _stages[0];
             _stages.RemoveAt(0);
@@ -116,6 +120,9 @@ namespace GameMode.WaveController.Abstract
         public virtual void Start() {
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not re-use a wave!");
+
+            if (this._complete)
+                throw new InvalidOperationException("[Wave] Wave was already completed!");
             
             GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
             
@@ -125,8 +132,12 @@ namespace GameMode.WaveController.Abstract
 
 
         public virtual void End() {
+            if (this._complete)
+                return;
+
+            _currentStage = null;
             
-            
+            this._complete = true;
             GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
             GameplayEvents.Level.WaveCompleteEvent.CallEvent(new ValueTuple());
         }
@@ -135,16 +146,28 @@ namespace GameMode.WaveController.Abstract
         
         public virtual void Tick() {
             
+            if (_complete)
+                return;
+            
             if (!_active)
                 throw new InvalidOperationException("[Wave] Wave was not started! Call Start() first!");
 
+
+            if (_stages.Count <= 0 && _activeEntities.Count <= 0 && _currentStage == null) {
+                this.End();
+                return;
+            }
+            
             if (_currentStage == null)
                 return;
             
-            _currentStage.Tick();
-            
-            if (_currentStage.IsDone()) 
+            if (_currentStage.IsDone()) {
                 this.ShiftNextStage();
+                return;
+            }
+            
+            _currentStage.Tick();
+
         }
 
         //@author Talon J
@@ -199,14 +222,10 @@ namespace GameMode.WaveController.Abstract
             if (spawned is EntitySentient)
                 _activeEntities[spawned.GetEntityID()] = (EntitySentient)spawned;
             
+
             return (next.GetCost(), spawned);
         }
-
-
-        public bool HasVacancy() {
-            return _activeEntities.Count <= _maxEntities;
-        }
-
+        
 
         //event handlers
         //--------------------------------------------------------------------
@@ -224,15 +243,32 @@ namespace GameMode.WaveController.Abstract
             return _activeEntities;
         }
 
-        public int GetInitialTokens()
-        {
+        public int GetInitialTokens() {
             return _initialTokens;
         }
 
         public bool IsSpent() {
-            return tokens <= 0;
+            return !_catalog.Affordable(tokens);
         }
 
+        public bool Affordable(int tok) {
+            return _catalog.Affordable(tok);
+        }
+
+        public bool HasVacancy() {
+            return _activeEntities.Count < _maxEntities;
+        }
+
+        public bool HasVacancy(int spots) {
+            return _maxEntities - _activeEntities.Count >= spots;
+        }
+
+        public bool IsVacant() {
+            return _activeEntities.Count <= 0;
+        }
+
+        
+        
     }
 
     // WRAPPER FOR WEIGHTED ITEM
@@ -286,8 +322,11 @@ namespace GameMode.WaveController.Abstract
             return Limit(0, maxIndex);
         }
 
-        
-        
+
+        public bool Affordable(int tokens) {
+            return ConstrainByBudget(tokens) >= 0;
+        }
+
         /*
          @author Talon J
          Binary search for index of tokened entity that is within budget for the wave stage

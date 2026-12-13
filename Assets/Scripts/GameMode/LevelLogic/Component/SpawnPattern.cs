@@ -3,7 +3,7 @@ using GameMode.Core;
 using Grid;
 using JetBrains.Annotations;
 
-namespace GameMode.LevelLogic.framework
+namespace GameMode.LevelLogic.Component
 {
 
     public abstract class SpawnPattern
@@ -39,9 +39,17 @@ namespace GameMode.LevelLogic.framework
     }
     
     //--------------------------------------------------------------------------------
-    
-    
-    
+
+
+    public class PatternEnemyRandom : SpawnPattern {
+        public PatternEnemyRandom(EntityType entity, bool isFriendly = false, float lifeSpan = 0) : base(entity, isFriendly, lifeSpan) { }
+        
+        public override GridCell NextPosition() {
+            return GridHelper.RandomEnemyPosition();
+        }
+        
+    }
+
     public class PatternEnemyBack: SpawnPattern {
         
         public PatternEnemyBack(EntityType entity, bool isFriendly = false, float lifeSpan = 0) : base(entity, isFriendly, lifeSpan) { }
