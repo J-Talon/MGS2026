@@ -5,9 +5,11 @@ namespace GameMode.LevelLogic
 {
     public interface ILevelConfiguration {
         
+        public abstract int LevelId();
+        
         public abstract Level Build();
-        
-        
-        
+
+        public abstract string LevelDisplayName();
+
     }
 }

@@ -34,10 +34,11 @@ How to create a wave:
 using System;
 using System.Collections.Generic;
 using Entities.Abstract;
-using GameMode.LevelLogic;
+using Entities.Unit.Behaviour;
+using GameMode.Core;
 using GameMode.LevelLogic.framework;
-using Gameplay.Core;
-using UnityEngine;
+using JetBrains.Annotations;
+using Debug = UnityEngine.Debug;
 
 namespace GameMode.WaveController.Abstract
 {
@@ -45,116 +46,337 @@ namespace GameMode.WaveController.Abstract
     {
         // This list will be filled with entities to be spawned
         // Why is this not a queue??? Because game design may change how spawning works.
-
         
-        protected List<EntityType> spawnList;
-        protected WeightedRandomEntity weightedEntities;
+        private WeightedRandomEntity _catalog;
+        private readonly List<WaveStage> _stages;
         protected int tokens;
-
-        protected SpawnPattern chlorophyllSpawn;
     
-        //maybe pass in the level data????
-        public Wave(WeightedRandomEntity weightedEntities, int tokens)
-        {
+        
+        private bool _active;
+        private WaveStage _currentStage;
+        private readonly int _initialTokens;
+
+        private readonly Dictionary<int, Entity> _activeEntities;
+        private readonly int _maxEntities;
+        
+        
+        public Wave(WaveStage stage, int tokens, int maxEntities) {
             this.tokens = tokens;
-            this.weightedEntities = weightedEntities;
-            chlorophyllSpawn = new PatternFriendlyRandom(EntityType.Chlorophyll, true, 10);
+            this._catalog = new WeightedRandomEntity();
+            _stages = new  List<WaveStage>();
+            _stages.Add(stage);
+            _currentStage = null;
+            _active = false;
+            this._initialTokens = tokens;
+            this._activeEntities = new Dictionary<int, Entity>();
+            this._maxEntities = maxEntities;
         }
 
+        //recommended to NOT build a level while the level is running
+        public Wave Build(WaveStage stage) {
+            if (_active)
+                throw new InvalidOperationException("[Wave] Do not build a wave while it is active!");
+            _stages.Add(stage);
+            return this;
+        }
 
-        public virtual void Start() { }
-
-        public virtual void End() { }
         
-        public virtual void Tick() { }
+        public Wave AddEntity(TokenedEntity spawn) {
+            if (_active)
+                throw new InvalidOperationException("[Wave] Do not build a wave while it is active!");
+                
+            _catalog.Add(spawn);
+            return this;
+        }
+        
+        
+        public virtual void ShiftNextStage() {
+            if (_currentStage != null) 
+                _currentStage.OnExit();
 
-
-
-        public void GenerateWave()
-        {
-            // set up!
-            if (tokens < 0) {tokens = 0;}
-
-            spawnList = new();
-
-            // Build the wave (build the spawn list)
-
-            // Get the smallest possible token cost (we want to not waste tokens)
-            int? smallestCost = null;
-            foreach (var entity in weightedEntities.GetItems())
-            {
-                TokenedEntity tokenedEntity = entity;
-                int cost = tokenedEntity.GetToken();
-                if (cost < smallestCost || smallestCost == null)
-                {
-                    smallestCost = cost;
-                }
-            }
-
-            // Make sure we dont screw this up.
-            if (smallestCost == null || smallestCost <= 0)
-            {
-                throw new System.Exception($"Failed to build wave");
+            if (_stages.Count <= 0) {
+                this.End();
+                return;
             }
             
-            // Stop when the remaining tokens cannot pull another entity
-            int remainingTokens = tokens;
-            while (remainingTokens >= smallestCost)
-            {
-                // roll a random entity
-                TokenedEntity entityRolled = weightedEntities.GetNext();
-                
-                // if somehow it returns null we gotta stop
-                if (entityRolled == null)
-                    break;
-
-                var entityData = entityRolled.Unwrap();
-                // entity data consists of entity (the entity type) and token (the token cost)
-
-                if (entityData.token <= remainingTokens)
-                {
-                    // Add to the spawn list and remove the token cost from the remaining tokens
-                    spawnList.Add(entityData.entity);
-                    remainingTokens -= entityData.token;
-                }
-            }
-            // We can shuffle the spawnList if we wanted to.
+            _currentStage = _stages[0];
+            _stages.RemoveAt(0);
+            _currentStage.OnEnter();
         }
+        
+        
+        
+        public virtual void Start() {
+            if (_active)
+                throw new InvalidOperationException("[Wave] Do not re-use a wave!");
+            
+            _active = true;
+            _currentStage = _stages[0];
+            _stages.RemoveAt(0);
+            _currentStage.OnEnter();
+        }
+        
 
-        // Gets the next entity to be spawned and its location
-        public abstract (EntityType type, Vector2Int pos) GetNextSpawn();
+        public virtual void End() { }
 
         
-        public bool IsEmpty()
+        
+        public virtual void Tick() {
+            
+            if (!_active)
+                throw new InvalidOperationException("[Wave] Wave was not started! Call Start() first!");
+
+            if (_currentStage == null)
+                return;
+            
+            _currentStage.Tick();
+            
+            if (_currentStage.IsDone()) 
+                this.ShiftNextStage();
+        }
+
+        
+        // Spawns the next entity in the wave
+        // returns: the entity spawned, or null if failed to spawn
+        public virtual (int, Entity) NextEntity() {
+            if (!HasVacancy())
+                return (0, null);
+            
+            TokenedEntity next = _catalog.NextByBudget(tokens);
+            if (next == null) return (0, null);
+            
+            (SpawnPattern pat, int cost) = next.Unwrap();
+            tokens -= cost;
+            Entity spawned = pat.Spawn();
+
+            if (spawned == null)
+                return (0, null);
+
+            _activeEntities[spawned.GetEntityID()] = spawned;
+            return (next.GetCost(), spawned);
+        }
+        
+        
+        
+        public virtual (int, Entity) NextEntityByBudget(int tokenBudget)
         {
-            return spawnList.Count == 0;
+            if (!HasVacancy())
+                return (0, null);
+            
+            TokenedEntity next = _catalog.NextByBudget(Math.Min(tokenBudget, tokens));
+            if (next == null) return (0, null);
+            
+            (SpawnPattern pat, int cost) = next.Unwrap();
+            tokens -= cost;
+            Entity spawned = pat.Spawn();
+
+            if (spawned == null)
+                return (0, null);
+
+            _activeEntities[spawned.GetEntityID()] = spawned;
+            return (next.GetCost(), spawned);
         }
 
-        
+
+        public bool HasVacancy() {
+            return _activeEntities.Count <= _maxEntities;
+        }
+
+
+        //event handlers
+        //--------------------------------------------------------------------
+
+
+        public void OnEntityDeath(EntitySentient sentient) {
+            
+            
+            
+            
+        }
+
+
+
+
+
+        //------------------------------------------------------------------------------------------
+
+        public Dictionary<int, Entity> GetActiveEntities() {
+            return _activeEntities;
+        }
+
+        public int GetInitialTokens()
+        {
+            return _initialTokens;
+        }
+
+        public bool IsSpent() {
+            return tokens <= 0;
+        }
+
     }
 
     // WRAPPER FOR WEIGHTED ITEM
     // it would be quite annoying to write out a bunch of weighted items and add the token cost on top
     // wow this looks ugly, but it works
-    public class TokenedEntity : WeightedItem<EntityType>
-    {
-        protected int tokenCost;
+    public class TokenedEntity : WeightedItem<SpawnPattern> {
+      
+        private int _tokenCost;
 
-        public int GetToken() {return tokenCost;}
-        public (EntityType entity, int token) Unwrap() {return (GetItem(), GetToken());}
+        public int GetCost() {
+            return _tokenCost;
+        }
+        
+        public (SpawnPattern entity, int token) Unwrap() {
+            return (GetItem(), GetCost());
+        }
 
-        public TokenedEntity(EntityType entity, int tokenCost, double weight) : base(entity, weight)
+        public TokenedEntity(SpawnPattern pattern, int tokenCost, double weight) : base(pattern, weight)
         {
             if (tokenCost <= 0)
-            {
                 throw new Exception("[TokenedEntity] Attempted to create a TokenedEntity with tokenCost <= 0 (Please rethink the token cost if you need it to be 0)");
-            }
-            this.tokenCost = tokenCost;
+            
+            this._tokenCost = tokenCost;
         }
+        
+
+
     }
-    // This one makes sure you dont mix and match types. thats a big no no
-    public class WeightedRandomEntity : WeightedRandom<EntityType, TokenedEntity>
+    
+    
+
+    public class WeightedRandomEntity : WeightedRandom<SpawnPattern, TokenedEntity>
     {
-        public WeightedRandomEntity(List<TokenedEntity> items = null) : base(items) {}
+        public WeightedRandomEntity(List<TokenedEntity> items = null) : base(items) { }
+
+        public override void Add(TokenedEntity item) {
+            base.Add(item);
+            
+            items.Sort((token1, token2) => {
+                return token1.GetCost() > token2.GetCost() ? 1 : -1;
+            });
+
+            string debug = "";
+            foreach (TokenedEntity e in items) {
+                debug += e.GetCost() +" ";
+            }
+            
+            Debug.Log(debug);
+        }
+
+
+        [CanBeNull]
+        public TokenedEntity NextByBudget(int tokens) {
+            int maxIndex = ConstrainByBudget(tokens);
+            if (maxIndex < 0) return null;
+            return Limit(0, maxIndex);
+        }
+
+        
+        
+        /*
+         Binary search
+         */
+        private int ConstrainByBudget(int tokens) {
+            if (tokens <= 0) return -1;
+
+            if (items.Count == 1)
+                return 0;
+
+            if (items.Count <= 0)
+                return -1;
+
+
+            int maxIndex = items.Count - 1;
+            int minIndex = 0;
+            int candidate = maxIndex / 2;
+
+
+            while (maxIndex > minIndex) {
+
+                TokenedEntity item = items[candidate];
+                if (item.GetCost() > tokens) {
+                    maxIndex = candidate - 1;
+                    candidate = (maxIndex - minIndex) / 2 + 1;
+                    continue;
+                }
+
+                if (item.GetCost() < tokens) {
+
+                    if (items[Math.Min(candidate + 1, items.Count)].GetCost() > tokens) {
+                        return candidate;
+                    }
+
+                    minIndex = candidate + 1;
+                    candidate = (maxIndex - minIndex) / 2 + (minIndex);
+                    continue;
+                }
+
+                return candidate;
+            }
+
+            if (maxIndex == minIndex)
+                return maxIndex;
+
+            return candidate;
+        }
+        
+        
     }
+    
+    
+    
+    
+            // public void GenerateWave()
+        // {
+        //     // set up!
+        //     if (tokens < 0) {tokens = 0;}
+        //
+        //     spawnList = new();
+        //
+        //     // Build the wave (build the spawn list)
+        //
+        //     // Get the smallest possible token cost (we want to not waste tokens)
+        //     int? smallestCost = null;
+        //     foreach (var entity in weightedEntities.GetItems())
+        //     {
+        //         TokenedEntity tokenedEntity = entity;
+        //         int cost = tokenedEntity.GetToken();
+        //         if (cost < smallestCost || smallestCost == null)
+        //         {
+        //             smallestCost = cost;
+        //         }
+        //     }
+        //
+        //     // Make sure we dont screw this up.
+        //     if (smallestCost == null || smallestCost <= 0)
+        //     {
+        //         throw new System.Exception($"Failed to build wave");
+        //     }
+        //     
+        //     // Stop when the remaining tokens cannot pull another entity
+        //     int remainingTokens = tokens;
+        //     while (remainingTokens >= smallestCost)
+        //     {
+        //         // roll a random entity
+        //         TokenedEntity entityRolled = weightedEntities.GetNext();
+        //         
+        //         // if somehow it returns null we gotta stop
+        //         if (entityRolled == null)
+        //             break;
+        //
+        //         var entityData = entityRolled.Unwrap();
+        //         // entity data consists of entity (the entity type) and token (the token cost)
+        //
+        //         if (entityData.token <= remainingTokens)
+        //         {
+        //             // Add to the spawn list and remove the token cost from the remaining tokens
+        //             spawnList.Add(entityData.entity);
+        //             remainingTokens -= entityData.token;
+        //         }
+        //     }
+        //     // We can shuffle the spawnList if we wanted to.
+        // }
+
+    
+    
 }

@@ -1,9 +1,12 @@
 // Author - Wilson -> Nov 14 2026
 
-using UnityEngine;
+using System;
 using System.Collections.Generic;
+using System.Data;
+using JetBrains.Annotations;
+using Random = UnityEngine.Random;
 
-namespace Gameplay.Core
+namespace GameMode.Core
 {
     // Taken from Talon's java code in W7 Async task - Level Logic
     // All this does is create a pool of weighted items and randomly pull one based on its weight
@@ -12,7 +15,7 @@ namespace Gameplay.Core
     // - getNextItem
     public class WeightedRandom<T,R> where R : WeightedItem<T>
     {
-        private readonly List<R> items;
+        protected readonly List<R> items;
         public int Count() {return items.Count;}
         public IReadOnlyList<R> GetItems() {return items;}
 
@@ -22,15 +25,28 @@ namespace Gameplay.Core
         }
 
         // Add into the weighted random
-        public void Add(R item)
+        public virtual void Add(R item)
         {
             if (item == null) {return;}
 
             items.Add(item);
         }
 
-        public R GetNext(){
-            if (items.Count == 0) {return default;}
+
+        public R AtIndex(int index) {
+            return items[index];
+        }
+
+        public int Length() {
+            return items.Count;
+        }
+
+        [CanBeNull]
+        public R GetNext()
+        {
+            if (items.Count == 0)
+                return null;
+            
 
             double totalWeight = 0;
 
@@ -43,7 +59,7 @@ namespace Gameplay.Core
             {
                 double itemWeight = items[slot].GetWeight();
                 if (itemWeight <= 0)
-                    continue;
+                    throw new InvalidConstraintException("[WeightedRandom] Weight of an item should be >= 0!");
 
                 // If the roll succeeds or this is the last item, return it
                 if (slot == items.Count - 1 || Random.Range(0f, 1f) * totalWeight < itemWeight)
@@ -53,10 +69,43 @@ namespace Gameplay.Core
 
                 totalWeight -= itemWeight;
             }
-            return default;
+
+            return null;
         }
 
-        public T GetNextItem(){
+        [CanBeNull]
+        public R Limit(int indexLow, int indexHigh) {
+            if (items.Count < indexLow)
+                return null;
+
+            double totalWeight = 0;
+            for (int slot = indexLow; slot < Math.Min(indexHigh + 1, items.Count); slot++) {
+                totalWeight += items[slot].GetWeight();
+            }
+            
+            for (int slot = indexLow; slot < Math.Min(indexHigh, items.Count); slot++) {
+                double itemWeight = items[slot].GetWeight();
+                if (itemWeight <= 0)
+                    throw new InvalidConstraintException("[WeightedRandom] Weight of an item should be >= 0!");
+                
+                if (slot == items.Count - 1 || Random.Range(0f, 1f) * totalWeight < itemWeight) {
+                    return items[slot];
+                }
+
+                totalWeight -= itemWeight;
+            }
+            return null;
+        }
+
+
+
+
+
+
+
+
+        [Obsolete("Use GetNext() instead")]
+        private T GetNextItem(){
             if (items.Count == 0) {return default;}
 
             double totalWeight = 0;

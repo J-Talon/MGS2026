@@ -13,13 +13,16 @@ namespace GameMode.LevelLogic.Config
        
        
        
-        
-        
-        
-        
-        
-        
-        public Level Build() {
+
+       public int LevelId() {
+           return 1;
+       }
+
+       public string LevelDisplayName() {
+           return "Level1";
+       }
+
+       public Level Build() {
             return null;
         }
     }

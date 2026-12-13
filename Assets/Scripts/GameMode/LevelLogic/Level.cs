@@ -33,7 +33,6 @@ namespace GameMode.LevelLogic
 
 
         protected GameManager gameManager;
-    //    protected WaveManager waveManager;
         protected IGridSystemView gridManager;
         protected EntityManager entityManager;
         protected Entity player;

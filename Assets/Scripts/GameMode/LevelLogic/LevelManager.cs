@@ -23,11 +23,13 @@ How to create a level:
         levelManager.LoadAndStart(testLevel);
 */
 
+using System.Collections.Generic;
+
 namespace GameMode.LevelLogic
 {
     public class LevelManager
     {
-        private Level _loadedLevel = null;
+        private Dictionary<string, Level> _levels;
 
         // Singleton instance
         private static LevelManager _instance = null;
@@ -39,12 +41,14 @@ namespace GameMode.LevelLogic
 
             return _instance;
         }
-        
+
+        private LevelManager() {
+            this._levels = new Dictionary<string, Level>();
+        }
         
         
         
 
-    
         //the whole point of a singleton is to have a private constructor
         // public LevelManager()
         // {

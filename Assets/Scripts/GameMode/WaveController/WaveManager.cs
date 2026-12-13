@@ -21,7 +21,7 @@ using FX.Particle.Base;
 namespace Gameplay.Wave
 {
     
-    [Obsolete("Levels manage their own waves")]
+    [Obsolete("Levels should manage their own waves")]
     public class WaveManager
     {
         private GameMode.WaveController.Abstract.Wave activeWave;
@@ -57,7 +57,7 @@ namespace Gameplay.Wave
         // Add a wave to the queue
         public void AddWave(GameMode.WaveController.Abstract.Wave wave)
         {
-            wave.GenerateWave();
+          //  wave.GenerateWave();
             waves.Enqueue(wave);
         }
 
@@ -82,14 +82,14 @@ namespace Gameplay.Wave
             activeWave = wave;
 
             // initial spawns
-            for (int i = 0; i < maxEntities; i++)
-            {
-                var next = activeWave.GetNextSpawn();
-                if (next.type != null && next.pos != null)
-                {
-                    activeEntities.Add(SpawnEntityAt(next.pos, next.type));
-                }
-            }
+            // for (int i = 0; i < maxEntities; i++)
+            // {
+            //     var next = activeWave.NextEntity();
+            //     if (next.type != null && next.pos != null)
+            //     {
+            //         activeEntities.Add(SpawnEntityAt(next.pos, next.type));
+            //     }
+            // }
             isPlaying = true;
 
             return true;
@@ -157,33 +157,33 @@ namespace Gameplay.Wave
             }
 
             // bit of a crude way to implement spawn delays
-            if (enemiesToSpawn.Count > 0)
-            {
-                //
-                for (int i = enemiesToSpawn.Count - 1; i >= 0; i--)
-                {
-                    if (enemiesToSpawn[i] <= 0f)
-                    {
-                        var next = activeWave.GetNextSpawn();
-                        if (next.type != null && next.pos != null)
-                        {
-                            activeEntities.Add(SpawnEntityAt(next.pos, next.type));
-                        }
-                        enemiesToSpawn.RemoveAt(i);
-                    }
-                    else
-                    {
-                        enemiesToSpawn[i] -= Time.deltaTime;
-                    }
-                }
-            }
+            // if (enemiesToSpawn.Count > 0)
+            // {
+            //     //
+            //     for (int i = enemiesToSpawn.Count - 1; i >= 0; i--)
+            //     {
+            //         if (enemiesToSpawn[i] <= 0f)
+            //         {
+            //             var next = activeWave.NextEntity();
+            //             if (next.type != null && next.pos != null)
+            //             {
+            //                 activeEntities.Add(SpawnEntityAt(next.pos, next.type));
+            //             }
+            //             enemiesToSpawn.RemoveAt(i);
+            //         }
+            //         else
+            //         {
+            //             enemiesToSpawn[i] -= Time.deltaTime;
+            //         }
+            //     }
+            // }
             
-            // end if there are no entities left to spawn and no active entities
-            if (activeEntities.Count == 0 && activeWave.IsEmpty())
-            {
-                EndWave();
-            }
-            
+            // // end if there are no entities left to spawn and no active entities
+            // if (activeEntities.Count == 0 && activeWave.IsEmpty())
+            // {
+            //     EndWave();
+            // }
+            //
             
         }
 
