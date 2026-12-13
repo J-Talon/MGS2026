@@ -43,11 +43,10 @@ using JetBrains.Annotations;
 
 namespace GameMode.WaveController.Abstract
 {
-    public class Wave
-    {
-        // This list will be filled with entities to be spawned
-        // Why is this not a queue??? Because game design may change how spawning works.
-        
+    
+    
+    //@author Wilson, Talon J
+    public class Wave {
         private WeightedRandomEntity _catalog;
         
         private readonly List<WaveStage> _stages;
@@ -106,6 +105,7 @@ namespace GameMode.WaveController.Abstract
         }
 
 
+        //@author Wilson, Talon J
         protected virtual void ShiftNextStage() {
             if (_currentStage != null) 
                 _currentStage.OnExit();
@@ -121,7 +121,7 @@ namespace GameMode.WaveController.Abstract
         }
         
         
-        
+        //@author Wilson, Talon J
         public virtual void Start() {
             if (_active)
                 throw new InvalidOperationException("[Wave] Do not re-use a wave!");
@@ -136,6 +136,7 @@ namespace GameMode.WaveController.Abstract
         }
 
 
+        //@author Wilson, Talon J
         public virtual void End() {
             if (this._complete)
                 return;
@@ -149,7 +150,8 @@ namespace GameMode.WaveController.Abstract
         }
 
         
-        
+        //@author Wilson
+        //@author Talon J
         public virtual void Tick() {
             
             if (_complete)
@@ -388,6 +390,8 @@ namespace GameMode.WaveController.Abstract
         /*
          @author Talon J
          Binary search for index of tokened entity that is within budget for the wave stage
+         returns the max index in the list for the tokened entity in the random that is within budget for spawning
+         return -1 if none are within budget
          */
         private int ConstrainByBudget(int tokens) {
             if (tokens <= 0) return -1;
