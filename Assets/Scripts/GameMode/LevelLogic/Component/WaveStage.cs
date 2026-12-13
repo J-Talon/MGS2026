@@ -40,6 +40,28 @@ namespace GameMode.LevelLogic.Component {
     //spawning behaviour
     //------------------------------------------------------------------------
 
+
+    //Spawns a single entity by force.
+    //Ignores wave capacity, tokens
+    public class StageForceSpawn : WaveStage
+    {
+        private readonly SpawnPattern _pattern;
+        public StageForceSpawn(Wave wave, SpawnPattern pattern): base(wave) {
+            this._pattern = pattern;
+        }
+
+
+        public override void OnEnter() {
+            _pattern.Spawn();
+        }
+
+        public override bool IsDone() {
+            return true;
+        }
+    }
+
+
+
     //Spawns a group of enemies up to the max occupancy and budget token allocation
     //If either:
     // the budget is depleted (tokens <= 0) or the budget cannot afford any more enemies
