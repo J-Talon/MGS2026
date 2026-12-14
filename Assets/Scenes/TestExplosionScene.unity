@@ -196,13 +196,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 166c9b1f1c7276e4c93640ebdc69c718, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestExplosion
-  source: {fileID: 0}
-  position: {x: 0, y: 0}
-  explosionType: 0
-  sizeX: 1
-  sizeY: 1
-  damage: 1
-  direction: 0
 --- !u!4 &591951951
 Transform:
   m_ObjectHideFlags: 0
@@ -443,7 +436,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fc3c5de206adfa45a97981251e19606, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  PlayerPrefab: {fileID: 8921206993582459777, guid: 1ab24f3fd5dff92489e8266cc52457c8, type: 3}
 --- !u!4 &1916545813
 Transform:
   m_ObjectHideFlags: 0
