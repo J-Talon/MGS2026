@@ -4,6 +4,7 @@
 using Entities.Abstract;
 using GameMode.LevelLogic;
 using UnityEngine;
+using GameCamera;
 
 namespace GameMode
 {
@@ -12,6 +13,7 @@ namespace GameMode
         public static GameManager instance;
         private EntityManager entityManager;
         private LevelManager levelManager;
+        private CameraController cameraController;
 
         void Start()
         {
@@ -19,6 +21,13 @@ namespace GameMode
             {
                 instance = this;
             }
+
+            cameraController = CameraController.Instance;
+            cameraController.CenterOnGridSnap();
+            // cameraController.CenterOnGridSmooth();
+            // cameraController.Shake(0.1f);
+            // cameraController.Shake(0.5f);
+            // cameraController.Shake(1f);
 
             levelManager = LevelManager.GetInstance();
             entityManager = EntityManager.GetInstance();
@@ -29,7 +38,7 @@ namespace GameMode
             // EntitySentient s =
             //     (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
             // s.AddDrop(new ChlorophyllDrop(10));
-        
+
             // Space out test
             // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(6, 4, -1));
             // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(6, 2, -1));
@@ -56,12 +65,13 @@ namespace GameMode
             // Test Corruptor Enemy
             //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
-        
-        
+
+
             levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
-        void Update() {
+        void Update()
+        {
             levelManager.Tick();
         }
     }
