@@ -21,7 +21,7 @@ namespace GameMode.WaveController.WaveTypes {
         protected IGridSystemView gridManager;
 
         private int currentDrops = 0;
-        private float lastDropTime = 0;
+        // private float lastDropTime = 0;
 
         // public StandardWave(WeightedRandomEntity catalog, int tokens) : base(catalog, tokens) {
         //     GameplayEvents.EntityEvents.CollectableDespawnEvent.AddEventListener(OnPickupDespawn);

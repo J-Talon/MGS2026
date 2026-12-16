@@ -93,10 +93,9 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.moveReleased.AddEventListener(OnMoveReleased);
         GameplayEvents.Input.crosshairLeftPressed.AddEventListener(OnCrosshairLeft);
         GameplayEvents.Input.crosshairRightPressed.AddEventListener(OnCrosshairRight);
-
         GameplayEvents.Input.spellPressed.AddEventListener(OnSpellCast);
-        
         GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
+        GameplayEvents.EntityEvents.UnitMoveEvent.AddEventListener(OnUnitMoved);
     }
 
     //unsubscribe the events
@@ -106,10 +105,9 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.moveReleased.RemoveEventListener(OnMoveReleased);
         GameplayEvents.Input.crosshairLeftPressed.RemoveEventListener(OnCrosshairLeft);
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
-
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
-        
         GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
+        GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
         bufferedMovement = null;
     }
 
@@ -120,9 +118,8 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.moveReleased.RemoveEventListener(OnMoveReleased);
         GameplayEvents.Input.crosshairLeftPressed.RemoveEventListener(OnCrosshairLeft);
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
-
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
-
+        GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
         bufferedMovement = null;
     }
 
@@ -172,10 +169,6 @@ public class PlayerController : MonoBehaviour
 
         movementCooldownTimer = parentUnit.GetMovementTickTimer();
         GridCell cell = parentUnit.GetCurrentCell();
-
-        if (cell != null)
-            crosshairController.Move(new Vector2Int(0, moveDir.y), cell.GetCellPosition());
-
     }
 
     //if the player is buffering a movement during cooldown, but lets go of it before the movementCooldownTimer finishes, cancel the future movement
@@ -185,6 +178,15 @@ public class PlayerController : MonoBehaviour
         {
             bufferedMovement = null;
         }
+    }
+
+    /// <summary>
+    /// Keep the player's crosshair on its row, regardless of how the player moved.
+    /// </summary>
+    private void OnUnitMoved((EntityUnit unit, Vector2Int from, Vector2Int to) move)
+    {
+        if (move.unit != parentUnit) return;
+        if (move.from != move.to) crosshairController.SetRow(move.to.y);
     }
 
     // Moves crosshair left

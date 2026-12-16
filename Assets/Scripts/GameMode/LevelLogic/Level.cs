@@ -28,6 +28,10 @@ namespace GameMode.LevelLogic
         
         protected EntityManager entityManager;
         protected Entity player;
+        // protected Entity player2;
+        // protected Entity player3;
+        // protected Entity player4;
+        // protected Entity player5;
         
         
         protected Vector3 _spawnPoint;
@@ -65,6 +69,10 @@ namespace GameMode.LevelLogic
             
             player = entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
             this._active = true;
+            // player2 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 1, _spawnPoint.y+1, -1), true);
+            // player3 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 2, _spawnPoint.y+1, -1), true);
+            // player4 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 3, _spawnPoint.y+1, -1), true);
+            // player5 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 4, _spawnPoint.y+1, -1), true);
             
             
             GameplayEvents.Level.WaveCompleteEvent.AddEventListener(OnWaveEnded);

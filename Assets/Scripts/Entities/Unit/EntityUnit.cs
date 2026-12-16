@@ -7,6 +7,7 @@ using Entities.Abstract;
 using Entities.Collectable;
 using Entities.Collectable.Base;
 using Entities.Unit.Behaviour.Interfaces;
+using Event;
 using Grid;
 using JetBrains.Annotations;
 using UnityEngine;
@@ -116,8 +117,8 @@ namespace Entities.Unit
         /// <param name="deltaMovement"></param>
         public bool MoveUnitSnappy(Vector2Int deltaMovement)
         {
-            Vector2 oldPos = gameObject.transform.position;
-            Vector2 newPos = gameObject.transform.position + (Vector3Int)deltaMovement;
+            Vector2Int oldPos = Vector2Int.RoundToInt(gameObject.transform.position);
+            Vector2Int newPos = Vector2Int.RoundToInt(gameObject.transform.position) + deltaMovement;
             IGridSystemView gridManager = GridManager.instance;
             GridCell newCell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(newPos));
 
@@ -145,7 +146,11 @@ namespace Entities.Unit
             }
 
             newCell.EntityUnitOccupy(this); //register self to new cell
-            gameObject.transform.position = newPos;
+            transform.position = new Vector3(newPos.x, newPos.y, transform.position.z);
+
+            // Raise move event
+            GameplayEvents.EntityEvents.UnitMoveEvent.CallEvent((this, oldPos, newPos));
+
             return true;
         }
 
@@ -170,6 +175,10 @@ namespace Entities.Unit
             if (collectable != null) collectable.OnGridEnter(this);
             newCell.EntityUnitOccupy(this);
             transform.position = new Vector3(newPos.x, newPos.y, transform.position.z);
+
+            // Raise move event
+            GameplayEvents.EntityEvents.UnitMoveEvent.CallEvent((this, oldPos, newPos));
+
             return true;
         }
 
