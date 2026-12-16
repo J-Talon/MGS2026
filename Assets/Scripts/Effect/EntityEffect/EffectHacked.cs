@@ -1,7 +1,6 @@
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Unit;
-using Entities.Unit.Behaviour;
 using FX.Particle.Base;
 using UnityEngine;
 
@@ -10,10 +9,10 @@ namespace Effect.EntityEffect
     public class EffectHacked: Abstract.EntityEffect
     {
 
-        private ParticleWrapperBase particle1;
-        private ParticleWrapperBase particle2;
-        private Renderer renderer;
-        private Color original;
+        private ParticleWrapperBase _particle1;
+        private ParticleWrapperBase _particle2;
+        private Renderer _renderer;
+        private Color _original;
         
         public EffectHacked(EntityUnit affector, double duration, bool finite = true) : base(affector, duration, finite) { }
 
@@ -25,28 +24,28 @@ namespace Effect.EntityEffect
                 return;
             }
 
-            particle1 = ParticleType.LIGHTNING1.Play(affector.GetPosition());
-            particle2 = ParticleType.LIGHTNING2.Play(affector.GetPosition());
-            particle1.SetScaledParent(affector.transform);
-            particle2.SetScaledParent(affector.transform);
+            _particle1 = ParticleType.LIGHTNING1.Play(affector.GetPosition());
+            _particle2 = ParticleType.LIGHTNING2.Play(affector.GetPosition());
+            _particle1.SetScaledParent(affector.transform);
+            _particle2.SetScaledParent(affector.transform);
             affector.TakeDamage(2);
             
-            renderer = affector.GetComponent<Renderer>();
-            if (renderer == null) return;
+            _renderer = affector.GetComponent<Renderer>();
+            if (_renderer == null) return;
 
-            original = renderer.material.color;
-            renderer.material.color = new Color(0.5f, 0.5f, 0.5f, 1);
+            _original = _renderer.material.color;
+            _renderer.material.color = new Color(0.5f, 0.5f, 0.5f, 1);
         }
 
         public override void OnEnd() {
-            particle1.Clear();
-            particle2.Clear();
+            _particle1.Clear();
+            _particle2.Clear();
 
 
-            if (renderer == null)
+            if (_renderer == null)
                 return;
 
-            renderer.material.color = original;
+            _renderer.material.color = _original;
 
         }
 

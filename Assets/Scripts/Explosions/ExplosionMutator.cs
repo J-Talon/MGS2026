@@ -50,7 +50,9 @@ namespace Explosions
                 Entity eSource = source.Source;
                 if (eSource != null && eSource is EntityUnit uSource) {
                     bool isCancelled = false;
-                    uSource.Effects.EffectCallback((effect) => effect.PreImposeDamage(target, ref clampedDmg, ref isCancelled ));
+                    Debug.Log("here");
+                    
+                    //uSource.Effects.EffectCallback((effect) => effect.PreImposeDamage(target, ref clampedDmg, ref isCancelled ));
                     
                     if (isCancelled)
                         return;

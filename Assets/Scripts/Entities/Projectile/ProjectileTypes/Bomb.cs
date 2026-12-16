@@ -48,38 +48,34 @@ namespace Entities.Projectile.ProjectileTypes
             return tangent * (float)timeCurved * height + delta * time + startVec;
         }
 
+        //do not call Despawn here, it will cause a stack over flow
         void DamageTile(IGridSystemView gridView, Vector2Int pos) {
             EntityUnit entity = gridView.GetEntityAtTilePosition(pos);
-            if (entity == null) {
-                Despawn();
-            }
-
+            if (entity == null) return; 
             this.OnEntityHit(entity);
         }
 
         
         
         
-
+        //do not call Despawn here, it will cause a stack over flow
         public override void OnEntityHit(EntityUnit hit)
         {
             if (!IsHostile(hit)) {
-                Despawn();
                 return;
             }
-
+            
             bool isCancelled = false;
             if (shooter != null && shooter is EntityUnit unit) {
                 unit.Effects.EffectCallback((effect) => effect.PreImposeDamage(hit, ref functionalDamage, ref isCancelled));
             }
-
+            
             if (isCancelled) {
-                Despawn();
                 return;
             }
-
-            hit.TakeDamage(functionalDamage);
             
+            hit.TakeDamage(functionalDamage);
+
         }
 
 
