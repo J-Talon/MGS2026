@@ -67,7 +67,7 @@ namespace GameMode.LevelLogic
                 throw new InvalidOperationException("[Level] Level is already active!");
             
             player = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
-            ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
+          //  ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
             
             this._active = true;
             
