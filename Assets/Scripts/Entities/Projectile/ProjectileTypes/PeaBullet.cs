@@ -2,6 +2,8 @@
 //edits made by Jordan - Nov 20, 2026
 // I believe it was Samyat. - Talon. See Entity-Projectile Handling P2 from W4.
 
+using Entities.Abstract;
+using Entities.Unit;
 using FX.Particle.Base;
 using Grid;
 using UnityEngine;
@@ -33,23 +35,31 @@ namespace Entities.Projectile.ProjectileTypes
             }
 
             // check if enemy is at position and damage them and disappear if it is
-            var entity = GridManager.instance.GetEntityAtTilePosition(Vector2Int.RoundToInt(transform.position));
+            EntityUnit entity = GridManager.instance.GetEntityAtTilePosition(Vector2Int.RoundToInt(transform.position));
 
-            if (entity != null && IsHostile(entity) == true)
-            {
-                entity.TakeDamage(damage);
-                GridCell cell = entity.GetCurrentCell();
-
-                if (cell == null)
-                {
-                    Despawn();
-                    return;
-                }
-
-                Vector2Int vec = cell.GetCellPosition();
-                ParticleType.SPARK.Play(vec.x, vec.y, -1);
-                Despawn();
+            if (entity != null && IsHostile(entity) == true) {
+                OnEntityHit(entity);
             }
+        }
+
+
+        public override void OnEntityHit(EntityUnit hit) {
+            float damage = functionalDamage;
+
+            bool isCancelled = false;
+            if (shooter != null && shooter is EntityUnit unit) {
+                unit.Effects.EffectCallback((effect) => effect.PreImposeDamage(hit, ref damage, ref isCancelled));
+            }
+
+            if (isCancelled)
+                return;
+
+            hit.TakeDamage(damage, this);
+            
+            
+            ParticleType.SPARK.Play(hit.GetPosition());
+            Despawn();
+            
         }
     }
 }

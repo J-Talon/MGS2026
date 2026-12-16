@@ -4,7 +4,6 @@
 using System;
 using Effect.Abstract;
 using Entities.Abstract;
-using Entities.Collectable;
 using Entities.Collectable.Base;
 using Entities.Unit.Behaviour.Interfaces;
 using Grid;
@@ -19,7 +18,7 @@ namespace Entities.Unit
     public class EntityUnit : Entity, IUnitMoveSnappy, IUnitMoveSmooth, IUnitFire
     {
         //(Talon J) effect system
-        protected LocalizedEffectManager<EntityEffect> effectManager;
+        public LocalizedEffectManager<EntityEffect> Effects { get; private set; }
 
 
         public override void OnStart()
@@ -35,7 +34,7 @@ namespace Entities.Unit
         public override void Setup(bool friendly, EntityType type)
         {
             base.Setup(friendly, type);
-            effectManager = new LocalizedEffectManager<EntityEffect>();
+            Effects = new LocalizedEffectManager<EntityEffect>();
 
             IGridSystemView gridManager = GridManager.instance;
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
@@ -60,7 +59,7 @@ namespace Entities.Unit
 
         public bool AddEffect(EntityEffect effect)
         {
-            return this.effectManager.AddEffect(effect);
+            return this.Effects.AddEffect(effect);
         }
 
         /// <summary>
@@ -83,21 +82,25 @@ namespace Entities.Unit
                 throw new NullReferenceException("[EntityUnit] The referenced entity unit isn't on a grid cell!");
             return cell;
         }
+        
+        
 
         public sealed override bool TakeDamage(float attackDamage)
         {
             return this.TakeDamage(attackDamage, null);
         }
 
+        
+        
         public virtual bool TakeDamage(float attackDamage, [CanBeNull] Entity source)
         {
             if (!isAlive || isInvulnerable || attackDamage <= 0f) return false;
 
             //(Talon J) effect system
             bool isCancelled = false;
-            effectManager.EffectCallback((effect) =>
+            Effects.EffectCallback((effect) =>
             {
-                effect.PreOnEntityDamage(source, ref attackDamage, ref isCancelled);
+                effect.PreReceiveDamage(source, ref attackDamage, ref isCancelled);
             });
             if (isCancelled) return false;
 
@@ -129,7 +132,7 @@ namespace Entities.Unit
 
             //   (Talon J) effect system
             bool isCancelled = false;
-            effectManager.EffectCallback((effect) =>
+            Effects.EffectCallback((effect) =>
             {
                 effect.PreOnGridMove(oldCell, newCell, deltaMovement, ref isCancelled);
             });
@@ -184,7 +187,7 @@ namespace Entities.Unit
         {
             if (!isAlive) return;
 
-            effectManager.Tick(Time.deltaTime);
+            Effects.Tick(Time.deltaTime);
 
             if (!isInvulnerable && currentHealth <= 0)
             {

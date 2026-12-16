@@ -10,10 +10,10 @@ public class SpellExplosion
     private SpellShape shape; //explosion shape, see SpellShape.cs and ExplosionPattern.cs
     private int size; //how big the explosion is. The way it grows depends on the explosionPattern. Again, see the above files or the explosion task document for better understanding
     private float damage;
-    private IExplosionMutator mutator;
+    private ExplosionMutator mutator;
 
     //the settings for the explosion
-    public SpellExplosion(SpellShape explosionShape, int sizeIncrement, float explosionDamage, IExplosionMutator explosionMutator= null)
+    public SpellExplosion(SpellShape explosionShape, int sizeIncrement, float explosionDamage, ExplosionMutator explosionMutator= null)
     {
         shape = explosionShape;
         size = sizeIncrement;

@@ -2,18 +2,34 @@
 
 using Entities.Abstract;
 using Entities.Projectile.Interfaces;
+using Entities.Unit;
+using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Entities.Projectile
 {
     /// <summary>
     /// Base projectile class. Will make use of composition for specific behaviours
     /// </summary>
-    public class EntityProjectile : Entity, IProjectileMoveGrid, IProjectileMoveSmooth
+    public abstract class EntityProjectile : Entity, IProjectileMoveGrid, IProjectileMoveSmooth
     {
         
         
-        [field: SerializeField] protected float damage = 10f;
+        //the original damage of the projectile
+        [FormerlySerializedAs("damage")] [field: SerializeField] protected readonly float baseDamage = 10f;
+        
+        
+        protected float functionalDamage;  //damage that is modifiable for use with effects, etc
+        //this should be the ACTUAL damage that is applied. Don't use baseDamage
+        
+        [CanBeNull] protected Entity shooter = null;
+        
+
+        
+        
+        
         /// <summary>
         /// Implementation of continuous movement
         /// </summary>
@@ -33,18 +49,46 @@ namespace Entities.Projectile
             //call validation method here or smth
         }
 
+        public void SetShooter(Entity shootingEntity) {
+            this.shooter = shootingEntity;
+        }
+
+        
+        [CanBeNull]
+        public Entity GetShooter() {
+            return shooter;
+        }
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         public override void OnStart() { }
 
 
-        public override void Tick()
-        {
-            if (maxLifeSpan > 0f && Time.time - spawnTime >= maxLifeSpan)
-            {
+        public abstract void OnEntityHit(EntityUnit hit);
+
+
+        public void SetDamage(float damage) {
+            this.functionalDamage = damage;
+        }
+
+
+
+        public override void Tick() {
+            if (maxLifeSpan > 0f && Time.time - spawnTime >= maxLifeSpan) {
                 Despawn();
             }
+        }
+
+
+        public override void Despawn() {
+            this.ResetToOriginal();
+            base.Despawn();
+        }
+
+
+        public override void ResetToOriginal() {
+            base.ResetToOriginal();
+            this.functionalDamage = baseDamage;
         }
     }
 }   

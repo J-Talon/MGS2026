@@ -3,9 +3,9 @@
 //edited by - Jordan Nov 20, 2026
 
 using System;
+using Entities.Unit;
 using FX.Particle.Base;
 using Grid;
-using UnityEditor;
 using UnityEngine;
 
 namespace Entities.Projectile.ProjectileTypes
@@ -15,13 +15,10 @@ namespace Entities.Projectile.ProjectileTypes
         public Vector2Int start;
         public float height;
         private float nextHeight;
-
-        public void SetDamage(float directDamage)
-        {
-            damage = directDamage;
-        }
+        
 
         public override void OnStart() {
+            base.OnStart();
             var h = UnityEngine.Random.Range(height, height/2);
             nextHeight = h;
         }
@@ -52,13 +49,42 @@ namespace Entities.Projectile.ProjectileTypes
         }
 
         void DamageTile(IGridSystemView gridView, Vector2Int pos) {
-            var entity = gridView.GetEntityAtTilePosition(pos);
-
-            if (entity && IsHostile(entity) == true) {
-                entity.TakeDamage(damage);
+            EntityUnit entity = gridView.GetEntityAtTilePosition(pos);
+            if (entity == null) {
+                Despawn();
             }
+
+            this.OnEntityHit(entity);
         }
 
+        
+        
+        
+
+        public override void OnEntityHit(EntityUnit hit)
+        {
+            if (!IsHostile(hit)) {
+                Despawn();
+                return;
+            }
+
+            bool isCancelled = false;
+            if (shooter != null && shooter is EntityUnit unit) {
+                unit.Effects.EffectCallback((effect) => effect.PreImposeDamage(hit, ref functionalDamage, ref isCancelled));
+            }
+
+            if (isCancelled) {
+                Despawn();
+                return;
+            }
+
+            hit.TakeDamage(functionalDamage);
+            
+        }
+
+
+        
+        
         public override void Despawn() {
             ParticleType.SPARK.Play(target.x, target.y, -1);
 
