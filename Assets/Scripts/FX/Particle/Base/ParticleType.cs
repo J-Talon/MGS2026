@@ -139,6 +139,8 @@ namespace FX.Particle.Base
         
         //small smoke that takes up 1 tile
         public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleSmallPoof");
+
+        public static readonly ParticleType ENRAGED = new ParticleType("VFX/Particle/ParticleEnraged/ParticleEnraged");
         
 
         //particle system that plays indefinitely

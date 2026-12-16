@@ -60,6 +60,11 @@ namespace Entities.Projectile
         }
 
 
+        public override void Setup(bool friendly, EntityType type) {
+            base.Setup(friendly, type);
+            this.functionalDamage = baseDamage;
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         public override void OnStart() { }
 

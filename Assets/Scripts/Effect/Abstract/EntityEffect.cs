@@ -37,7 +37,7 @@ namespace Effect.Abstract
          *  the victim should handle their own effects
          *  the attacker only needs to handle their own
          */
-        public virtual void PreImposeDamage(Entity victim, ref float damage, ref bool isCancelled) { }
+        public virtual void PreImposeDamage(EntityUnit victim, ref float damage, ref bool isCancelled) { }
 
         /*
          * Do not call this in spell ACTIONS

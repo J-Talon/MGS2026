@@ -26,7 +26,7 @@ namespace Effect.EntityEffect
         public override void OnEnd()
         {
             //particles are auto returned when all particles die
-            particle.GetParticleSystem().Stop();
+            particle.Clear();
         }
 
         public override void Tick(double deltaTime)

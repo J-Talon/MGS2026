@@ -1,22 +1,25 @@
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Unit;
+using FX.Particle.Base;
+using UnityEngine;
 
 namespace Effect.EntityEffect
 {
     public class EffectEnraged: Abstract.EntityEffect
     {
+        private ParticleWrapperBase _particle;
         public EffectEnraged(EntityUnit affector, double duration, bool finite = true) : base(affector, duration, finite) { }
 
         public override void OnStart()
         {
-            
+            _particle = ParticleType.ENRAGED.Play(affector.GetPosition());
+            _particle.SetScaledParent(affector.transform);
         }
 
 
-        public override void OnEnd()
-        {
-            
+        public override void OnEnd() {
+            _particle.Clear();
         }
 
         public override EffectType GetEffectType() {
@@ -24,7 +27,7 @@ namespace Effect.EntityEffect
         }
 
 
-        public override void PreImposeDamage(Entity victim, ref float damage, ref bool isCancelled) {
+        public override void PreImposeDamage(EntityUnit victim, ref float damage, ref bool isCancelled) {
             damage *= 1.5f;
         }
 

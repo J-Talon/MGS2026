@@ -2,8 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using Effect.EntityEffect;
 using Entities.Abstract;
+using Entities.Unit;
 using Event;
+using FX.Particle.Base;
 using GameMode.LevelLogic.Component;
 using GameMode.WaveController.Abstract;
 using UnityEngine;
@@ -27,7 +30,7 @@ namespace GameMode.LevelLogic
 
         
         protected EntityManager entityManager;
-        protected Entity player;
+        protected EntityUnit player;
         
         
         protected Vector3 _spawnPoint;
@@ -63,7 +66,10 @@ namespace GameMode.LevelLogic
             if (this._active)
                 throw new InvalidOperationException("[Level] Level is already active!");
             
-            player = entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
+            player = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
+            player.Effects.AddEffect(new EffectEnraged(player, 30));
+            
+            
             this._active = true;
             
             
