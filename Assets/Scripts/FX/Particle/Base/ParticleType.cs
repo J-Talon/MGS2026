@@ -141,7 +141,10 @@ namespace FX.Particle.Base
         public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleSmallPoof");
 
         public static readonly ParticleType ENRAGED = new ParticleType("VFX/Particle/ParticleEnraged/ParticleEnraged");
+
+        public static readonly ParticleType LIGHTNING1 = new ParticleType("VFX/Particle/ParticleLightning/ParticleLighting");
         
+        public static readonly ParticleType LIGHTNING2 = new ParticleType("VFX/Particle/ParticleLightning/ParticleLighting2");
 
         //particle system that plays indefinitely
         public static readonly ParticleType PEASHOOTER = new ParticleType("VFX/Particle/ParticlePeaShooter");

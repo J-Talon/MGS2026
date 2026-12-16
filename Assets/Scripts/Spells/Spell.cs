@@ -58,24 +58,32 @@ namespace Spells
         //tells us if spell is finished being cast
         public bool IsSpellFinished() 
         {
-            return currentAction.IsActionFinished();
+            // current action == null ? true : isActionFinished()
+            
+            return currentAction?.IsActionFinished() ?? true;
         }
 
         //tells us if our movement is locked (aka, we the player cannot move the character)
-        public bool IsMovementLocked() 
+        public bool IsMovementLocked()
         {
-            return currentAction.IsMovementLocked();
+            return currentAction?.IsMovementLocked() ?? false;
+
         }
 
         //tells us if the player can or cannot do stuff with the player character (besides move the reticle). Aka, can they move, shoot, etc.
         public bool IsActionable()
         {
-            return currentAction.IsActionable();
+            return currentAction?.IsActionable() ?? true;
+         
         }
 
         //tells us if the spell can be cancelled via doing anything with the player character, like move, shoot, etc. Does not count moving the reticle
         public void CancelSpell()
         {
+            if (currentAction == null)
+                return;
+            
+            
             if (currentAction.IsCancelledOnAction() == true)
             {
                 currentAction.EndAction();
