@@ -19,14 +19,14 @@ namespace Effect.EntityEffect
         public override void OnStart()
         {
             Vector3 position = affector.transform.position;
-            particle = ParticleType.FIRE.Play(position.x, position.y, position.z);
+            particle = ParticleType.FIRE.Play(position.x, position.y);
             particle.SetScaledParent(affector.transform);
         }
 
         public override void OnEnd()
         {
             //particles are auto returned when all particles die
-            particle.Clear();
+            particle.GetParticleSystem().Stop();
         }
 
         public override void Tick(double deltaTime)

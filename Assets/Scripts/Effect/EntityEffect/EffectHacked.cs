@@ -24,8 +24,9 @@ namespace Effect.EntityEffect
                 return;
             }
 
-            _particle1 = ParticleType.LIGHTNING1.Play(affector.GetPosition());
-            _particle2 = ParticleType.LIGHTNING2.Play(affector.GetPosition());
+            Vector2 pos = affector.GetPosition();
+            _particle1 = ParticleType.LIGHTNING1.Play(pos);
+            _particle2 = ParticleType.LIGHTNING2.Play(pos);
             _particle1.SetScaledParent(affector.transform);
             _particle2.SetScaledParent(affector.transform);
             affector.TakeDamage(2);

@@ -41,6 +41,8 @@ namespace FX.Particle.Base
             return this.Play(position.x, position.y, position.z, Quaternion.identity);
         }
 
+        
+        
         public ParticleWrapperBase Play(Vector2 position) {
             return this.Play(position.x, position.y, -1, Quaternion.identity);
         }
@@ -50,10 +52,17 @@ namespace FX.Particle.Base
          * Creates a new particle at a given location
          * @Return: A particle wrapper object which gives you access to the raw particle system component
          */
+        public ParticleWrapperBase Play(float locationX, float locationY)
+        {
+            return this.Play(locationX, locationY, -1, Quaternion.identity);
+        }
+        
+        
         public ParticleWrapperBase Play(float locationX, float locationY, float locationZ)
         {
             return this.Play(locationX, locationY, locationZ, Quaternion.identity);
         }
+
         
         
         /**
@@ -134,17 +143,29 @@ namespace FX.Particle.Base
         //debug square that takes up an entire tile
         public static readonly ParticleType DEBUG = new ParticleType("VFX/Particle/ParticleDebugSquare");
 
-        //big smoke that takes up 4 tiles
+        //big smoke that takes up 4 tiles, burst particle then ends
         public static readonly ParticleType BIG_POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleBigPoof");
         
-        //small smoke that takes up 1 tile
+        //small smoke that takes up 1 tile, burst particle then ends
         public static readonly ParticleType POOF = new ParticleType("VFX/Particle/ParticlePoof/ParticleSmallPoof");
 
+        //repeats indefinitely
         public static readonly ParticleType ENRAGED = new ParticleType("VFX/Particle/ParticleEnraged/ParticleEnraged");
 
+        //repeats indefinitely
         public static readonly ParticleType LIGHTNING1 = new ParticleType("VFX/Particle/ParticleLightning/ParticleLighting");
         
+        //repeats indefinitely
         public static readonly ParticleType LIGHTNING2 = new ParticleType("VFX/Particle/ParticleLightning/ParticleLighting2");
+        
+        //burst and then done
+        public static readonly ParticleType HEAL = new ParticleType("VFX/Particle/ParticleHeal/ParticleHeal");
+        
+        //repeats indefinitely
+        public static readonly ParticleType CHEVRON_INFINITE = new ParticleType("VFX/Particle/ParticleChevron/ParticleChevronRepeat");
+        
+        //burst and then done
+        public static readonly ParticleType CHEVRON = new ParticleType("VFX/Particle/ParticleChevron/ParticleChevronBurst");
 
         //particle system that plays indefinitely
         public static readonly ParticleType PEASHOOTER = new ParticleType("VFX/Particle/ParticlePeaShooter");

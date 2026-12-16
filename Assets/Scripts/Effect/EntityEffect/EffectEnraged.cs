@@ -13,13 +13,15 @@ namespace Effect.EntityEffect
 
         public override void OnStart()
         {
-            _particle = ParticleType.ENRAGED.Play(affector.GetPosition());
+            Vector3 pos = affector.GetPosition();
+            _particle = ParticleType.ENRAGED.Play(pos.x, pos.y);
             _particle.SetScaledParent(affector.transform);
         }
 
 
-        public override void OnEnd() {
-            _particle.Clear();
+        public override void OnEnd()
+        {
+            _particle.GetParticleSystem().Stop();
         }
 
         public override EffectType GetEffectType() {

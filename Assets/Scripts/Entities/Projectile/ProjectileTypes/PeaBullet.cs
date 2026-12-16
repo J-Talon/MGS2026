@@ -2,6 +2,7 @@
 //edits made by Jordan - Nov 20, 2026
 // I believe it was Samyat. - Talon. See Entity-Projectile Handling P2 from W4.
 
+using System;
 using Entities.Abstract;
 using Entities.Unit;
 using FX.Particle.Base;
@@ -15,8 +16,9 @@ namespace Entities.Projectile.ProjectileTypes
     /// </summary>
     public class PeaBullet : EntityProjectile
     {
-        private Vector2 direction = new Vector2(1, 0);
-        public void SetDirection(Vector2 value) { direction = value; }
+        
+        [Obsolete] private Vector2 direction = new Vector2(1, 0);
+        [Obsolete] public void SetDirection(Vector2 value) { direction = value; }
         
         
 
@@ -55,9 +57,9 @@ namespace Entities.Projectile.ProjectileTypes
                 return;
 
             hit.TakeDamage(damage, this);
-            
-            
-            ParticleType.SPARK.Play(hit.GetPosition());
+
+            Vector3 pos = hit.GetPosition();
+            ParticleType.SPARK.Play(pos.x, pos.y);
             Despawn();
             
         }
