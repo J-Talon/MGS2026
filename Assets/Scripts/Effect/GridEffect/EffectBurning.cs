@@ -20,7 +20,7 @@ namespace Effect.GridEffect
 
         public override void OnStart() {
             Vector3 position = affector.transform.position;
-            particle = ParticleType.FIRE.Play(position.x, position.y, position.z);
+            particle = ParticleType.FIRE.Play(position.x, position.y);
             particle.SetScaledParent(affector.transform);
         }
 

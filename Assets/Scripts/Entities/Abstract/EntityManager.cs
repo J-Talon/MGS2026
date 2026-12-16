@@ -3,6 +3,7 @@
 //eduted by Angad - November 28, 2026
 
 using System.Collections.Generic;
+using Effect.EntityEffect;
 using Entities.Unit;
 using Grid;
 using JetBrains.Annotations;
@@ -175,6 +176,7 @@ namespace Entities.Abstract
             if (type.GetEntityClassification() == EntityClassification.Turret && entity.GetIsFriendly())
             {
                 turrets.Add(entity.GetEntityID(), entity);
+              //  ((EntityUnit)entity).AddEffect(new EffectHacked((EntityUnit)entity, 5));
             }
 
             return entity;

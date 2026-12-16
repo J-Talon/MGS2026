@@ -1,5 +1,6 @@
 // Author: Jeremy
 
+using System;
 using System.Collections.Generic;
 using Grid;
 using Entities.Abstract;
@@ -8,6 +9,8 @@ using FX.Particle.Base;
 using JetBrains.Annotations;
 using TMPro;
 using UnityEngine;
+using Object = UnityEngine.Object;
+
 // Range-based damage and debug visualization added by Daniel
 
 namespace Explosions
@@ -29,10 +32,9 @@ namespace Explosions
 
         private readonly ExplosionPattern _pattern;
         private readonly ParticleType _vfx;
-        private readonly IExplosionMutator _mutator;
+        private ExplosionMutator _mutator;
 
-        // Enable to view damage in debug mode
-        private const bool debugViewDamage = true;
+
 
         public Vector2Int Center { get; }
         [CanBeNull] public Entity Source { get; }
@@ -44,16 +46,31 @@ namespace Explosions
         public float DamageStep { get; set; } = 0f;
         public float DamageMin { get; set; } = float.MinValue;
         public float DamageMax { get; set; } = float.MaxValue;
+        
 
-        public Explosion(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, [CanBeNull] Entity source = null)
+        public Explosion(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, float damage) : this(pattern, center, vfx, null, damage) { }
+        
+        public Explosion(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, float damage, Entity source) : this(pattern, center, vfx, null, damage, source) { }
+
+        public Explosion(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, [CanBeNull] ExplosionMutator mutator, float damage, [CanBeNull] Entity source = null)
         {
             _pattern = pattern;
             _vfx = vfx;
-            _mutator = mutator;
+
+            if (mutator == null)
+                _mutator = new MutatorDefault();
+            else
+                _mutator = mutator;
+            
             Center = center;
             Damage = damage;
             Source = source;
         }
+        
+        
+        
+        
+        
 
         /// <summary>
         /// Run every layer of the explosion
@@ -63,8 +80,7 @@ namespace Explosions
         {
             AllocateCells();
             AllocateUnits();
-            _mutator?.Mutate(this);
-            ApplyDamage();
+            _mutator.Mutate(this);
             PlayVfx();
             return Cells;
         }
@@ -100,7 +116,7 @@ namespace Explosions
         /// Damage each allocated unit
         /// </summary>
         ///
-        /// todo move into mutator class
+        [Obsolete("Use the explosion mutators instead")]
         private void ApplyDamage()
         {
             foreach (EntityUnit unit in Units)
@@ -110,11 +126,13 @@ namespace Explosions
                 float baseDmg = Damage + DamageStep * (Mathf.Abs(Center.x - unitPos.x) + Mathf.Abs(Center.y - unitPos.y));
                 float clampedDmg = Mathf.Clamp(baseDmg, DamageMin, DamageMax);
 
+                
+                
                 unit.TakeDamage(clampedDmg);
 
                 // DEBUG: View damage applied to each unit
-                if (debugViewDamage)
-                {
+              //  if (debugViewDamage)
+               // {
                     GameObject debugDamage = new GameObject($"{clampedDmg}");
                     debugDamage.transform.SetParent(unit.transform, false);
 
@@ -126,13 +144,16 @@ namespace Explosions
                     debugDamageText.sortingOrder = 99;
 
                     Object.Destroy(debugDamage, 2f);
-                }
+              //  }
             }
         }
+        
+        
 
         /// <summary>
         /// Play the VFX on each allocated cell
         /// </summary>
+        /// todo break into VFX class
         private void PlayVfx()
         {
             if (_vfx == null) return;

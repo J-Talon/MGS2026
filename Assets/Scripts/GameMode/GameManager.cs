@@ -2,6 +2,7 @@
 
 
 using Entities.Abstract;
+using FX.Particle.Base;
 using GameMode.LevelLogic;
 using UnityEngine;
 
@@ -56,7 +57,6 @@ namespace GameMode
             // Test Corruptor Enemy
             //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
-        
         
             levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
