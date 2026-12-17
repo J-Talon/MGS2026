@@ -26,20 +26,16 @@ namespace GameMode.LevelLogic
         private bool _active; //whether the level is started
         private Wave _currentWave;
 
-
-
-        
         protected EntityManager entityManager;
         protected EntityUnit player;
-        // protected EntityUnit player2;
-        // protected EntityUnit player3;
-        // protected EntityUnit player4;
-        // protected EntityUnit player5;
+        
+        protected EntityUnit player2;
+        protected EntityUnit player3;
+        protected EntityUnit player4;
+        protected EntityUnit player5;
         
         
         protected Vector3 _spawnPoint;
-        
-        
 
         public Level(Vector3 spawnPoint)
         {
@@ -55,8 +51,6 @@ namespace GameMode.LevelLogic
             entityManager = EntityManager.GetInstance();
         }
 
-
-
         public Level Build(Wave wave) {
             if (this._active)
                 throw new InvalidOperationException("[Level] cannot build while level is active!");
@@ -64,26 +58,24 @@ namespace GameMode.LevelLogic
             return this;
         }
 
-
-
         public void Start() {
             if (this._active)
                 throw new InvalidOperationException("[Level] Level is already active!");
             
             player = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
-          //  ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
             
+            player2 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(1, 1, 0), true);
+            player3 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(2, 2, 0), true);
+            player4 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(3, 3, 0), true);
+            player5 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(4, 4, 0), true);
+            
+            //  ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
+
             this._active = true;
-            // player2 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 1, _spawnPoint.y+1, -1), true);
-            // player3 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 2, _spawnPoint.y+1, -1), true);
-            // player4 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 3, _spawnPoint.y+1, -1), true);
-            // player5 = entityManager.GetEntity(EntityType.Player, new Vector3(_spawnPoint.x + 4, _spawnPoint.y+1, -1), true);
-            
             
             GameplayEvents.Level.WaveCompleteEvent.AddEventListener(OnWaveEnded);
             NextWave();
         }
-        
         
         //return: true -> level complete
         //false: -> level not complete, there are still waves remaining
