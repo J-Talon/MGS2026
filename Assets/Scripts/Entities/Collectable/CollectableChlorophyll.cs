@@ -36,8 +36,10 @@ namespace Entities.Collectable
         }
 
 
-        public override void Despawn() {
-            ParticleType.POOF.Play(transform.position);
+        public override void Despawn()
+        {
+            Vector2 pos = transform.position;
+            ParticleType.POOF.Play(pos);
             base.Despawn();
         }
 

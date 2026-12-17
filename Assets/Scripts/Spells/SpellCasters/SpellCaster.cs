@@ -7,6 +7,7 @@
 using Entities.Unit;
 using Event;
 using System.Collections.Generic;
+using Spells;
 using UnityEngine;
 
 public abstract class SpellCaster : MonoBehaviour

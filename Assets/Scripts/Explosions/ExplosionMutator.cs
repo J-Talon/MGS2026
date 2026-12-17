@@ -17,32 +17,93 @@ See Explosion.cs
 */
 
 using Effect.EntityEffect;
+using Entities.Abstract;
+using Entities.Unit;
+using TMPro;
+using UnityEngine;
 
 namespace Explosions
 {
     /// <summary>
     /// Modifies an explosion after its cells and units are allocated and before damage is applied
     /// </summary>
-    public interface IExplosionMutator
+    public abstract class ExplosionMutator
     {
-        public void Mutate(Explosion explosion);
+        // Enable to view damage in debug mode
+        private static readonly bool DebugViewDamage = true;
+        
+
+        public abstract void Mutate(Explosion source);
+        
+        
+        protected void ApplyDamage(Explosion source)
+        {
+            
+            foreach (EntityUnit target in source.Units)
+            {
+                // Calculate range-based damage
+                Vector2Int unitPos = target.GetCurrentCell().GetCellPosition();
+                float baseDmg = source.Damage + source.DamageStep * (Mathf.Abs(source.Center.x - unitPos.x) + Mathf.Abs(source.Center.y - unitPos.y));
+                float clampedDmg = Mathf.Clamp(baseDmg, source.DamageMin, source.DamageMax);
+
+
+                Entity eSource = source.Source;
+                if (eSource != null && eSource is EntityUnit uSource) {
+                    bool isCancelled = false;
+                    Debug.Log("here");
+                    
+                    //uSource.Effects.EffectCallback((effect) => effect.PreImposeDamage(target, ref clampedDmg, ref isCancelled ));
+                    
+                    if (isCancelled)
+                        return;
+                }
+
+
+                target.TakeDamage(clampedDmg);
+
+                //todo: replace with VFX from VFX manager
+                // DEBUG: View damage applied to each unit
+                if (DebugViewDamage)
+                {
+                    GameObject debugDamage = new GameObject($"{clampedDmg}");
+                    debugDamage.transform.SetParent(target.transform, false);
+
+                    TextMeshPro debugDamageText = debugDamage.AddComponent<TextMeshPro>();
+                    debugDamageText.text = $"{clampedDmg}";
+                    debugDamageText.GetComponent<RectTransform>().sizeDelta = new Vector2(1f, 1f);
+                    debugDamageText.fontSize = 8f;
+                    debugDamageText.color = Color.black;
+                    debugDamageText.sortingOrder = 99;
+
+                    Object.Destroy(debugDamage, 2f);
+                }
+            }
+        }
+    }
+
+
+
+    public class MutatorDefault : ExplosionMutator {
+
+        public override void Mutate(Explosion source) {
+            this.ApplyDamage(source);
+        }
     }
 
     /// <summary>
     /// Multiplies the explosion damage by a fixed amount
     /// </summary>
-    public class MutatorDamageScale : IExplosionMutator
+    public class MutatorDamageScale : ExplosionMutator
     {
         private readonly float _multiplier;
 
-        public MutatorDamageScale(float multiplier)
-        {
+        public MutatorDamageScale(float multiplier) {
             _multiplier = multiplier;
         }
 
-        public void Mutate(Explosion explosion)
-        {
-            explosion.Damage *= _multiplier;
+        public override void Mutate(Explosion source) {
+            source.Damage *= _multiplier;
+            this.ApplyDamage(source);
         }
     }
 
@@ -52,7 +113,7 @@ namespace Explosions
     /// </summary>
 
 //Author: Daniel
-    public class MutatorDamageRange : IExplosionMutator
+    public class MutatorDamageRange : ExplosionMutator
     {
         private readonly float? _min, _max;
         private readonly float _step;
@@ -64,11 +125,12 @@ namespace Explosions
             _step = step;
         }
 
-        public void Mutate(Explosion explosion)
+        public override void Mutate(Explosion source)
         {
-            if (_min != null) explosion.DamageMin = (float)_min;
-            if (_max != null) explosion.DamageMax = (float)_max;
-            explosion.DamageStep = _step;
+            if (_min != null) source.DamageMin = (float)_min;
+            if (_max != null) source.DamageMax = (float)_max;
+            source.DamageStep = _step;
+            this.ApplyDamage(source);
         }
     }
 
@@ -77,12 +139,12 @@ namespace Explosions
     /// </summary>
 
 //Author: Sayeed
-    public class MutatorEnsnare : IExplosionMutator
+    public class MutatorEnsnare : ExplosionMutator
     {
-        public void Mutate(Explosion explosion)
+        
+        public override void Mutate(Explosion source)
         {
-            foreach (var unit in explosion.Units)
-            {
+            foreach (var unit in source.Units) {
                 unit.AddEffect(new EffectEnsnared(unit, 3));
             }
         }

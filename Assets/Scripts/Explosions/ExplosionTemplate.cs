@@ -33,7 +33,7 @@ namespace Explosions {
                 source);
         }
 
-        private ExplosionLaserPlayer(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
+        private ExplosionLaserPlayer(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, ExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
     }
 
     public class ExplosionLaserEnemy : Explosion
@@ -60,7 +60,7 @@ namespace Explosions {
                 source);
         }
 
-        private ExplosionLaserEnemy(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
+        private ExplosionLaserEnemy(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, ExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
     }
 
     public class ExplosionBomb : Explosion
@@ -83,7 +83,7 @@ namespace Explosions {
                 source);
         }
 
-        private ExplosionBomb(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
+        private ExplosionBomb(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, ExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
     }
 
     public class ExplosionTrap : Explosion
@@ -105,7 +105,7 @@ namespace Explosions {
                 source);
         }
 
-        private ExplosionTrap(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
+        private ExplosionTrap(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, ExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
     }
 
     public class ExplosionWhip : Explosion
@@ -127,6 +127,6 @@ namespace Explosions {
                 source);
         }
 
-        private ExplosionWhip(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, IExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
+        private ExplosionWhip(ExplosionPattern pattern, Vector2Int center, ParticleType vfx, ExplosionMutator mutator, float damage, Entity source = null) : base(pattern, center, vfx, mutator, damage, source) { }
     }
 }
