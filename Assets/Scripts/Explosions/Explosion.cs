@@ -9,6 +9,9 @@ using FX.Particle.Base;
 using JetBrains.Annotations;
 using TMPro;
 using UnityEngine;
+using FX.VFX.Base;
+using System.Threading.Tasks;
+using UnityEditor;
 using Object = UnityEngine.Object;
 
 // Range-based damage and debug visualization added by Daniel
@@ -83,6 +86,35 @@ namespace Explosions
             _mutator.Mutate(this);
             PlayVfx();
             return Cells;
+        }
+
+        /// <summary>
+        /// Calculate explosion data, then play visuals and apply damage after a telegraphed delay.
+        /// </summary>
+        /// <param name="seconds">The time in seconds to wait before exploding.</param>
+        /// <param name="cells"The final list of affected GridCells.</param>
+        /// <remarks>Modified from Jeremy's Detonate() by Daniel</remarks>
+        public async void Detonate(float seconds, List<GridCell> cells = null)
+        {
+            if (seconds < 0) throw new ArgumentOutOfRangeException("seconds should be >= 0");
+
+            int wholeSeconds = (int)seconds;
+            int millisLeft = (int)(seconds % 1) * 1000;
+            List<VisualEffect> activeHighlights = new();
+
+            AllocateCells();
+            if (cells != null) cells = Cells;
+            foreach (GridCell cell in Cells)
+                activeHighlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
+
+            for (int i = wholeSeconds; i > 0; i--) await Task.Delay(1000);
+            await Task.Delay(millisLeft);
+            
+            foreach (VisualEffect effect in activeHighlights) effect.Stop();
+
+            AllocateUnits();
+            _mutator.Mutate(this);
+            PlayVfx();
         }
 
         /// <summary>

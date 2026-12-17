@@ -196,6 +196,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 166c9b1f1c7276e4c93640ebdc69c718, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestExplosion
+  delaySeconds: 2
+  addDelay: 1
 --- !u!4 &591951951
 Transform:
   m_ObjectHideFlags: 0
