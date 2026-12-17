@@ -72,4 +72,12 @@ public class CrosshairController
         
         crosshair.SetPosition(newPos);
     }
+
+    /// <summary>
+    /// Set crosshair vertically to any row. Intended for players that are moved either through input or gameplay events.
+    /// </summary>
+    public void SetRow(int row)
+    {
+        crosshair.SetPosition(crosshairTransform.position.x, row);
+    }
 }
