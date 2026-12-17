@@ -1,5 +1,5 @@
 //author - Jordan -> Nov 13, 2026
-//edited Jordan -> Dec 17, 2026
+//edited - Jordan -> Dec 17, 2026
 
 using Entities.Abstract;
 using Entities.Projectile.ProjectileTypes;
