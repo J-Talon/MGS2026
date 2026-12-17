@@ -9,7 +9,7 @@ public class MeteorSettings : ISpellActionSettings
     public float timeBetweenMeteors; //delay between next meteor drop
     public float speed; //speed it travels
     public float travelTime; //time for ShootingStar to travel
-    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward. 0 deg is horizontal, 90 is vertical
+    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward, with the pivot being the targeted grid. 0 deg is horizontal, 90 is vertical
     public SpellExplosion explosion; //kaboom
     
     //set stuff

@@ -12,7 +12,7 @@ public class SpellActionEndless : SpellAction
     private float meteorTimer; //helps with the above
     public float speed; //speed it travels
     public float travelTime; //how long it travels
-    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward. 0 deg is horizontal, 90 is vertical
+    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward, with the pivot being the targeted grid. 0 deg is horizontal, 90 is vertical
     private SpellExplosion explosion; //kaboom
 
     //set the stuff from the settings. See MeteorSettings.cs
