@@ -110,12 +110,12 @@ MonoBehaviour:
   isAlive: 1
   isPlayer: 0
   maxHealth: 6
-  damage: 1
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 2
   currentHealth: 0
   spawnTime: 0
+  target: {fileID: 0}
 --- !u!114 &1950990903082159641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,5 +142,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Behaviour.Attack.BehaviourFirePea
   Proficiency: 1
-  fireCooldown: 3
   fireDirection: {x: -1, y: 0}
+  attackCooldown: 3
+  horizontalAttackRange: 10
+  verticalAttackRange: 10

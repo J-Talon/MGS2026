@@ -1,6 +1,7 @@
 //author - Jordan -> Nov 08, 2026
 
 using System.Collections.Generic;
+using Spells;
 using UnityEngine;
 
 //this a helper, aka a builder that makes the spells. 

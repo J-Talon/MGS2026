@@ -34,6 +34,8 @@ namespace Entities.Abstract
 
         [Header("Runtime Stats")]
         [field: SerializeField] protected float currentHealth; // [field: SerializeField] just to see HP in editor
+        //todo move into entity unit
+        
         public float spawnTime;   //the timestamp when the entity was "spawned"
         protected float movementCooldownTimer; //a timer that actually keeps track of the remaining time before the next movement
 
@@ -102,13 +104,11 @@ namespace Entities.Abstract
         /// <summary>
         /// initial setup on first creation
         /// </summary>
-        public virtual void Setup(bool friendly, EntityType type)
-        {
-            //Debug.Log("first time setup");
+        public virtual void Setup(bool friendly, EntityType type) {
             this.entityType = type;
             this.isFriendly = friendly;
         }
-
+        
         /// <summary>
         /// Resets this entity to base state by copying values from original Prefab.
         /// Should be overriden if specific reset behaviour beyond generic entity reset is needed

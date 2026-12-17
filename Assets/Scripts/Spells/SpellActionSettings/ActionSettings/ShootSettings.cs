@@ -1,5 +1,6 @@
 //author - Jordan -> Nov 08, 2026
 
+using Spells.SpellActions.Actions;
 using UnityEngine;
 
 //settings for SpellActionShoot.cs
