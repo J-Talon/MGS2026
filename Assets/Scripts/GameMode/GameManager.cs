@@ -56,7 +56,7 @@ namespace GameMode
             // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
             // Test Corruptor Enemy
-            //  entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
+            // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
         
             levelManager.LoadAndStart(EmbeddedLevel.Level1);

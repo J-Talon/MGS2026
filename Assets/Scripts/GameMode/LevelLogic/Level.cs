@@ -29,10 +29,10 @@ namespace GameMode.LevelLogic
         protected EntityManager entityManager;
         protected EntityUnit player;
         
-        protected EntityUnit player2;
-        protected EntityUnit player3;
-        protected EntityUnit player4;
-        protected EntityUnit player5;
+        // protected EntityUnit player2;
+        // protected EntityUnit player3;
+        // protected EntityUnit player4;
+        // protected EntityUnit player5;
         
         
         protected Vector3 _spawnPoint;
@@ -64,10 +64,10 @@ namespace GameMode.LevelLogic
             
             player = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
             
-            player2 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(1, 1, 0), true);
-            player3 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(2, 2, 0), true);
-            player4 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(3, 3, 0), true);
-            player5 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(4, 4, 0), true);
+            // player2 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(1, 1, 0), true);
+            // player3 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(2, 2, 0), true);
+            // player4 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(3, 3, 0), true);
+            // player5 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(4, 4, 0), true);
             
             //  ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
 

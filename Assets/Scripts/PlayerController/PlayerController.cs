@@ -72,13 +72,15 @@ public class PlayerController : MonoBehaviour
     public void Awake()
     {
         spellCaster = GetComponent<PlayerSpellCaster>();
-        crosshairController = new CrosshairController(new Vector2(5, 0));
         chlorophyll = 0;
     }
 
     void Start()
     {
         parentUnit = GetComponent<EntityUnit>();
+        Vector2Int playerCell = parentUnit.GetCurrentCell().GetCellPosition();
+        int firstEnemyColumn = GridManager.instance.GetEnemyGridBounds().min.x;
+        crosshairController = new CrosshairController(new Vector2(firstEnemyColumn, playerCell.y));
         spellCaster.SetCrossHair(crosshairController);
     }
 
