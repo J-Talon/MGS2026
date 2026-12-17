@@ -1,4 +1,5 @@
 //author - Jordan -> Nov 13, 2026
+//edited - Jordan -> Dec 17, 2026
 using UnityEngine;
 
 //settings for SpellActionEndless.cs
@@ -6,11 +7,18 @@ using UnityEngine;
 public class MeteorSettings : ISpellActionSettings
 {
     public float timeBetweenMeteors; //delay between next meteor drop
+    public float speed; //speed it travels
+    public float travelTime; //time for ShootingStar to travel
+    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward. 0 deg is horizontal, 90 is vertical
     public SpellExplosion explosion; //kaboom
     
-    public MeteorSettings(float meteorDelay, SpellExplosion spellExplosion)
+    //set stuff
+    public MeteorSettings(float meteorDelay, float meteorSpeed, float meteorTravelTime, float meteorAngle, SpellExplosion spellExplosion)
     {
         timeBetweenMeteors = meteorDelay;
+        speed = meteorSpeed;
+        travelTime = meteorTravelTime;
+        angle = meteorAngle;
         explosion = spellExplosion;
     }
 
@@ -19,3 +27,12 @@ public class MeteorSettings : ISpellActionSettings
         return new SpellActionEndless(this);
     }
 }
+
+/*
+CHANGELOG
+///
+Jordan - Dec 17, 2026
+
+Added the actual projectile, so more settings to make the ShootingStar a Star Shooter
+See ShootingStar.cs and SpellActionEndless.cs
+*/
