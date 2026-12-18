@@ -11,7 +11,6 @@ using TMPro;
 using UnityEngine;
 using FX.VFX.Base;
 using System.Threading.Tasks;
-using UnityEditor;
 using Object = UnityEngine.Object;
 
 // Range-based damage and debug visualization added by Daniel
@@ -38,7 +37,7 @@ namespace Explosions
         private ExplosionMutator _mutator;
 
         private static readonly bool DebugCountHighlights = true;   // Enable to log all visible highlights
-
+        private static readonly bool DebugViewCountdown = true;     // Enable to view countdown in debug mode
 
         public Vector2Int Center { get; }
         [CanBeNull] public Entity Source { get; }
@@ -103,7 +102,7 @@ namespace Explosions
             int millisLeft = (int)(seconds % 1) * 1000;
 
             VisualEffectsManager mgr = VisualEffectsManager.GetInstance();
-            List<VisualEffect> currentHighlights = new List<VisualEffect>(mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values);
+            List<VisualEffect> currentHighlights = new(mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values);
             List<VisualEffect> newHighlights = new();
 
             AllocateCells();
@@ -122,13 +121,36 @@ namespace Explosions
                     }
                 }
 
-                newHighlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
+                VisualEffect highlight = VFXType.ExplosionHighlight.Create(cell.GetCellPosition());
+                newHighlights.Add(highlight);
+                if (DebugViewCountdown)
+                {
+                    GameObject debugCount = new("countdown");
+                    debugCount.transform.SetParent(highlight.gameObject.transform, false);
+
+                    TextMeshPro countdownText = debugCount.AddComponent<TextMeshPro>();
+                    countdownText.SetText("" + wholeSeconds);
+                    countdownText.GetComponent<RectTransform>().sizeDelta = new Vector2(1f, 1f);
+                    countdownText.fontSize = 8f;
+                    countdownText.color = Color.black;
+                    countdownText.sortingOrder = 999;
+                }
             }
 
             // DEBUG: Count total highlights on screen
             if (DebugCountHighlights) Debug.Log($"Total Highlights: {mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values.Count}");
 
-            for (int i = wholeSeconds; i > 0; i--) await Task.Delay(1000);
+            for (int i = wholeSeconds; i > 0; i--)
+            {
+                // DEBUG: Update countdown timer
+                if (DebugViewCountdown)
+                {
+                    newHighlights.FindAll(h => mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).ContainsValue(h))
+                                 .ForEach(h => h.gameObject.transform.Find("countdown").GetComponent<TextMeshPro>().SetText("" + i));   
+                }
+
+                await Task.Delay(1000);
+            }
             await Task.Delay(millisLeft);
             
             // Remove highlights that weren't already deleted by being overlapped
