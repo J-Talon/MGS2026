@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using JetBrains.Annotations;
 
 /*
@@ -53,6 +54,12 @@ namespace FX.VFX.Base
         public VisualEffect GetById(int id)
         {
             return _activeEffects.GetValueOrDefault(id, null);
+        }
+
+        public Dictionary<int, VisualEffect> GetByAssetPath(string assetPath)
+        {
+            return _activeEffects.Where(kvpair => kvpair.Value.GetAssetPath() == assetPath)
+                                 .ToDictionary(kvpair => kvpair.Key, kvpair => kvpair.Value);
         }
 
 

@@ -9,6 +9,8 @@ using FX.Particle.Base;
 using JetBrains.Annotations;
 using TMPro;
 using UnityEngine;
+using FX.VFX.Base;
+using System.Threading.Tasks;
 using Object = UnityEngine.Object;
 
 // Range-based damage and debug visualization added by Daniel
@@ -34,7 +36,8 @@ namespace Explosions
         private readonly ParticleType _vfx;
         private ExplosionMutator _mutator;
 
-
+        private static readonly bool DebugCountHighlights = true;   // Enable to log all visible highlights
+        private static readonly bool DebugViewCountdown = true;     // Enable to view countdown in debug mode
 
         public Vector2Int Center { get; }
         [CanBeNull] public Entity Source { get; }
@@ -83,6 +86,80 @@ namespace Explosions
             _mutator.Mutate(this);
             PlayVfx();
             return Cells;
+        }
+
+        /// <summary>
+        /// Calculate explosion data, then play visuals and apply damage after a telegraphed delay.
+        /// </summary>
+        /// <param name="seconds">The time in seconds to wait before exploding.</param>
+        /// <param name="cells"The final list of affected GridCells.</param>
+        /// <remarks>Modified from Jeremy's Detonate() by Daniel</remarks>
+        public async void Detonate(float seconds, List<GridCell> cells = null)
+        {
+            if (seconds < 0) throw new ArgumentOutOfRangeException("seconds should be >= 0");
+
+            int wholeSeconds = (int)seconds;
+            int millisLeft = (int)(seconds % 1) * 1000;
+
+            VisualEffectsManager mgr = VisualEffectsManager.GetInstance();
+            List<VisualEffect> currentHighlights = new(mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values);
+            List<VisualEffect> newHighlights = new();
+
+            AllocateCells();
+            if (cells != null) cells = Cells;
+            foreach (GridCell cell in Cells)
+            {
+                // Find and remove a highlight if it occupies the same cell
+                if (currentHighlights.Count > 0)
+                {
+                    // VFX and cells use different coordinate systems so need to compare transform positions
+                    VisualEffect duplicate = currentHighlights.Find(h => h.GetPosition() == (Vector2)cell.transform.position);
+                    if (duplicate != null)
+                    {
+                        currentHighlights.Remove(duplicate);
+                        duplicate.Stop();
+                    }
+                }
+
+                VisualEffect highlight = VFXType.ExplosionHighlight.Create(cell.GetCellPosition());
+                newHighlights.Add(highlight);
+                if (DebugViewCountdown)
+                {
+                    GameObject debugCount = new("countdown");
+                    debugCount.transform.SetParent(highlight.gameObject.transform, false);
+
+                    TextMeshPro countdownText = debugCount.AddComponent<TextMeshPro>();
+                    countdownText.SetText("" + wholeSeconds);
+                    countdownText.GetComponent<RectTransform>().sizeDelta = new Vector2(1f, 1f);
+                    countdownText.fontSize = 8f;
+                    countdownText.color = Color.black;
+                    countdownText.sortingOrder = 999;
+                }
+            }
+
+            // DEBUG: Count total highlights on screen
+            if (DebugCountHighlights) Debug.Log($"Total Highlights: {mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values.Count}");
+
+            for (int i = wholeSeconds; i > 0; i--)
+            {
+                // DEBUG: Update countdown timer
+                if (DebugViewCountdown)
+                {
+                    newHighlights.FindAll(h => mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).ContainsValue(h))
+                                 .ForEach(h => h.gameObject.transform.Find("countdown").GetComponent<TextMeshPro>().SetText("" + i));   
+                }
+
+                await Task.Delay(1000);
+            }
+            await Task.Delay(millisLeft);
+            
+            // Remove highlights that weren't already deleted by being overlapped
+            newHighlights.FindAll(h => mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).ContainsValue(h))
+                         .ForEach(h => h.Stop());
+
+            AllocateUnits();
+            _mutator.Mutate(this);
+            PlayVfx();
         }
 
         /// <summary>

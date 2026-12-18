@@ -59,7 +59,11 @@ namespace FX.VFX.Base
             VisualEffectsManager.GetInstance().Clear(this);
             Destroy(gameObject);
         }
-        
+
+        public Vector2 GetPosition()
+        {
+            return gameObject.transform.position;
+        }        
 
         public virtual void SetPosition(GridCell position)
         {

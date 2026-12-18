@@ -13,11 +13,15 @@ using UnityEngine.InputSystem;
 public class TestExplosion : MonoBehaviour
 {
     private GridCell selectedCell;
+    public int delaySeconds;
+    public bool addDelay;
 
     void Update()
     {
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
             return;
+
+        int delay = addDelay ? delaySeconds : 0;
 
         Camera camera = Camera.main;
         if (camera == null)
@@ -114,7 +118,7 @@ public class TestExplosion : MonoBehaviour
             // ExplosionTrap.Create(selectedCell.GetCellPosition(), null).Detonate();
 
             // Whip Template
-            ExplosionWhip.Create(selectedCell.GetCellPosition(), null).Detonate();
+            ExplosionWhip.Create(selectedCell.GetCellPosition(), null).Detonate(delay);
 
             // Ranged Quad 2, 2; Decreases from center
             // new Explosion(
