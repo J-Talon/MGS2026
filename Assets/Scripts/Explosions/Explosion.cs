@@ -37,6 +37,7 @@ namespace Explosions
         private readonly ParticleType _vfx;
         private ExplosionMutator _mutator;
 
+        private static readonly bool DebugCountHighlights = true;   // Enable to log all visible highlights
 
 
         public Vector2Int Center { get; }
@@ -100,17 +101,39 @@ namespace Explosions
 
             int wholeSeconds = (int)seconds;
             int millisLeft = (int)(seconds % 1) * 1000;
-            List<VisualEffect> activeHighlights = new();
+
+            VisualEffectsManager mgr = VisualEffectsManager.GetInstance();
+            List<VisualEffect> currentHighlights = new List<VisualEffect>(mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values);
+            List<VisualEffect> newHighlights = new();
 
             AllocateCells();
             if (cells != null) cells = Cells;
             foreach (GridCell cell in Cells)
-                activeHighlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
+            {
+                // Find and remove a highlight if it occupies the same cell
+                if (currentHighlights.Count > 0)
+                {
+                    // VFX and cells use different coordinate systems so need to compare transform positions
+                    VisualEffect duplicate = currentHighlights.Find(h => h.GetPosition() == (Vector2)cell.transform.position);
+                    if (duplicate != null)
+                    {
+                        currentHighlights.Remove(duplicate);
+                        duplicate.Stop();
+                    }
+                }
+
+                newHighlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
+            }
+
+            // DEBUG: Count total highlights on screen
+            if (DebugCountHighlights) Debug.Log($"Total Highlights: {mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).Values.Count}");
 
             for (int i = wholeSeconds; i > 0; i--) await Task.Delay(1000);
             await Task.Delay(millisLeft);
             
-            foreach (VisualEffect effect in activeHighlights) effect.Stop();
+            // Remove highlights that weren't already deleted by being overlapped
+            newHighlights.FindAll(h => mgr.GetByAssetPath(VFXType.ExplosionHighlight.GetAssetPath()).ContainsValue(h))
+                         .ForEach(h => h.Stop());
 
             AllocateUnits();
             _mutator.Mutate(this);
