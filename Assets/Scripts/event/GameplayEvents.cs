@@ -2,6 +2,7 @@
 using System;
 using Entities.Abstract;
 using Entities.Collectable.Base;
+using Entities.Unit;
 using Entities.Unit.Behaviour;
 using Grid;
 using UnityEngine;
@@ -58,6 +59,11 @@ namespace Event
             //A collectable might be picked up without despawning
             //(Though we have none that do that currently)
             public static readonly EventDispatcher<CollectableEntity> CollectableDespawnEvent = new EventDispatcher<CollectableEntity>();
+            
+            /// <summary>
+            /// Called after any unit changes cell, whether from input, a push, or anything else.
+            /// </summary>
+            public static readonly EventDispatcher<(EntityUnit unit, Vector2Int from, Vector2Int to)> UnitMoveEvent = new EventDispatcher<(EntityUnit unit, Vector2Int from, Vector2Int to)>();
             
         }
 

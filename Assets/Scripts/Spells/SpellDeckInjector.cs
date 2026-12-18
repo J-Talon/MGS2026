@@ -134,11 +134,19 @@ public class SpellDeckInjector : MonoBehaviour
         //shootingStar deck
         new SpellDeck(SpellClass.Dodecatheon, new List<SpellCard>
         {
-            new SpellCard("ShootingStar", SpellClass.Dodecatheon, new SpellCooldown(4f, 3f),
+            new SpellCard("ShootingStar30Deg", SpellClass.Dodecatheon, new SpellCooldown(4f, 3f),
                 new List<ISpellActionSettings>
                 {
                     new WaitSettings(1f),
-                    new MeteorSettings(1f, new SpellExplosion(SpellShapes.Diagonal, 1, 30f)) 
+                    new MeteorSettings(0.65f, 35f, 1f, 30f, new SpellExplosion(SpellShapes.Diagonal, 1, 30f)),
+                }
+            ),
+
+            new SpellCard("ShootingStar90Deg", SpellClass.Dodecatheon, new SpellCooldown(4f, 3f),
+                new List<ISpellActionSettings>
+                {
+                    new WaitSettings(1f),
+                    new MeteorSettings(0.65f, 40f, 1f, 90f, new SpellExplosion(SpellShapes.Cross, 1, 30f)),
                 }
             )
         }),

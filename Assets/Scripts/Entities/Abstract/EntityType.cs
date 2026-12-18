@@ -132,7 +132,9 @@ namespace Entities.Abstract
 
         public static readonly EntityType ProjectileBomb =
             new EntityType("Entity/Spells/Bomb", EntityClassification.Projectile);
-        //public static readonly EntityType ProjectileBoomerang = new EntityType("Entity/Spells/Boomerang", EntityClassification.Projectile);
+
+        public static readonly EntityType ProjectileShootingStar =
+            new EntityType("Entity/Spells/ShootingStar", EntityClassification.Projectile);
 
         // Example of predefined collectable type.
         public static readonly EntityType Chlorophyll = new EntityType("Entity/Collectable/Prefabs/ChlorophyllCollectable",
