@@ -50,11 +50,9 @@ namespace GameMode.LevelLogic
           
             //todo standardize singletons
             entityManager = EntityManager.GetInstance();
-            
-            
-            FModSound.TestSound2.ResolveEventReference();
-            FModSound.TestSound2.PlayOneShot(new Vector3(0,0,0));
-            
+
+            FModSound.TestMusic2.PlayOneShot(0, 0);
+
         }
 
         public Level Build(Wave wave) {

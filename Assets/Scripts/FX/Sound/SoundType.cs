@@ -23,7 +23,6 @@ namespace FX.Sound
         private readonly string _name;
         private bool _validated;
         private HashSet<GUID> _events;
-        private Bank _bank;
         
 
         public SoundBank(String name) {
@@ -41,8 +40,6 @@ namespace FX.Sound
             RESULT res = RuntimeManager.StudioSystem.getBank(Formatted(), out Bank bank);
             if (!bank.isValid() || res != RESULT.OK)
                 throw new FileNotFoundException("[SoundBank] "+ GetName() +" does not exist!");
-
-            this._bank = bank;
             
             res = bank.getEventList(out EventDescription[] events);
             
@@ -73,21 +70,35 @@ namespace FX.Sound
             return "bank:/" + _name;
         }
 
+
+
+        public void LoadBank() {
+            if (RuntimeManager.HasBankLoaded(_name)) return;
+            RuntimeManager.LoadBank(_name);
+        }
+
+
+        public void UnloadBank() {
+            if (!RuntimeManager.HasBankLoaded(_name)) return;
+            RuntimeManager.UnloadBank(_name);
+        }
+
         //todo: optimizations for loading / unloading banks
         
         //----------------------------------
         
         
-        
-        
-
         public static readonly SoundBank TestSounds = new SoundBank("TestSounds");
+        public static readonly SoundBank TestMusic = new SoundBank("TestMusic");
 
     }
 
 
 
-
+    /*
+     *@author Talon J
+     *
+     */
     public class SoundType
     {
         private EventReference _event;
@@ -150,6 +161,7 @@ namespace FX.Sound
 
         
         
+        
         public EventInstance Play(float x, float y, float z = 0) {
             return this.Play(new Vector3(x, y, z));
         }
@@ -165,6 +177,7 @@ namespace FX.Sound
             if (res != RESULT.OK)
                 throw new InvalidConstraintException("[SoundType] Could not play sound " + _path + ": " + res);
             
+            SoundManager.GetInstance().AddInstance(this, instance);
             return instance;
         }
         
@@ -176,7 +189,7 @@ namespace FX.Sound
      Quick crash course for those who haven't used Fmod before:
      EventReference = Sound effect
      Bank = Collection of sounds. Like a cache. We use banks to save on memory, cause loading 100+ sounds is expensive. Try to not load them if not necessary
-     Bus = sound category
+     Bus = sound category. used by fmod to group sounds to stop, start, etc. basically fmod's sound manager. this only works IF THE SOUNDS are SET INTO A SPECIFIC BUS
 
      To create a new sound:
      1. Use fMod studio.
@@ -198,9 +211,40 @@ namespace FX.Sound
 
     
     
+    
+    /*
+     *
+     * todo IMPORTANT [!!!!!!!111!!!!1!!!!!!!!!!!!!]
+     *  if the sound that you play is called via Play() and not PlayOneShot() AND/OR the sound is looping,
+     *  you MUST take care to release the sound once it is no longer needed
+     * 
+     * otherwise IT WILL CAUSE A MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     *                           MEMORY LEAK
+     * 
+     * 
+     *  [!!!] This is only relevant for sounds that are created via Play() and not PlayOneShot(), AND for which are not looping
+     * (to set a song to loop you must edit it in the fmod project)
+     *
+     * The repository for the fmod project is here:
+     * https://github.com/J-Talon/TerraTrellisSounds
+     *
+     *  if they're not played via one shot, we put them in the manager as a safety net, but it's still MUST BE MANAGED
+     *  (this is why Play() returns an event reference)
+     * - Talon
+     * 
+     */
     static class FModSound {
         public static readonly SoundType TestSound1 = new SoundType(SoundBank.TestSounds, "event:/Test/TestSound1");
         public static readonly SoundType TestSound2 = new SoundType(SoundBank.TestSounds, "event:/Test/TestSound2");
+
+        public static readonly SoundType TestMusic1 = new SoundType(SoundBank.TestMusic, "event:/Test/TestMusic1");
+        public static readonly SoundType TestMusic2 = new SoundType(SoundBank.TestMusic, "event:/Test/TestMusic2");
 
 
 

@@ -1,11 +1,18 @@
 using System.Collections.Generic;
+using System.Data;
 using FMOD;
 using FMOD.Studio;
-using Unity.VisualScripting;
+using FMODUnity;
+using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 namespace FX.Sound
 {
 
+    
+    /*
+     * @author Talon J
+     */
+    
     public class SoundManager
     {
         private static SoundManager _instance = null;
@@ -18,11 +25,16 @@ namespace FX.Sound
         
         */
         private Dictionary<string, List<EventInstance>> _events;
+        private Bus _masterBus;
         
         //todo bank loading / unloading 
         
         
         private SoundManager() {
+            RESULT res = RuntimeManager.StudioSystem.getBus("bus:/", out _masterBus);
+            if (res != RESULT.OK)
+                throw new InvalidConstraintException("[Sound manager] Master bus not found!" + res);
+            
             _events = new Dictionary<string, List<EventInstance>>();
         }
 
@@ -33,9 +45,22 @@ namespace FX.Sound
         }
 
 
-        public void SetGlobalVolume(float percent)
-        {
-            
+        public bool SetGlobalVolume(float percent) {
+            return _masterBus.setVolume(percent) == RESULT.OK;
+        }
+
+
+        public bool Pause(bool pause) {
+           return _masterBus.setPaused(pause) == RESULT.OK;
+        }
+
+
+        public bool IsPaused()
+        { 
+            RESULT res = _masterBus.getPaused(out bool paused);
+            if (res != RESULT.OK)
+                throw new InvalidConstraintException("[SoundManager] could not get pause status of master bus: " + res);
+            return paused;
         }
 
 
@@ -71,12 +96,14 @@ namespace FX.Sound
                 instances.RemoveAt(i);
             }
         }
+        
+        
 
 
-        public void StopAllSounds()
-        {
-            
-            
+        public bool StopAllSounds(FMOD.Studio.STOP_MODE mode = STOP_MODE.IMMEDIATE) {
+            RESULT res = _masterBus.stopAllEvents(mode);
+            _events.Clear();
+            return res == RESULT.OK;
         }
 
 
