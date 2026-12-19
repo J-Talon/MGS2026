@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 //if a new type of sound is needed, add its name here. It will appear in the dropdown for sound types. Update the file UISoundPlayer.cs with the functionality if a new type is added
@@ -5,6 +6,8 @@ using UnityEngine;
 //Load is when the object loads
 //Music is for looping music on load (so dont use Load for looping music, use Music)
 
+
+[Obsolete("use SoundType in FX/Sound instead")]
 public enum UISoundType
 {
     Hover,
