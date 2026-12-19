@@ -7,6 +7,7 @@ using Entities.Abstract;
 using Entities.Unit;
 using Event;
 using FX.Particle.Base;
+using FX.Sound;
 using GameMode.LevelLogic.Component;
 using GameMode.WaveController.Abstract;
 using UnityEngine;
@@ -49,6 +50,11 @@ namespace GameMode.LevelLogic
           
             //todo standardize singletons
             entityManager = EntityManager.GetInstance();
+            
+            
+            FModSound.TestSound1.ResolveEventReference();
+            FModSound.TestSound1.PlayOneShot(new Vector3(0,0,0));
+            
         }
 
         public Level Build(Wave wave) {
@@ -64,12 +70,6 @@ namespace GameMode.LevelLogic
             
             player = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint, true);
             
-            // player2 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(1, 1, 0), true);
-            // player3 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(2, 2, 0), true);
-            // player4 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(3, 3, 0), true);
-            // player5 = (EntityUnit)entityManager.GetEntity(EntityType.Player, _spawnPoint + new Vector3(4, 4, 0), true);
-            
-            //  ((EntityUnit)player).Effects.AddEffect(new EffectThorns(player,30));
 
             this._active = true;
             
