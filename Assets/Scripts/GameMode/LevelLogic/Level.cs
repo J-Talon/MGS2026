@@ -52,8 +52,8 @@ namespace GameMode.LevelLogic
             entityManager = EntityManager.GetInstance();
             
             
-            FModSound.TestSound1.ResolveEventReference();
-            FModSound.TestSound1.PlayOneShot(new Vector3(0,0,0));
+            FModSound.TestSound2.ResolveEventReference();
+            FModSound.TestSound2.PlayOneShot(new Vector3(0,0,0));
             
         }
 
