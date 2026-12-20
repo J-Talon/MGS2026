@@ -8,6 +8,8 @@ using UnityEngine.UI;
 
 public class UISoundPlayer : MonoBehaviour, IPointerEnterHandler, ISelectHandler //these fancy things are for UI events, aka when you load in, click, and hover (which we use for sound effects)
 {
+    
+    [Obsolete("use SoundType in FX/Sound instead")]
     [System.Serializable]
     public struct SoundEffect //uses the file UISoundType.cs for its enum UISoundType (which is where the list of possible sound types are)
     {
