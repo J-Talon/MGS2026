@@ -22,7 +22,7 @@ namespace Entities.Unit.Behaviour.Movement
         public override bool Tick()
         {
             if (!RollProficiency()) return false;
-            currTarget = unit.target;
+            currTarget = unit.mainTarget;
             if (currTarget == null) return false;
             return TargetRow(unit);
         }

@@ -30,7 +30,7 @@ namespace Entities.Unit.Behaviour.Attack
         public override bool Tick()
         {
             bool attempt = false;
-            currTarget = unit.target;
+            currTarget = unit.mainTarget;
             if (currTarget == null) return false;
             // checks attackCooldownTimer. If the countdown is greater than 0, continue counting down
             if (attackCooldownTimer > 0f) attackCooldownTimer -= Time.deltaTime;

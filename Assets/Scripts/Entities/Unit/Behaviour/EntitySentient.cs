@@ -19,7 +19,7 @@ namespace Entities.Unit.Behaviour
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> movementBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> attackBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
 
-        public EntityUnit target;
+        public EntityUnit mainTarget;
 
         private List<EntityDrop> _drops = new  List<EntityDrop>();
 
@@ -38,12 +38,22 @@ namespace Entities.Unit.Behaviour
             base.Despawn();
         }
 
+        private void OnEnable()
+        {
+            PlayerController.playerMoved += GetTarget;
+        }
+
+         private void OnDisable()
+        {
+            PlayerController.playerMoved -= GetTarget;
+        }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         protected override void Awake()
         {
             base.Awake();
             
+            GetTarget();
 
             // initialize dictionaries with empty arrays for each priority level
             foreach (BehaviourPriority priority in System.Enum.GetValues(typeof(BehaviourPriority)))
@@ -69,15 +79,11 @@ namespace Entities.Unit.Behaviour
                         break;  //throw an exception here instead please
                 }
             }
-
-            target = GetTarget();
         }
 
         public override void Tick()
         {
             base.Tick();
-
-            target = GetTarget();
 
             if (!isAlive)
                 return;
@@ -96,7 +102,7 @@ namespace Entities.Unit.Behaviour
         }
 
         // Get the target, for now the best target is the closest one,
-        public EntityUnit GetTarget()
+        public void GetTarget()
         {
             EntityUnit target = null;
 
@@ -144,7 +150,8 @@ namespace Entities.Unit.Behaviour
             }
 
             // closest to the enemy is now the target
-            return target;
+            mainTarget = target;
+            // Debug.Log("Target: " + mainTarget);
         }
 
         private void ExecuteBehaviours(BehaviourAction action, Dictionary<BehaviourPriority, List<EntityBehaviour>> behavioursDict)

@@ -1,6 +1,7 @@
 /// Author: Angad 
 
 using Entities.Abstract;
+using Unity.Mathematics;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -63,6 +64,18 @@ namespace Entities.Unit.Behaviour
             // Debug.Log($"Rolling for proficiency: {Proficiency}, rolled: {roll}");
             if (roll <= Proficiency) return true;
             return false;
+        }
+
+        // calculate if the target is within the entity's range
+        public bool InAttackRange(EntityUnit currTarget, int horizontalAttackRange, int verticalAttackRange)
+        {
+            if (currTarget == null) return false;
+
+            float horizontalDistance = math.abs(unit.GetPosition().x - currTarget.GetPosition().x);
+            float verticalDistance = math.abs(unit.GetPosition().y - currTarget.GetPosition().y);
+
+            if (horizontalDistance > horizontalAttackRange || verticalDistance > verticalAttackRange) return false;
+            return true;
         }
     }
 }

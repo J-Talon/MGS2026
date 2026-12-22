@@ -13,6 +13,7 @@ using UnityEngine;
 using Entities.Unit;
 using Entities.Unit.Behaviour;
 using Grid;
+using System;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -142,6 +143,8 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public static event Action playerMoved;
+
     /// <summary>
     /// Handles player movement input for moving around on the grid in all directions. The player can only move to a tile that is friendly.
     /// </summary>
@@ -171,6 +174,8 @@ public class PlayerController : MonoBehaviour
 
         movementCooldownTimer = parentUnit.GetMovementTickTimer();
         GridCell cell = parentUnit.GetCurrentCell();
+
+        playerMoved?.Invoke();
     }
 
     //if the player is buffering a movement during cooldown, but lets go of it before the movementCooldownTimer finishes, cancel the future movement

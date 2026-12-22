@@ -1,6 +1,5 @@
 // Author: Angad -> Nov. 29, 2026
-using Entities.Abstract;
-using Entities.Projectile.ProjectileTypes;
+using System;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -27,38 +26,26 @@ namespace Entities.Unit.Behaviour.Attack
         void Start()
         {
             spellCaster = GetComponent<EnemySpellCaster>();
-            currTarget = unit.target;
+            currTarget = unit.mainTarget;
             attackCooldownTimer = attackCooldown;
         }
 
         public override bool Tick()
         {
-            if (spellCaster == null) spellCaster = GetComponent<EnemySpellCaster>();
+            if (spellCaster == null) throw new ArgumentNullException("No spellcaster found");
             if (!RollProficiency()) return false;
-            currTarget = unit.target;
+            currTarget = unit.mainTarget;
             if (currTarget == null) return false;
             // checks attackCooldownTimer. If the countdown is greater than 0, continue counting down
             if (attackCooldownTimer > 0f) attackCooldownTimer -= Time.deltaTime;
 
             // if in range, try to attack
-            else if (InAttackRange())
+            else if (InAttackRange(currTarget, horizontalAttackRange, verticalAttackRange))
             {
                 attackCooldownTimer = attackCooldown;
                 return spellCaster.CastDeckSpell(3);
             }
             return false;
-        }
-
-        // calculate if the target is within the entity's range
-        private bool InAttackRange()
-        {
-            if (currTarget == null) return false;
-
-            float horizontalDistance = math.abs(unit.GetPosition().x - currTarget.GetPosition().x);
-            float verticalDistance = math.abs(unit.GetPosition().y - currTarget.GetPosition().y);
-
-            if (horizontalDistance > horizontalAttackRange || verticalDistance > verticalAttackRange) return false;
-            return true;
         }
     }
 }
