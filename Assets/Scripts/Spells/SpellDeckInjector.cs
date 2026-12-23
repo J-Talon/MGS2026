@@ -59,6 +59,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("Lazer", SpellClass.Helianthus, new SpellCooldown(2f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(1f, SpellShapes.Lazer, 1), true),
                     new WaitSettings(1f),
                     new BeamSettings(new SpellExplosion(SpellShapes.Lazer, 1, 100f)),
                     new WaitSettings(0.5f)
