@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using JetBrains.Annotations;
 
 namespace Effect.Abstract
@@ -130,6 +131,13 @@ namespace Effect.Abstract
             return false;
         }
 
-
+        public void RemoveAllEffects()
+        {
+            HashSet<EffectType> allActiveEffects = new HashSet<EffectType>(_activeTypes);
+            foreach (EffectType activeType in allActiveEffects)
+            {
+                RemoveEffect(activeType);
+            }
+        }
     }
 }

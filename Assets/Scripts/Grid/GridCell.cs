@@ -9,6 +9,7 @@ using Entities.Collectable.Base;
 using Entities.Unit;
 using JetBrains.Annotations;
 using UnityEngine;
+using Effect.GridEffect;
 
 namespace Grid
 {
@@ -23,7 +24,6 @@ namespace Grid
         public bool isFriendly = false;
         private Vector2Int cellPosition;
         private GridColumnDecorator _cellColumnInfo;
-
         private LocalizedEffectManager<GridEffect> _effectManager;
     
     
@@ -56,15 +56,25 @@ namespace Grid
         private void Awake() {
             _effectManager = new LocalizedEffectManager<GridEffect>();
         }
-        
-        
-        
+
+        // Burn testing
+        private void Start()
+        {
+            if (cellPosition != new Vector2Int(0, 3)) return;
+            AddEffect(new EffectBurning(this, 30, true));
+        }
+
         private void FixedUpdate() {
             _effectManager.Tick(Time.deltaTime);
         }
 
         public bool AddEffect(GridEffect effect) {
             return _effectManager.AddEffect(effect);
+        }
+
+        public void RemoveEffects()
+        {
+            _effectManager.RemoveAllEffects();
         }
 
 

@@ -15,6 +15,7 @@ namespace Entities.Unit.Behaviour
     {
         Move,
         Attack,
+        Defend,
         None,
     }
 

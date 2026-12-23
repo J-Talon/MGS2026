@@ -18,6 +18,7 @@ namespace Entities.Unit.Behaviour
         // holds enemy behaviours such as random movement, attacking, etc.
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> movementBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> attackBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
+        private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> defendBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
 
         public EntityUnit mainTarget;
 
@@ -60,6 +61,7 @@ namespace Entities.Unit.Behaviour
             {
                 movementBehaviours[priority] = new List<EntityBehaviour>();
                 attackBehaviours[priority] = new List<EntityBehaviour>();
+                defendBehaviours[priority] = new List<EntityBehaviour>();
             }
 
             // add attached behaviours to the appropriate dictionary based on their action and priority
@@ -73,6 +75,9 @@ namespace Entities.Unit.Behaviour
                         break;
                     case BehaviourAction.Attack:
                         attackBehaviours[ebehaviour.BehaviourPriority].Add(ebehaviour);
+                        break;
+                    case BehaviourAction.Defend:
+                        defendBehaviours[ebehaviour.BehaviourPriority].Add(ebehaviour);
                         break;
                     default:
                         Debug.LogWarning($"Unknown behaviour action: {ebehaviour.BehaviourAction} for entity: {gameObject.name}");
@@ -96,6 +101,9 @@ namespace Entities.Unit.Behaviour
                 ExecuteBehaviours(BehaviourAction.Move, movementBehaviours);
                 ResetMovementCooldownTimer();
             }
+
+            // Tick defend behaviours based on their priority and proficiency
+            ExecuteBehaviours(BehaviourAction.Defend, defendBehaviours);
 
             // Tick attack behaviours based on their priority and proficiency
             ExecuteBehaviours(BehaviourAction.Attack, attackBehaviours);
