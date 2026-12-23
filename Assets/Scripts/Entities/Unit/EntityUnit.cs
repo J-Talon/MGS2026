@@ -118,7 +118,7 @@ namespace Entities.Unit
         /// Talon J: Add return true or false for whether the movement was successful
         /// </summary>
         /// <param name="deltaMovement"></param>
-        public bool MoveUnitSnappy(Vector2Int deltaMovement)
+        public virtual bool MoveUnitSnappy(Vector2Int deltaMovement)
         {
             Vector2Int oldPos = Vector2Int.RoundToInt(gameObject.transform.position);
             Vector2Int newPos = Vector2Int.RoundToInt(gameObject.transform.position) + deltaMovement;
