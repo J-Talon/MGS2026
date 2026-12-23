@@ -14,18 +14,17 @@ public class ExplosionHighlight
     private float durationSeconds;
     private SpellShape areaShape;
     private int areaSize;
-    private List<VisualEffect> highlights;
 
     public ExplosionHighlight(float durationSeconds, SpellShape areaShape, int areaSize)
     {
         this.durationSeconds = durationSeconds;
         this.areaShape = areaShape;
         this.areaSize = areaSize;
-        highlights = new();
     }
 
     public async void SpawnHighlights(SpellCastingData castingData)
     {
+        List<VisualEffect> highlights = new();
         ExplosionPattern pattern = areaShape(castingData.direction, areaSize);
 
         // TODO: remove highlights that already occupy the pattern's cells
@@ -37,6 +36,5 @@ public class ExplosionHighlight
         // TODO: update to handle already removed vfx
         foreach (VisualEffect highlight in highlights)
             highlight.Stop();
-        highlights.Clear();
     }
 }
