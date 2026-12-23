@@ -1,4 +1,5 @@
 //author - Jordan -> Nov 08, 2026
+//edited - Daniel (devlenko) -> Dec 23, 2026
 
 using System.Collections.Generic;
 using Explosions;
@@ -59,6 +60,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("Lazer", SpellClass.Helianthus, new SpellCooldown(2f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(1f, SpellShapes.Lazer, 1), isStartAtPlayer: true),
                     new WaitSettings(1f),
                     new BeamSettings(new SpellExplosion(SpellShapes.Lazer, 1, 100f)),
                     new WaitSettings(0.5f)
@@ -72,6 +74,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("PlusBomb", SpellClass.Impatiens, new SpellCooldown(1f, 5f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(2f, SpellShapes.Cross, 1)),
                     new WaitSettings(1f),
                     new LobSettings(1f, 5f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 15f))
@@ -81,6 +84,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("DiagonalBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(0.5f, SpellShapes.Diagonal, 1)),
                     new LobSettings(0.5f, 2f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Diagonal, 1, 20f))
                 }
@@ -89,11 +93,22 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("QuadBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(4f, SpellShapes.Quad, 1)),
                     new WaitSettings(2f),
                     new LobSettings(2f, 10f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Quad, 1, 50f))
                 }
             )
+
+            // // Uncomment this to test explosion highlights
+            // new SpellCard("DebugBomb", SpellClass.Impatiens, new SpellCooldown(0f, 0f),
+            //     new List<ISpellActionSettings>
+            //     {
+            //         new HighlightSettings(new ExplosionHighlight(1f, SpellShapes.Cross, 1), false),
+            //         new LobSettings(1f, 5f),
+            //         new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 15f))
+            //     }
+            // )
         }),
         
         //melee deck
@@ -102,6 +117,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("MeleeDiagonalSlash", SpellClass.Wisteria, new SpellCooldown(2f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(0.40f, SpellShapes.Diagonal, 1)),
                     new DashSettings(0.15f),
                     new WaitSettings(0.25f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Diagonal, 1, 50f)),
@@ -113,12 +129,15 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("MeleeMultiCrossSlash", SpellClass.Wisteria, new SpellCooldown(3f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(0.40f, SpellShapes.Cross, 1)),
                     new DashSettings(0.15f),
                     new WaitSettings(0.25f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 35f)),
+                    new HighlightSettings(new ExplosionHighlight(0.55f, SpellShapes.Cross, 1)),
                     new DashSettings(0.05f),
                     new WaitSettings(0.5f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 35f)),
+                    new HighlightSettings(new ExplosionHighlight(0.55f, SpellShapes.Cross, 1)),
                     new DashSettings(0.05f),
                     new WaitSettings(0.5f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 35f)),
@@ -137,6 +156,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("ShootingStar30Deg", SpellClass.Dodecatheon, new SpellCooldown(4f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(2f, SpellShapes.Diagonal, 1)),
                     new WaitSettings(1f),
                     new MeteorSettings(0.65f, 35f, 1f, 30f, new SpellExplosion(SpellShapes.Diagonal, 1, 30f)),
                 }
@@ -145,6 +165,7 @@ public class SpellDeckInjector : MonoBehaviour
             new SpellCard("ShootingStar90Deg", SpellClass.Dodecatheon, new SpellCooldown(4f, 3f),
                 new List<ISpellActionSettings>
                 {
+                    new HighlightSettings(new ExplosionHighlight(2f, SpellShapes.Cross, 1)),
                     new WaitSettings(1f),
                     new MeteorSettings(0.65f, 40f, 1f, 90f, new SpellExplosion(SpellShapes.Cross, 1, 30f)),
                 }
