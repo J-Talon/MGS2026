@@ -70,29 +70,38 @@ public class SpellDeckInjector : MonoBehaviour
         //bomb deck
         new SpellDeck(SpellClass.Impatiens, new List<SpellCard>
         {
-            new SpellCard("PlusBomb", SpellClass.Impatiens, new SpellCooldown(1f, 5f),
+            // new SpellCard("PlusBomb", SpellClass.Impatiens, new SpellCooldown(1f, 5f),
+            //     new List<ISpellActionSettings>
+            //     {
+            //         new WaitSettings(1f),
+            //         new LobSettings(1f, 5f),
+            //         new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 15f))
+            //     }
+            // ),
+
+            // new SpellCard("DiagonalBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
+            //     new List<ISpellActionSettings>
+            //     {
+            //         new LobSettings(0.5f, 2f),
+            //         new ExplodeSettings(new SpellExplosion(SpellShapes.Diagonal, 1, 20f))
+            //     }
+            // ),
+
+            // new SpellCard("QuadBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
+            //     new List<ISpellActionSettings>
+            //     {
+            //         new WaitSettings(2f),
+            //         new LobSettings(2f, 10f),
+            //         new ExplodeSettings(new SpellExplosion(SpellShapes.Quad, 1, 50f))
+            //     }
+            // )
+
+            new SpellCard("DebugBomb", SpellClass.Impatiens, new SpellCooldown(0f, 0f),
                 new List<ISpellActionSettings>
                 {
-                    new WaitSettings(1f),
+                    new HighlightSettings(new ExplosionHighlight(1f, SpellShapes.Cross, 1), false),
                     new LobSettings(1f, 5f),
                     new ExplodeSettings(new SpellExplosion(SpellShapes.Cross, 1, 15f))
-                }
-            ),
-
-            new SpellCard("DiagonalBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
-                new List<ISpellActionSettings>
-                {
-                    new LobSettings(0.5f, 2f),
-                    new ExplodeSettings(new SpellExplosion(SpellShapes.Diagonal, 1, 20f))
-                }
-            ),
-
-            new SpellCard("QuadBomb", SpellClass.Impatiens, new SpellCooldown(1f, 3f),
-                new List<ISpellActionSettings>
-                {
-                    new WaitSettings(2f),
-                    new LobSettings(2f, 10f),
-                    new ExplodeSettings(new SpellExplosion(SpellShapes.Quad, 1, 50f))
                 }
             )
         }),

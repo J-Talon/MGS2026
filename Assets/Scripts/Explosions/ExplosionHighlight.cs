@@ -11,6 +11,8 @@ using UnityEngine;
 /// <remarks>Author: Daniel (devlenko)</remarks>
 public class ExplosionHighlight
 {
+    private static readonly bool _debugLogAllHighlights = true;
+
     private float durationSeconds;
     private SpellShape areaShape;
     private int areaSize;
@@ -27,14 +29,25 @@ public class ExplosionHighlight
         List<VisualEffect> highlights = new();
         ExplosionPattern pattern = areaShape(castingData.direction, areaSize);
 
-        // TODO: remove highlights that already occupy the pattern's cells
         foreach (GridCell cell in pattern.GetGridCells(castingData.targetGrid))
+        {
+            // If a highlight already occupies the current position, remove it
+            GetAllExplosionHighlights().Find(h => h.GetPosition() == cell.GetCellPosition())?.Stop();
+
             highlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
+        }
+
+        if (_debugLogAllHighlights) Debug.Log($"Explosion Highlights: {GetAllExplosionHighlights().Count}");
 
         await Task.Delay((int)(durationSeconds * 1000));
         
-        // TODO: update to handle already removed vfx
-        foreach (VisualEffect highlight in highlights)
-            highlight.Stop();
+        // Highlights may have been destroyed before they could finish, so check to prevent a NullReferenceException
+        highlights.FindAll(h => GetAllExplosionHighlights().Contains(h))
+                  .ForEach(h => h.Stop());
+    }
+
+    private List<VisualEffect> GetAllExplosionHighlights()
+    {
+        return VisualEffectsManager.GetInstance().GetAllByPath(VFXType.ExplosionHighlight.GetAssetPath());
     }
 }

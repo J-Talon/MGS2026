@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using JetBrains.Annotations;
 
 /*
@@ -55,6 +56,18 @@ namespace FX.VFX.Base
             return _activeEffects.GetValueOrDefault(id, null);
         }
 
+        /// <summary>
+        /// Gets a list of all currently active VFX objects with the same path.
+        /// </summary>
+        /// <param name="assetPath">The path name to compare with.</param>
+        /// <returns>A list of the same VFX object.</returns>
+        /// <remarks>Author: Daniel (devlenko)</remarks>
+        public List<VisualEffect> GetAllByPath(string assetPath)
+        {
+            return _activeEffects.Where(kvp => kvp.Value.GetAssetPath() == assetPath)
+                                 .Select(kvp => kvp.Value)
+                                 .ToList();
+        }
 
         public void Clear(VisualEffect effect) {
             _activeEffects.Remove(effect.GetId());
