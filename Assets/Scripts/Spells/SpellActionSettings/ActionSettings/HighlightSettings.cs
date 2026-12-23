@@ -9,7 +9,7 @@ public class HighlightSettings : ISpellActionSettings
     public ExplosionHighlight ExplosionHighlight { get; }
     public bool IsStartAtPlayer { get; }    // Determines if the highlights start from the player; uses the crosshair otherwise
 
-    public HighlightSettings(ExplosionHighlight explosionHighlight, bool isStartAtPlayer)
+    public HighlightSettings(ExplosionHighlight explosionHighlight, bool isStartAtPlayer = false)
     {
         ExplosionHighlight = explosionHighlight;
         IsStartAtPlayer = isStartAtPlayer;
