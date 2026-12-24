@@ -224,36 +224,35 @@ namespace Entities.Unit
 
             Effects.Tick(Time.deltaTime);
 
-            if (!isInvulnerable && currentHealth <= 0)
-            {
+            if (!isInvulnerable && currentHealth <= 0) {
                 Despawn();
             }
         }
         
 
-        public bool MoveUp()
+        public virtual bool MoveUp()
         {
             return TryMoving(Vector2Int.up);
         }
 
-        public bool MoveRight()
+        public virtual bool MoveRight()
         {
             return TryMoving(Vector2Int.right);
         }
 
-        public bool MoveDown()
+        public virtual bool MoveDown()
         {
             return TryMoving(Vector2Int.down);
         }
 
-        public bool MoveLeft()
+        public virtual bool MoveLeft()
         {
             return TryMoving(Vector2Int.left);
         }
         
 
         // function to try to move in a direction, if it can it will
-        public bool TryMoving(Vector2Int dir)
+        public virtual bool TryMoving(Vector2Int dir)
         {
             Vector2Int currentPosition = Vector2Int.RoundToInt(GetPosition());
             Vector2Int newPosition = currentPosition + dir;

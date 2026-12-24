@@ -24,16 +24,20 @@ namespace GameMode
 
             levelManager = LevelManager.GetInstance();
             entityManager = EntityManager.GetInstance();
-            // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
             
+            entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
             
-            
-            
-            
-            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(5, 4, 0));
 
-        
-       //     levelManager.LoadAndStart(EmbeddedLevel.Level1);
+            entityManager.GetEntity(EntityType.BossCore, new Vector3(6, 3, 0));
+
+
+
+
+
+
+
+            //     levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
         void Update() {

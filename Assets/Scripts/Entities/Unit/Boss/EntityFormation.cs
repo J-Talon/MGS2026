@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Entities.Unit.Behaviour;
+using Event;
 using Grid;
 using UnityEngine;
 
@@ -59,14 +60,13 @@ namespace Entities.Unit.Boss
      */
     
     
-    public class EntityFormation
-    {
-
-        private EntitySentient _core;
-        private Dictionary<int, EntitySentient> _parts;
+    public class EntityFormation {
+        
+        private BossCore _core;
+        private Dictionary<int, BossComponent> _parts;
  
-        private List<EntitySentient> _sortByX;
-        private List<EntitySentient> _sortByY;
+        private List<BossComponent> _sortByX;
+        private List<BossComponent> _sortByY;
 
         private int dimensionX;
         private int dimensionY;
@@ -75,30 +75,35 @@ namespace Entities.Unit.Boss
         private int _modifyId;
         private int _compileId;
 
-        public EntityFormation(EntitySentient core)
+        public EntityFormation(BossCore core)
         {
             this._core = core;
-            _parts = new Dictionary<int, EntitySentient>();
+            _parts = new Dictionary<int, BossComponent>();
             _core.EnterFormation(this);
             _compileId = 0;
             _modifyId = 1;
+
+            GameplayEvents.Spells.spellCasted.AddEventListener(SpellCastEvent);
         }
 
-        public void AddPart(EntitySentient unit)
+        public void AddPart(BossComponent unit)
         {
             _parts[unit.GetEntityID()] = unit;
             _modifyId++;
         }
 
 
-        public void RemovePart(EntitySentient unit)
+        public void RemovePart(BossComponent unit)
         {
             _parts.GetValueOrDefault(unit.GetEntityID(), null);
             _modifyId++;
         }
 
+        public BossCore GetCore() {
+            return _core;
+        }
 
-        
+
         //validates if the formation is 0.k
         public void Compile()
         {
@@ -160,11 +165,13 @@ namespace Entities.Unit.Boss
 
 
 
-        public bool CanMoveLeft() {
-            Vector2Int direction = new Vector2Int(-1, 0);
+        //-------------------------------------------------------------
+        public bool CanMoveLeft()
+        {
+            Vector2Int direction = Vector2Int.left;
             bool isValid = true;
             for (int i = 0; i < dimensionX; i++) {
-                EntitySentient sen = _sortByX[i];
+                BossComponent sen = _sortByX[i];
                 isValid = isValid && sen.IsLegalMove(direction);
             }
 
@@ -180,32 +187,128 @@ namespace Entities.Unit.Boss
             if (!CanMoveLeft())
                 return false;
 
-            Vector2Int direction = new Vector2Int(-1, 0);
+            Vector2Int direction = Vector2Int.left;
             for (int i = 0; i < _sortByX.Count; i++) {
-                EntitySentient sen = _sortByX[i];
-                sen.ForceMoveUnitSnappy(direction);
+                BossComponent sen = _sortByX[i];
+                sen.ForceMoveUnitSnappy(direction); //we require forces to override any effects the components have
             }
             return true;
         }
 
-        
-        public bool ForceMoveRight()
+        //-------------------------------------------------------------
+
+        public bool CanMoveRight()
         {
-            return true;
+            Vector2Int direction = Vector2Int.right;
+            bool isValid = true;
+            int lastIndex = _sortByX.Count - 1;
+            for (int i = lastIndex; i > (lastIndex - dimensionX); i--) {
+                BossComponent comp = _sortByX[i];
+                isValid = isValid && comp.IsLegalMove(direction);
+            }
+
+            return isValid;
         }
 
+
+        public bool ForceMoveRight() {
+            if (_compileId != _modifyId)
+                throw new InvalidConstraintException("[EntityFormation] compile id and modify ids must match for accurate operations!");
+
+            if (!CanMoveRight())
+                return false;
+
+            Vector2Int direction = Vector2Int.right;
+            for (int i = _sortByX.Count - 1; i >= 0; i--) {
+                BossComponent comp = _sortByX[i];
+                comp.ForceMoveUnitSnappy(direction);
+            }
+
+            return true;
+        }
+        
+        //--------------------------------------------------------
+
+
+
+        public bool CanMoveUp() {
+            Vector2Int direction = Vector2Int.up;
+            bool isValid = true;
+            
+            int lastIndex = _sortByY.Count - 1;
+            for (int i = lastIndex; i > (lastIndex - dimensionY); i--) {
+                BossComponent comp = _sortByY[i];
+                isValid = isValid && comp.IsLegalMove(direction);
+            }
+            return isValid;
+        }
 
         public bool ForceMoveUp() {
+            if (_compileId != _modifyId)
+                throw new InvalidConstraintException("[EntityFormation] compile id and modify ids must match for accurate operations!");
+
+            if (!CanMoveUp())
+                return false;
+
+            Vector2Int direction = Vector2Int.up;
+            for (int i = _sortByY.Count - 1; i >= 0; i --) {
+                BossComponent comp = _sortByY[i];
+                comp.ForceMoveUnitSnappy(direction);
+            }
+
             return true;
         }
 
         
         
-        public bool ForceMoveDown()
-        {
+        //=-----------------------------------------------------------------
+        
+        public bool CanMoveDown() {
+            Vector2Int direction = Vector2Int.down;
+            bool isValid = true;
+            for (int i = 0; i < dimensionY; i++) {
+                BossComponent sen = _sortByY[i];
+                isValid = isValid && sen.IsLegalMove(direction);
+            }
+            return isValid;
+        }
+        
+        
+        
+        public bool ForceMoveDown() {
+            if (_compileId != _modifyId)
+                throw new InvalidConstraintException("[EntityFormation] compile id and modify ids must match for accurate operations!");
+            
+            if (!CanMoveDown())
+                return false;
+
+            Vector2Int direction = Vector2Int.down;
+            for (int i = 0; i < _sortByY.Count; i++) {
+                BossComponent comp = _sortByY[i];
+                comp.ForceMoveUnitSnappy(direction);
+            }
+
             return true;
         }
 
+
+        public bool TryMoving(Vector2Int direction) {
+            int x = direction.x;
+            int y = direction.y;
+            if (x > 0)
+                return ForceMoveLeft();
+            
+            if (x < 0)
+                return ForceMoveDown();
+
+            if (y > 0)
+                return ForceMoveUp();
+
+            if (y < 0)
+                return ForceMoveDown();
+
+            return false;
+        }
 
 
 
@@ -213,6 +316,13 @@ namespace Entities.Unit.Boss
             
         }
 
+        
+
+        // testing
+        public void SpellCastEvent((SpellCaster caster, SpellCard spellCard) e)
+        {
+            ForceMoveDown();
+        }
 
     }
 }

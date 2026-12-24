@@ -76,13 +76,25 @@ namespace Entities.Abstract
             return _prefab;
         }
 
+        
+        //player
+        //------------------------------------------------------------------------------------
         public static readonly EntityType Player =
             new EntityType("PlayerController/TestPlayerPrefabMiku", EntityClassification.Unit);
 
-        // Example of a predefined unit type. You can add more as needed.
-        public static readonly EntityType UnitTest =
-            new EntityType("Entity/Unit/Prefabs/UnitTest", EntityClassification.Unit);
+        
+        //boss
+        //------------------------------------------------------------------------------------
+        
+        public static readonly EntityType BossComponent = new EntityType("Entity/Unit/Prefabs/Boss/BossComponent", EntityClassification.Unit);
+        public static readonly EntityType BossCore = new EntityType("Entity/Unit/Prefabs/Boss/BossCore", EntityClassification.Unit);
 
+        
+        //enemies
+        //------------------------------------------------------------------------------------
+
+        public static readonly EntityType Dummy = new EntityType("Entity/Unit/Prefabs/DummyEntity", EntityClassification.Unit);
+        
         public static readonly EntityType UnitTestDodgeRow =
             new EntityType("Entity/Unit/Prefabs/UnitTestDodgeRow", EntityClassification.Unit);
 
@@ -107,6 +119,11 @@ namespace Entities.Abstract
         public static readonly EntityType UnitTestDemon =
             new EntityType("Entity/Unit/Prefabs/UnitTestDemon", EntityClassification.Unit);
 
+        
+        
+        //turrets
+        //------------------------------------------------------------------------------------
+        
         public static readonly EntityType UnitTestTurret =
             new EntityType("Entity/Unit/Prefabs/TurretTest", EntityClassification.Unit);
 
@@ -115,14 +132,9 @@ namespace Entities.Abstract
 
         public static readonly EntityType UnitTestTankTurret =
             new EntityType("Entity/Unit/Prefabs/TankTurretTest", EntityClassification.Turret);
-
-        // Example of a predefined projectile type. You can add more as needed.
-        // public static readonly EntityType ProjectileTestLinearGrid =
-        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestLinearGrid", EntityClassification.Projectile);
-        //
-        //
-        // public static readonly EntityType ProjectileTestZiggedSmooth =
-        //     new EntityType("Entity/Projectile/Prefabs/ProjectileTestZiggedSmooth", EntityClassification.Projectile);
+        
+        //projectiles
+        //------------------------------------------------------------------------------------
 
         public static readonly EntityType ProjectilePea =
             new EntityType("Entity/Spells/Pea", EntityClassification.Projectile);
@@ -135,7 +147,12 @@ namespace Entities.Abstract
 
         public static readonly EntityType ProjectileShootingStar =
             new EntityType("Entity/Spells/ShootingStar", EntityClassification.Projectile);
-
+        
+        
+        
+        //collectables
+        //------------------------------------------------------------------------------------
+        
         // Example of predefined collectable type.
         public static readonly EntityType Chlorophyll = new EntityType("Entity/Collectable/Prefabs/ChlorophyllCollectable",
             EntityClassification.Collectable);
