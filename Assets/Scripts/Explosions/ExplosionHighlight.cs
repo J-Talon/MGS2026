@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Explosions;
 using FX.VFX.Base;
 using Grid;
@@ -11,7 +10,7 @@ using UnityEngine;
 /// <remarks>Author: Daniel (devlenko)</remarks>
 public class ExplosionHighlight
 {
-    private static readonly bool _debugLogAllHighlights = true;
+    private static readonly bool _debugLogVisibleHighlights = true;
 
     private float durationSeconds;
     private SpellShape areaShape;
@@ -27,23 +26,33 @@ public class ExplosionHighlight
     public async void SpawnHighlights(SpellCastingData castingData)
     {
         List<VisualEffect> highlights = new();
+        List<VisualEffect> hiddenHighlights = new();
         ExplosionPattern pattern = areaShape(castingData.direction, areaSize);
 
         foreach (GridCell cell in pattern.GetGridCells(castingData.targetGrid))
         {
-            // If a highlight already occupies the current position, remove it
-            GetAllExplosionHighlights().Find(h => h.GetPosition() == cell.GetCellPosition())?.Stop();
+            // If a highlight already occupies the current position, hide it
+            List<VisualEffect> overlapped = GetAllExplosionHighlights().FindAll(h => h.GetPosition() == cell.GetCellPosition());
+            overlapped.ForEach(h => {
+                if (h != null) h.GetComponent<Renderer>().enabled = false; });
+            hiddenHighlights.AddRange(overlapped);
 
             highlights.Add(VFXType.ExplosionHighlight.Create(cell.GetCellPosition()));
         }
 
-        if (_debugLogAllHighlights) Debug.Log($"Explosion Highlights: {GetAllExplosionHighlights().Count}");
+        if (_debugLogVisibleHighlights)
+        {
+            int visible = GetAllExplosionHighlights().FindAll(h => h.GetComponent<Renderer>().enabled).Count;
+            Debug.Log($"Visible Highlights: {visible}");
+        }
 
-        await Task.Delay((int)(durationSeconds * 1000));
+        await Awaitable.WaitForSecondsAsync(durationSeconds);
         
-        // Highlights may have been destroyed before they could finish, so check to prevent a NullReferenceException
-        highlights.FindAll(h => GetAllExplosionHighlights().Contains(h))
-                  .ForEach(h => h.Stop());
+        highlights.ForEach(h => h.Stop());
+
+        // If a hidden highlight still exists, show it again
+        hiddenHighlights.FindAll(h => GetAllExplosionHighlights().Contains(h))
+                        .ForEach(h => h.GetComponent<Renderer>().enabled = true);
     }
 
     private List<VisualEffect> GetAllExplosionHighlights()
