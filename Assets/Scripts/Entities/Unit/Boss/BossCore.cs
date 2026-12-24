@@ -46,8 +46,12 @@ namespace Entities.Unit.Boss {
          * 
          */
 
-        //todo
-        //make this class accept a spellcaster
+        /*
+         * todo:
+         * - make this class accept a spellcaster
+         * - add reactivity to terraform
+         * - reactivity to effects????
+         */
         
         
         [SerializeField] private static int dimensionX = 3;

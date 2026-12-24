@@ -1,3 +1,4 @@
+using Effect.Abstract;
 using Entities.Abstract;
 using UnityEngine;
 
@@ -20,6 +21,12 @@ namespace Entities.Unit.Boss
             
         }
 
+        public override bool AddEffect(EntityEffect effect) {
+            if (formation == null)
+                return base.AddEffect(effect);
+
+            return formation.GetCore().AddEffect(effect);
+        }
 
         public override bool TakeDamage(float attackDamage, Entity source)
         {
@@ -77,5 +84,6 @@ namespace Entities.Unit.Boss
             
             return base.TryMoving(dir);
         }
+        
     }
 }

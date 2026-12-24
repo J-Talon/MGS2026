@@ -58,7 +58,7 @@ namespace Entities.Unit
                     .GetEntity(projectileType, new Vector3(firePos.x, firePos.y, -1), isFriendly);
         }
 
-        public bool AddEffect(EntityEffect effect)
+        public virtual bool AddEffect(EntityEffect effect)
         {
             return this.Effects.AddEffect(effect);
         }
