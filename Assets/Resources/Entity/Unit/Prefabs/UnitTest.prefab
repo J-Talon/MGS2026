@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 5071743001550006925}
   - component: {fileID: 5353037503270121729}
   - component: {fileID: 713163517988980266}
-  - component: {fileID: 6176482322328452479}
   m_Layer: 0
   m_Name: UnitTest
   m_TagString: Untagged
@@ -108,23 +107,10 @@ MonoBehaviour:
   isFriendly: 0
   isAlive: 1
   isPlayer: 0
-  isHoldingBoomerang: 1
   maxHealth: 100
-  damage: 10
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 1
   currentHealth: 0
   spawnTime: 0
---- !u!114 &6176482322328452479
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8447654008913998862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6a5c352209b4246a682fc792fdf726, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Entity.Unit.Behaviour.Movement.EntityRandomMovement
+  target: {fileID: 0}

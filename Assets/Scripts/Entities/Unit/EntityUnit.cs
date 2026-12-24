@@ -150,6 +150,9 @@ namespace Entities.Unit
 
             newCell.EntityUnitOccupy(this); //register self to new cell
             transform.position = new Vector3(newPos.x, newPos.y, transform.position.z);
+            Effects.EffectCallback((effect) => {
+                effect.PostOnGridMove(oldCell, newCell, deltaMovement);
+            });
 
             // Raise move event
             GameplayEvents.EntityEvents.UnitMoveEvent.CallEvent((this, oldPos, newPos));
@@ -157,11 +160,34 @@ namespace Entities.Unit
             return true;
         }
 
+
+
+        /*
+         * @author Talon J
+         * returns whether the direction that the entity wants to move towards is legal
+         * i.e there are no entities blocking, it's not hostile, etc
+         * DOES NOT account for effects
+         *
+         * ideally I'd wanna refactor the entire architecture to be more robust
+         * cause this is a C + V
+         * we'll have to worry about that later unfortunately cause this will be a can of worms already
+         */
+        public bool IsLegalMove(Vector2Int delta) {
+            Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);
+            Vector2Int newPos = oldPos + delta;
+            IGridSystemView grid = GridManager.instance;
+            GridCell newCell = grid.GetTileAtPosition(newPos);
+
+            // Fail cases
+            if (newCell == null || newCell.isOccupied || newCell.isFriendly != isFriendly) return false;
+            return true;
+        }
+
         /// <summary>
         /// Moves the unit even if an effect would cancel the move (e.g. ensnare). Used for terraform knockback.
         /// Returns false if the target cell is missing, occupied, or not this unit's territory.
         /// </summary>
-        public bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
+        public virtual bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
         {
             Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);
             Vector2Int newPos = oldPos + deltaMovement;
@@ -203,6 +229,7 @@ namespace Entities.Unit
                 Despawn();
             }
         }
+        
 
         public bool MoveUp()
         {
@@ -223,6 +250,7 @@ namespace Entities.Unit
         {
             return TryMoving(Vector2Int.left);
         }
+        
 
         // function to try to move in a direction, if it can it will
         public bool TryMoving(Vector2Int dir)

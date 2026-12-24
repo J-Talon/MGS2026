@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Entities.Abstract;
+using Entities.Unit.Boss;
 using Event;
 using Random = UnityEngine.Random;
 using Unity.Mathematics;
@@ -20,10 +21,38 @@ namespace Entities.Unit.Behaviour
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> attackBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
 
         public EntityUnit target;
-
+        protected EntityFormation formation;
+        
         private List<EntityDrop> _drops = new  List<EntityDrop>();
 
 
+        
+        public override void Setup(bool friendly, EntityType type) {
+            base.Setup(friendly, type);
+            formation = null;
+        }
+
+        
+        public override void ResetToOriginal() {
+            base.ResetToOriginal();
+            formation = null;
+        }
+
+
+        public void EnterFormation(EntityFormation form) {
+            this.formation = form;
+            formation.AddPart(this);
+        }
+
+
+        public void LeaveFormation() {
+            if (formation == null)
+                return;
+            formation.RemovePart(this);
+            formation = null;
+        }
+        
+        
         public void AddDrop(EntityDrop drop) {
             _drops.Add(drop);
         }
@@ -80,6 +109,10 @@ namespace Entities.Unit.Behaviour
             target = GetTarget();
 
             if (!isAlive)
+                return;
+            
+            //if it is in formation, let the formation control movement
+            if (formation != null)
                 return;
 
             // checks the movementCooldownTimer. If the countdown is greater than 0, continue counting down

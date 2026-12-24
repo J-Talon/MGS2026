@@ -67,7 +67,6 @@ namespace Grid
             return _effectManager.AddEffect(effect);
         }
 
-
         public void SetColumnInfo(GridColumnDecorator columnInfo)
         {
             if (cellPosition.x != columnInfo.GetXIndex())
@@ -75,6 +74,16 @@ namespace Grid
             
             this._cellColumnInfo = columnInfo;
         }
+
+
+        public GridColumnDecorator GetColumnInfo() {
+            return _cellColumnInfo;
+        }
+
+        public int XIndex() {
+            return _cellColumnInfo.GetXIndex();
+        }
+        
 
         /// <summary>
         /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.

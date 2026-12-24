@@ -28,8 +28,8 @@ namespace Effect.EntityEffect
         }
 
 
-        public override void PreOnGridMove(GridCell oldCell, GridCell newCell, Vector2Int moveDir, ref bool isCancelled) {
-            Vector2 pos = affector.GetPosition();
+        public override void PostOnGridMove(GridCell oldCell, GridCell newCell, Vector2Int moveDir) {
+            Vector2 pos = newCell.GetCellPosition();
             ParticleType.CHEVRON.Play(pos);
             affector.TakeDamage(1);
         }
