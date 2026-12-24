@@ -187,6 +187,8 @@ namespace Entities.Unit
         /// Moves the unit even if an effect would cancel the move (e.g. ensnare). Used for terraform knockback.
         /// Returns false if the target cell is missing, occupied, or not this unit's territory.
         /// </summary>
+        ///
+        /// todo: separate this out into a push() method and a true forciblyMove() method
         public virtual bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
         {
             Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);

@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Entities.Unit.Behaviour;
-using Event;
 using Grid;
 using UnityEngine;
 
@@ -63,10 +61,10 @@ namespace Entities.Unit.Boss
     public class EntityFormation {
         
         private BossCore _core;
-        private Dictionary<int, BossComponent> _parts;
+        private Dictionary<int, BaseBossComponent> _parts;
  
-        private List<BossComponent> _sortByX;
-        private List<BossComponent> _sortByY;
+        private List<BaseBossComponent> _sortByX;
+        private List<BaseBossComponent> _sortByY;
 
         private int dimensionX;
         private int dimensionY;
@@ -78,24 +76,23 @@ namespace Entities.Unit.Boss
         public EntityFormation(BossCore core)
         {
             this._core = core;
-            _parts = new Dictionary<int, BossComponent>();
+            _parts = new Dictionary<int, BaseBossComponent>();
             _core.EnterFormation(this);
             _compileId = 0;
             _modifyId = 1;
-
-            GameplayEvents.Spells.spellCasted.AddEventListener(SpellCastEvent);
         }
 
-        public void AddPart(BossComponent unit)
-        {
+        public void AddPart(BaseBossComponent unit) {
+            if (_parts.ContainsKey(unit.GetEntityID()))
+                return;
+            
             _parts[unit.GetEntityID()] = unit;
             _modifyId++;
         }
 
 
-        public void RemovePart(BossComponent unit)
-        {
-            _parts.GetValueOrDefault(unit.GetEntityID(), null);
+        public void RemovePart(BaseBossComponent unit) {
+            _parts.Remove(unit.GetEntityID());
             _modifyId++;
         }
 
@@ -171,7 +168,7 @@ namespace Entities.Unit.Boss
             Vector2Int direction = Vector2Int.left;
             bool isValid = true;
             for (int i = 0; i < dimensionX; i++) {
-                BossComponent sen = _sortByX[i];
+                BaseBossComponent sen = _sortByX[i];
                 isValid = isValid && sen.IsLegalMove(direction);
             }
 
@@ -189,7 +186,7 @@ namespace Entities.Unit.Boss
 
             Vector2Int direction = Vector2Int.left;
             for (int i = 0; i < _sortByX.Count; i++) {
-                BossComponent sen = _sortByX[i];
+                BaseBossComponent sen = _sortByX[i];
                 sen.ForceMoveUnitSnappy(direction); //we require forces to override any effects the components have
             }
             return true;
@@ -203,7 +200,7 @@ namespace Entities.Unit.Boss
             bool isValid = true;
             int lastIndex = _sortByX.Count - 1;
             for (int i = lastIndex; i > (lastIndex - dimensionX); i--) {
-                BossComponent comp = _sortByX[i];
+                BaseBossComponent comp = _sortByX[i];
                 isValid = isValid && comp.IsLegalMove(direction);
             }
 
@@ -220,7 +217,7 @@ namespace Entities.Unit.Boss
 
             Vector2Int direction = Vector2Int.right;
             for (int i = _sortByX.Count - 1; i >= 0; i--) {
-                BossComponent comp = _sortByX[i];
+                BaseBossComponent comp = _sortByX[i];
                 comp.ForceMoveUnitSnappy(direction);
             }
 
@@ -237,7 +234,7 @@ namespace Entities.Unit.Boss
             
             int lastIndex = _sortByY.Count - 1;
             for (int i = lastIndex; i > (lastIndex - dimensionY); i--) {
-                BossComponent comp = _sortByY[i];
+                BaseBossComponent comp = _sortByY[i];
                 isValid = isValid && comp.IsLegalMove(direction);
             }
             return isValid;
@@ -252,7 +249,7 @@ namespace Entities.Unit.Boss
 
             Vector2Int direction = Vector2Int.up;
             for (int i = _sortByY.Count - 1; i >= 0; i --) {
-                BossComponent comp = _sortByY[i];
+                BaseBossComponent comp = _sortByY[i];
                 comp.ForceMoveUnitSnappy(direction);
             }
 
@@ -267,7 +264,7 @@ namespace Entities.Unit.Boss
             Vector2Int direction = Vector2Int.down;
             bool isValid = true;
             for (int i = 0; i < dimensionY; i++) {
-                BossComponent sen = _sortByY[i];
+                BaseBossComponent sen = _sortByY[i];
                 isValid = isValid && sen.IsLegalMove(direction);
             }
             return isValid;
@@ -284,7 +281,7 @@ namespace Entities.Unit.Boss
 
             Vector2Int direction = Vector2Int.down;
             for (int i = 0; i < _sortByY.Count; i++) {
-                BossComponent comp = _sortByY[i];
+                BaseBossComponent comp = _sortByY[i];
                 comp.ForceMoveUnitSnappy(direction);
             }
 
@@ -310,19 +307,34 @@ namespace Entities.Unit.Boss
             return false;
         }
 
-
-
-        public void Disband() {
-            
-        }
-
         
-
-        // testing
-        public void SpellCastEvent((SpellCaster caster, SpellCard spellCard) e)
-        {
-            ForceMoveDown();
+        //frees all entities in the formation to do their own thing
+        public void Disband() {
+            _core.LeaveFormation();
+            
+            List<BaseBossComponent> comps = _parts.Values.ToList();
+            for (int i = comps.Count - 1; i >= 0; i--) {
+                comps[i].LeaveFormation();
+            }
         }
 
+
+        //destroys the formation excluding the core
+        //the core should handle it's own despawning
+        //if it was part of the formation, then all damage, etc should be piped to it,
+        //therefore you really shouldn't need to worry about it
+        //if you do, then something wack has gone on
+        public void Destroy() {
+            _core.LeaveFormation();
+            
+            List<BaseBossComponent> comps = _parts.Values.ToList();
+            for (int i = comps.Count - 1; i >= 0; i--) { 
+                comps[i].Despawn();
+            }
+            
+            _parts.Clear();
+            _sortByX.Clear();
+            _sortByY.Clear();
+        }
     }
 }

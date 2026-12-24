@@ -1,34 +1,11 @@
 using Entities.Abstract;
-using Entities.Unit.Behaviour;
 using UnityEngine;
 
 namespace Entities.Unit.Boss
 {
-    public class BossComponent: EntitySentient
+    public class BossComplexPart: BaseBossComponent
     {
         
-        protected EntityFormation formation;
-
-
-        public override void Setup(bool friendly, EntityType type)
-        {
-            base.Setup(friendly, type);
-            formation = null;
-        }
-
-        public void EnterFormation(EntityFormation form) {
-            this.formation = form;
-            formation.AddPart(this);
-        }
-
-
-        public void LeaveFormation() {
-            if (formation == null)
-                return;
-            formation.RemovePart(this);
-            formation = null;
-        }
-
 
         public override void Tick() {
             
@@ -42,10 +19,24 @@ namespace Entities.Unit.Boss
             //to the core instead
             
         }
-        
 
 
-        //-------------------------------------------
+        public override bool TakeDamage(float attackDamage, Entity source)
+        {
+            if (formation == null)
+                return base.TakeDamage(attackDamage, source);
+
+            return formation.GetCore().TakeDamage(attackDamage, source);
+        }
+
+        public override bool Heal(float amount)
+        {
+            if (formation == null)
+                return base.Heal(amount);
+
+            return formation.GetCore().Heal(amount);
+        }
+
 
         public override bool MoveUp()
         {

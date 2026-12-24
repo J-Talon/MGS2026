@@ -6,7 +6,7 @@ using Grid;
 using UnityEngine;
 
 namespace Entities.Unit.Boss {
-    public class BossCore: BossComponent {
+    public class BossCore: BaseBossComponent {
 
 
         /*
@@ -46,6 +46,9 @@ namespace Entities.Unit.Boss {
          * 
          */
 
+        //todo
+        //make this class accept a spellcaster
+        
         
         [SerializeField] private static int dimensionX = 3;
         [SerializeField] private static int dimensionY = 3;
@@ -56,11 +59,11 @@ namespace Entities.Unit.Boss {
         
         public override void Setup(bool friendly, EntityType type) {
             base.Setup(friendly, type);
-            CreateFormation(EntityType.BossComponent);
+            NewFormation(EntityType.BossComponent);
         }
 
         
-        public void CreateFormation(EntityType siblings) {
+        public void NewFormation(EntityType siblings) {
             formation = new EntityFormation(this);
             EntityManager entityMan = EntityManager.GetInstance();
             GridManager gridMan = GridManager.instance;
@@ -81,39 +84,58 @@ namespace Entities.Unit.Boss {
                     if (cell.isOccupied || cell.isFriendly != this.isFriendly)
                         throw new InvalidConstraintException("[BossCore] Boss should only be on corrupted tiles!");
 
-                    BossComponent comp = (BossComponent)entityMan.GetEntity(siblings, cell);
+                    BaseBossComponent comp = (BaseBossComponent)entityMan.GetEntity(siblings, cell);
                     comp.EnterFormation(formation);
                 }
             }
             
             formation.Compile();
         }
+        
 
 
         public override bool MoveLeft() {
+            if (formation == null)
+                return base.MoveLeft();
+            
             return formation.ForceMoveLeft();
         }
 
 
         public override bool MoveRight() {
+            if (formation == null)
+                return base.MoveRight();
+            
             return formation.ForceMoveRight();
         }
 
         public override bool MoveUp() {
+            if (formation == null)
+                return base.MoveUp();
+            
             return formation.ForceMoveUp();
         }
 
         public override bool MoveDown() {
+            if (formation == null)
+                return base.MoveDown();
+            
             return formation.ForceMoveDown();
         }
 
         public override bool TryMoving(Vector2Int dir) {
+            if (formation == null)
+                return base.TryMoving(dir);
+            
             return formation.TryMoving(dir);
         }
 
 
         public override void Despawn() {
-            formation.Disband();
+            
+            if (formation != null)
+                formation.Destroy();
+            
             base.Despawn();
         }
     }
