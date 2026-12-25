@@ -13,6 +13,7 @@ using UnityEngine;
 using Entities.Unit;
 using Entities.Unit.Behaviour;
 using Grid;
+using System;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -98,6 +99,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.spellPressed.AddEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
         GameplayEvents.EntityEvents.UnitMoveEvent.AddEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.AddEventListener(OnTerraform);
     }
 
     //unsubscribe the events
@@ -110,6 +112,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
         GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
         bufferedMovement = null;
     }
 
@@ -122,6 +125,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
         bufferedMovement = null;
     }
 
@@ -207,6 +211,17 @@ public class PlayerController : MonoBehaviour
     public void OnSpellCast(int deckIndex)
     {
         spellCaster.CastDeckSpell(deckIndex);
+    }
+
+    //when player terraforms. Has parameters because the event says so, even though its unused. Jank 
+    public void OnTerraform((int, int, bool) unusedVariable)
+    {
+        GridCell cell = GridManager.instance.GetTileAtPosition(crosshairController.GetPosition());
+
+        if (cell.isFriendly == true)
+        {
+            crosshairController.SetColumn(GridManager.instance.GetEnemyGridBounds().min.x);
+        }
     }
 }
 

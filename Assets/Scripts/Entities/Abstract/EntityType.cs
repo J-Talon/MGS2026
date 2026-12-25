@@ -1,3 +1,5 @@
+//who the fuck authored this file?
+
 using System.IO;
 using Entities.Collectable;
 using Entities.Collectable.Base;
@@ -108,7 +110,7 @@ namespace Entities.Abstract
             new EntityType("Entity/Unit/Prefabs/UnitTestDemon", EntityClassification.Unit);
 
         public static readonly EntityType UnitTestTurret =
-            new EntityType("Entity/Unit/Prefabs/TurretTest", EntityClassification.Unit);
+            new EntityType("Entity/Unit/Prefabs/TurretTest", EntityClassification.Turret);
 
         public static readonly EntityType UnitTestCloneTurret =
             new EntityType("Entity/Unit/Prefabs/CloneTurretTest", EntityClassification.Turret);

@@ -392,7 +392,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
   gridLevelData: {fileID: 11400000, guid: 75ead3c8202917d4abd54139289540e8, type: 2}
   gridCellPrefab: {fileID: 2800429038162672554, guid: 12b01ea3619369e479313225e4aa6763, type: 3}
-  cameraTransform: {fileID: 261729274}
   debuggerEnable: 1
 --- !u!4 &624692261
 Transform:

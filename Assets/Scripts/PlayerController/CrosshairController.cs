@@ -11,8 +11,11 @@ Helps control the player crosshair.
 
 Edited - Talon
 
+edited by Jordan - Dec 24, 2026
 
 "Siggis - Simple is better"
+
+"Marisa Kirisame - Move and I'll shoot! I messed up. I mean, shoot and I'll move. Right away."
 */
 public class CrosshairController
 {
@@ -80,4 +83,20 @@ public class CrosshairController
     {
         crosshair.SetPosition(crosshairTransform.position.x, row);
     }
+
+    /// <summary>
+    /// Set crosshair horizontally to any column. Intended for the reticle is on a column that got player terraformed. Pushes it off player territory and onto enemy terriroty.
+    /// </summary>
+    public void SetColumn(int column)
+    {
+        crosshair.SetPosition(column, crosshairTransform.position.y);
+    }
 }
+
+/*
+CHANGELOG
+///
+Jordan - December 24, 2026
+added SetColumn(). Mostly for when player terraforms, but their crosshair was on that terraformed column
+
+*/

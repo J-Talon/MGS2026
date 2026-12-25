@@ -1,5 +1,6 @@
 // Authors: [Jacky, Jeremy, Mark]
 // Added collectable entity check - Wilson October 26 2026
+//edited by Jordan - Dec 24, 2026
 
 using System;
 using Effect.Abstract;
@@ -61,6 +62,85 @@ namespace Entities.Unit
         public bool AddEffect(EntityEffect effect)
         {
             return this.Effects.AddEffect(effect);
+        }
+
+        //jank shit for units passing over grids. Passing units are probably dashing/retreating, so that means they overlap 2 grids at the same time quite often
+        //because of this, we gotta determine which grid we should make them currently be passing on, aka which grid counts as their grid
+        //because we cant just make it count as "im only covering half of grid x and half of grid y" due to how the game is designed and code is structured, gotta make a compromise
+        //and so i made it so of the 2 grids your are currently overlapping, the one that counts is the one you cover more.
+        //so if the unit is between 2 grids, but majority is on grid x, you count as passing state on grid x.
+        //does that even make a lick of sense? idk, but it seems like a janky, but balanced way of determining if you should get hit by something
+        //majority of you on grid x? -> get hit. Only a small portion of you on grid y? -> nah you didnt get hit in my book
+        public Vector2Int PassingUnitOverlapping(Vector2Int hurtboxGrid)
+        {
+            //the grid the sprite is currently on. Used so that if the players hurtbox registered grid is different, it will match them
+            Vector2Int spriteGrid = Vector2Int.RoundToInt(GetPosition());
+
+            while (isAlive == true && hurtboxGrid.x != spriteGrid.x)
+            {
+                //grid checking stuff
+                Vector2Int nextGrid = hurtboxGrid;
+
+                //passing right
+                if (spriteGrid.x - nextGrid.x > 0)
+                {
+                    nextGrid.x = nextGrid.x + 1;
+                }
+
+                //passing left
+                else if (spriteGrid.x - nextGrid.x < 0)
+                {
+                    nextGrid.x = nextGrid.x - 1;
+                }
+
+                //update the grid data we are using. Leave the old grid, enter the new grid next to it
+                IGridSystemView grid = GridManager.instance;
+                GridCell oldCell = grid.GetTileAtPosition(hurtboxGrid);
+                GridCell newCell = grid.GetTileAtPosition(nextGrid);
+
+                LeaveGrid(oldCell);
+                newCell.PassingUnitEnter(this);
+
+                //collect colectable
+                CollectableEntity collectable = newCell.OccupiedCollectable;
+                if (collectable != null) collectable.OnGridEnter(this);
+
+                hurtboxGrid = nextGrid;
+            }
+
+            //dead
+            if (isAlive == false)
+            {
+                LeaveGrid(GridManager.instance.GetTileAtPosition(hurtboxGrid));
+            }
+
+            return hurtboxGrid;
+        }
+
+        //makes unit leave grid if they are occupying or passing by
+        private void LeaveGrid(GridCell grid)
+        {
+            if (grid.PassingUnit == this)
+            {
+                grid.PassingUnitLeave();
+            }
+
+            else if (grid.OccupiedUnit == this)
+            {
+                grid.EntityUnitLeave();
+            }
+        }
+
+        //unit exits occupying a grid, and enters a passing state (mostly for dash/retreat). See SpellActionDash.cs and SpellActionRetreat.cs
+        public void EnterPassingState()
+        {
+            GridCell grid = GridManager.instance.GetTileAtPosition(Vector2Int.RoundToInt(GetPosition()));
+
+            if (grid.OccupiedUnit == this)
+            {
+                grid.EntityUnitLeave();
+                grid.PassingUnitEnter(this);
+            }
         }
 
         /// <summary>
@@ -140,7 +220,7 @@ namespace Entities.Unit
             if (isCancelled) return false;
 
 
-            oldCell.EntityUnitLeave(); //unregister from old cell
+            LeaveGrid(oldCell); //unregister from old cell
 
             CollectableEntity collectable = newCell.OccupiedCollectable;
             if (collectable != null)
@@ -170,10 +250,10 @@ namespace Entities.Unit
             GridCell newCell = grid.GetTileAtPosition(newPos);
 
             // Fail cases
-            if (newCell == null || newCell.isOccupied || newCell.isFriendly != isFriendly) return false;
+            if (newCell == null || newCell.isOccupied || newCell.isFriendly != isFriendly || isAlive == false) return false;
 
             // Perform move
-            oldCell.EntityUnitLeave();
+            LeaveGrid(oldCell);
             CollectableEntity collectable = newCell.OccupiedCollectable;
             if (collectable != null) collectable.OnGridEnter(this);
             newCell.EntityUnitOccupy(this);
@@ -188,7 +268,7 @@ namespace Entities.Unit
         public override void Despawn()
         {
             GridCell gridPosition = GetCurrentCell();
-            gridPosition.EntityUnitLeave(); //unregister from grid cell
+            LeaveGrid(gridPosition); //unregister from grid cell
             base.Despawn();
         }
 
@@ -244,3 +324,13 @@ namespace Entities.Unit
         }
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+added support for the Passing state. 
+This is for dash/retreat, because the user will move over grids, even if they are occupied, but they still need a way to get hit without overwriting occupancy
+*/

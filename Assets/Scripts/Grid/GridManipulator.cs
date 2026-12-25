@@ -1,4 +1,5 @@
 // Authors: [Jacky, Jeremy, Mark]
+//edited by Jordan - Dec 24, 2026
 
 using System.Collections.Generic;
 using System.Data;
@@ -186,16 +187,49 @@ namespace Grid
                 EntityUnit unit = cell.OccupiedUnit;
                 if (!unit || unit.GetIsFriendly() == newOwnerFriendly) continue;
 
+                /*
+                If you want the enemies to get killed on terraform, then uncomment this and comment out all the code below
+
                 // If player then push left
+                
                 if (EntityType.Player.Equals(unit.GetEntityType()))
                 {
-                    if (!PushPlayer(unit, position))
-                        Debug.LogWarning("[GridManipulator] No room to push player off terraformed column " + x);
+                    if (!PushUnit(unit, position + Vector2Int.left, Vector2Int.left))
+                        Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
 
                     continue;
                 }
 
                 // Handle all other units. EntityUnit.Despawn frees the cell
+
+                unit.Despawn();
+
+                */
+
+                //if player then push left
+                //if bad guy, push right
+                Vector2Int pushDirection;
+
+                if (newOwnerFriendly == true)
+                {
+                    pushDirection = Vector2Int.right;
+                }
+
+                else
+                {
+                    pushDirection = Vector2Int.left;
+                }
+
+                if (unit.GetEntityType().GetEntityClassification() == EntityClassification.Unit)
+                {
+                    if (!PushUnit(unit, position + pushDirection, pushDirection))
+                        Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
+
+                    continue;
+                }
+
+                // Handle all other units. EntityUnit.Despawn frees the cell
+
                 unit.Despawn();
             }
         }
@@ -204,14 +238,15 @@ namespace Grid
         /// Moves a player off a terraformed column into the column to its left.
         /// Tries the player's own row first, then rows above/below in order of distance.
         /// Returns false only if every row is full of players all the way to the grid edge.
+        ///<br></br>Same for bad guys, but opposite direction
         /// </summary>
-        private bool PushPlayer(EntityUnit player, Vector2Int position)
+        public bool PushUnit(EntityUnit unit, Vector2Int targetPosition, Vector2Int direction)
         {
-            int targetX = position.x - 1;
-            foreach (int y in RowsByDistance(position.y))
+            Vector2Int unitPosition = Vector2Int.RoundToInt(unit.GetPosition());
+            foreach (int y in RowsByDistance(targetPosition.y))
             {
-                if (!MakeRoom(targetX, y)) continue;
-                player.ForceMoveUnitSnappy(new Vector2Int(-1, y - position.y));
+                if (!MakeRoom(targetPosition.x, y, direction)) continue;
+                unit.ForceMoveUnitSnappy(new Vector2Int(targetPosition.x, y) - unitPosition);
                 return true;
             }
 
@@ -222,18 +257,19 @@ namespace Grid
         /// Frees cell (x, y): players from x leftward are shifted left one cell,
         /// and the first non-player unit in the way is despawned.
         /// Returns false if the row is players all the way to the grid edge.
+        ///<br></br>Same for bad guys, but opposite direction
         /// </summary>
-        private bool MakeRoom(int targetColumn, int row)
+        public bool MakeRoom(int targetColumn, int row, Vector2Int direction)
         {
-            int? freeColumn = FindPushTarget(targetColumn, row);
+            int? freeColumn = FindPushTarget(targetColumn, row, direction.x);
             if (freeColumn == null) return false;
 
             EntityUnit blocker = _state.Cells[new Vector2Int(freeColumn.Value, row)].OccupiedUnit;
             if (blocker != null) blocker.Despawn();
 
-            // shift the chain of players, starting with the one next to the freed cell
-            for (int column = freeColumn.Value + 1; column <= targetColumn; column++)
-                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(Vector2Int.left);
+            //shift the chain of units, starting with the one next to the freed cell
+            for (int column = freeColumn.Value - direction.x; column != targetColumn - direction.x; column = column - direction.x)
+                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(direction);
 
             return true;
         }
@@ -241,23 +277,38 @@ namespace Grid
         /// <summary>
         /// Scans row leftward from startColumn for the first cell that is empty or holds a non-player unit.
         /// Returns that column, or null if the row is players all the way to the grid edge.
+        ///<br></br>Same for bad guys, but opposite direction 
         /// </summary>
-        private int? FindPushTarget(int startColumn, int row)
+        private int? FindPushTarget(int startColumn, int row, int direction)
         {
-            for (int column = startColumn; column >= _state.xMin; column--)
+            for (int column = startColumn; column >= _state.xMin && column <= _state.xMax; column = column + direction)
             {
                 EntityUnit occupant = _state.Cells[new Vector2Int(column, row)].OccupiedUnit;
-                if (occupant == null || !EntityType.Player.Equals(occupant.GetEntityType())) return column;
+                if (occupant == null || IsPushable(occupant) == false) return column;
             }
 
             return null;
+        }
+
+        //checks if the unit is pushable. If pushable, push
+        private bool IsPushable(EntityUnit unit)
+        {
+            if (unit.GetEntityType().GetEntityClassification() == EntityClassification.Unit)
+            {
+                return true;
+            }
+
+            else
+            {
+                return false;
+            }
         }
 
         /// <summary>
         /// Rows ordered by distance from originRow, nearest first, staying within grid bounds.
         /// At each distance, whether the row above or below comes first is random.
         /// </summary>
-        private IEnumerable<int> RowsByDistance(int originRow)
+        public IEnumerable<int> RowsByDistance(int originRow)
         {
             yield return originRow;
             int maxDistance = _state.yMax - _state.yMin;
@@ -508,3 +559,13 @@ namespace Grid
         }
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+made the push code work for bad guys too (i hope). This means they also dont get killed on player terraform. If you want this back, i left it in, but commented out
+also was very lazy with updating the comments, so for now, vice versa for bad guys
+*/
