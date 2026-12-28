@@ -1,4 +1,5 @@
 using System.Data;
+using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using FX.VFX;

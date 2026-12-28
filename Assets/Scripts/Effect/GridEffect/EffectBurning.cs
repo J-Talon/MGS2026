@@ -18,10 +18,14 @@ namespace Effect.GridEffect
         
         public EffectBurning(GridCell affector, double duration, bool finite) : base(affector, duration, finite) { }
 
-        public override void OnStart() {
-            Vector3 position = affector.transform.position;
+        public override void OnStart()
+        {
+
+            Renderer renderer = affector.GetEffectRenderer();
+
+            Vector3 position = renderer.transform.position;
             particle = ParticleType.FIRE.Play(position.x, position.y);
-            particle.SetScaledParent(affector.transform);
+            particle.SetScaledParent(renderer.transform);
         }
 
         public override void OnEnd() {

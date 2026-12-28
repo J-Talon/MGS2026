@@ -3,6 +3,7 @@
 //edited by Jordan - Nov 22, 2026 -> chagned enemy colours cause im colour blind
 
 using System;
+using System.Data;
 using Effect.Abstract;
 using Entities.Collectable;
 using Entities.Collectable.Base;
@@ -25,6 +26,7 @@ namespace Grid
         private GridColumnDecorator _cellColumnInfo;
 
         private LocalizedEffectManager<GridEffect> _effectManager;
+        private Renderer _renderer;
     
     
         // Plain colors for different states of the cell. Mainly for testing purposes. Can be removed later when we have proper textures.
@@ -55,6 +57,10 @@ namespace Grid
     
         private void Awake() {
             _effectManager = new LocalizedEffectManager<GridEffect>();
+            _renderer = GetComponent<Renderer>();
+            if (_renderer == null)
+                throw new InvalidConstraintException("[GridCell] Renderer is null!");
+
         }
         
         
@@ -135,6 +141,13 @@ namespace Grid
         public void CollectableDespawn()
         {
             OccupiedCollectable = null;
+        }
+        
+        
+        [NotNull]
+        public Renderer GetEffectRenderer()
+        {
+            return _renderer;
         }
     }
 }

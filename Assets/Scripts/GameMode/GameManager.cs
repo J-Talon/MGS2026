@@ -63,7 +63,7 @@ namespace GameMode
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
-            levelManager.LoadAndStart(EmbeddedLevel.Level1);
+        //    levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
         void Update()

@@ -2,6 +2,7 @@
 // Added collectable entity check - Wilson October 26 2026
 
 using System;
+using System.Data;
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable.Base;
@@ -21,6 +22,7 @@ namespace Entities.Unit
         //(Talon J) effect system
         public LocalizedEffectManager<EntityEffect> Effects { get; private set; }
 
+        private Renderer _renderer;
 
         public override void OnStart()
         {
@@ -36,11 +38,17 @@ namespace Entities.Unit
         {
             base.Setup(friendly, type);
             Effects = new LocalizedEffectManager<EntityEffect>();
+            
 
             IGridSystemView gridManager = GridManager.instance;
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
+            
+            _renderer = GetComponent<Renderer>();
+            if (_renderer == null)
+                throw new InvalidConstraintException("[EntityUnit] Renderer is null!");
         }
+        
 
 
         /// <summary>
@@ -271,5 +279,13 @@ namespace Entities.Unit
 
             return false;
         }
+        
+        
+        [NotNull]
+        public virtual Renderer GetRenderer() {
+            return _renderer;
+        }
+        
+        
     }
 }

@@ -52,7 +52,8 @@ namespace GameMode.LevelLogic.Component {
 
 
         public override void OnEnter() {
-            _pattern.Spawn();
+            Entity e = _pattern.Spawn();
+            parent.TryAddEntity(e);
         }
 
         public override bool IsDone() {

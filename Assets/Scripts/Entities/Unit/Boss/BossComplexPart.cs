@@ -84,6 +84,13 @@ namespace Entities.Unit.Boss
             
             return base.TryMoving(dir);
         }
-        
+
+
+        public override Renderer GetRenderer() {
+            if (formation != null)
+                return formation.GetCore().GetRenderer();
+            return base.GetRenderer();
+
+        }
     }
 }

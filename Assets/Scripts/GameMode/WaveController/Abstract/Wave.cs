@@ -177,6 +177,14 @@ namespace GameMode.WaveController.Abstract
             ModifierCallback((action) => action.Tick());
         }
 
+
+
+
+        public virtual void TryAddEntity(Entity spawned) {
+            if (spawned is EntitySentient sentient)
+                _activeEntities[sentient.GetEntityID()] = sentient;
+        }
+
         //@author Talon J
         // Spawns the next entity in the wave
         // returns: the entity spawned, or null if failed to spawn
@@ -195,10 +203,8 @@ namespace GameMode.WaveController.Abstract
 
             if (spawned == null)
                 return (0, null);
-
-            if (spawned is EntitySentient sentient)
-                _activeEntities[sentient.GetEntityID()] = sentient;
             
+            TryAddEntity(spawned);
             
             return (next.GetCost(), spawned);
         }
