@@ -6,6 +6,9 @@ using GameMode.Core;
 using FX.Particle.Base;
 using GameMode.LevelLogic;
 using UnityEngine;
+using GameCamera;
+
+// using GameMode.Core;
 
 namespace GameMode
 {
@@ -14,6 +17,7 @@ namespace GameMode
         public static GameManager instance;
         private EntityManager entityManager;
         private LevelManager levelManager;
+        private CameraController cameraController;
 
         void Start()
         {
@@ -21,6 +25,13 @@ namespace GameMode
             {
                 instance = this;
             }
+
+            cameraController = CameraController.Instance;
+            cameraController.CenterOnGridSnap();
+            // cameraController.CenterOnGridSmooth();
+            // cameraController.Shake(0.1f);
+            // cameraController.Shake(0.5f);
+            // cameraController.Shake(1f);
 
             levelManager = LevelManager.GetInstance();
             entityManager = EntityManager.GetInstance();
@@ -33,14 +44,30 @@ namespace GameMode
 
 
 
+            // Test Unit with all behaviours
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 2, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 3, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 4, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(6, 1, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(7, 1, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(8, 1, -1));
+            // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(9, 1, -1));
 
+            // Test Bullet Enemy
+            // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(5, 3, -1));
+            // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 1, -1));
+            // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 2, -1));
+            // entityManager.GetEntity(EntityType.BulletEnemy, new Vector3(8, 3, -1));
 
+            // Test Corruptor Enemy
+            // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
+            // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
-
-            //     levelManager.LoadAndStart(EmbeddedLevel.Level1);
+            levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
-        void Update() {
+        void Update()
+        {
             levelManager.Tick();
         }
     }
