@@ -85,7 +85,7 @@ public class CrosshairController
     }
 
     /// <summary>
-    /// Set crosshair horizontally to any column. Intended for the reticle is on a column that got player terraformed. Pushes it off player territory and onto enemy terriroty.
+    /// Set crosshair horizontally to any column. Intended for when the reticle is on a column that got player terraformed. Pushes it off player territory and onto enemy terriroty.
     /// </summary>
     public void SetColumn(int column)
     {
