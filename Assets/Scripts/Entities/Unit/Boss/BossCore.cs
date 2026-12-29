@@ -63,7 +63,6 @@ namespace Entities.Unit.Boss {
         /*
          * todo:
          * - make the boss accept a spellcaster
-         * - add reactivity to terraform
          */
         
         
