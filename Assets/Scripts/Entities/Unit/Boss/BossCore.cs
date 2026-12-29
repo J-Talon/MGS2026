@@ -63,6 +63,7 @@ namespace Entities.Unit.Boss {
         /*
          * todo:
          * - make the boss accept a spellcaster
+         * - make boss specific behaviours
          */
         
         

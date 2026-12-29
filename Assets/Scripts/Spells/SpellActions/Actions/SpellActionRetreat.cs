@@ -68,7 +68,6 @@ public class SpellActionRetreat : SpellAction
     //lerp of the dash to move the player
     public void Retreat()
     {
-        float lerpTime = 1f - (travelTimer / travelTime);
         EntityUnit spellCaster = castingData.spellCaster;
         bool friendly = spellCaster.GetIsFriendly();
         
@@ -84,16 +83,18 @@ public class SpellActionRetreat : SpellAction
                 EndAction();
                 return;
             }
-
+        
             if (!startingCell.isOccupied || startingCell.OccupiedUnit == null)
                 break;
             
             bool space = startingCell.OccupiedUnit.PushReaction(backDir);
-
+        
             if (space)
                 break;
             
         }
+        
+        float lerpTime = 1f - (travelTimer / travelTime);
 
         castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, startingCell.GetCellPosition(), lerpTime);
     }
@@ -112,6 +113,9 @@ public class SpellActionRetreat : SpellAction
             cell = GridManager.instance.GetTileAtPosition(endGrid);
         }
 
+        //The main thing this needs to do is simply find an empty friendly grid cell, and then move the player to that cell
+        // Talon J
+        
         GridManager.instance.GetManipulator().PushUnit(caster, endGrid, -castingData.direction);
     }
 }

@@ -322,7 +322,12 @@ namespace Grid
             Vector2Int unitPosition = Vector2Int.RoundToInt(unit.GetPosition());
             foreach (int y in RowsByDistance(targetPosition.y))
             {
-                if (!MakeRoom(targetPosition.x, y, direction)) continue;
+                
+             //shouldn't be eeded because in dash spell, pushreaction is called   - Talon
+             // Also I think my N key needs a ew switch 0.o
+             //   if (!MakeRoom(targetPosition.x, y, direction)) continue;
+             
+             
                 unit.ForceMoveUnitSnappy(new Vector2Int(targetPosition.x, y) - unitPosition);
                 return true;
             }
@@ -392,6 +397,10 @@ namespace Grid
         /// Rows ordered by distance from originRow, nearest first, staying within grid bounds.
         /// At each distance, whether the row above or below comes first is random.
         /// </summary>
+        
+        
+        //I suggest moving this into GridHelper.cs 
+        // it's in a weird place curretly: Gamemode/Core/GridHelper.cs
         public IEnumerable<int> RowsByDistance(int originRow)
         {
             yield return originRow;
