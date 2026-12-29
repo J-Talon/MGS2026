@@ -17,6 +17,7 @@ namespace GameMode.Core
         private static readonly Random Rand = new Random();
         
         
+        //returns an array of integers representing a slice of columns in the grid 
         public static int[] ColArray((Vector2Int min, Vector2Int max) bounds)
         {
             // Invalid bounds
@@ -31,6 +32,7 @@ namespace GameMode.Core
 
         
         
+        //return the friendly columns, shuffled
         public static int[] RandomFriendlyCols() {
             GridManager manager = GridManager.instance;
             int[] cols = ColArray(manager.GetFriendlyGridBounds());
@@ -39,6 +41,7 @@ namespace GameMode.Core
         }
 
 
+        //return the enemy cols, shuffled
         public static int[] RandomEnemyCols()
         {
             GridManager manager = GridManager.instance;
@@ -46,9 +49,12 @@ namespace GameMode.Core
             Shuffle(ref cols);
             return cols;
         }
+        
+        
+        
 
-
-
+        
+        //return all cols shuffled
         public static int[] RandomCols() {
             GridManager manager = GridManager.instance;
             int[] cols = ColArray(manager.GetGridBounds());
@@ -66,10 +72,49 @@ namespace GameMode.Core
                 values[rand] = temp;
             }
         }
+        
+        
+        //return occupied cells in a col
+        //occupied by entityUnits only
+        public static List<GridCell> OccupiedColCells(int xPos)
+        {
+            GridManager manager = GridManager.instance;
+            int rows = manager.NumRows();
+            int col = manager.ColIndexOf(xPos);
+            List<GridCell> cells = new List<GridCell>();
+            
+            for (int row = 0; row <= rows; row++) {
+                GridCell cell = manager.GetTileByIndex(col, row);
 
+                if (cell == null) continue;
+
+                if (cell.GetIsOccupied())
+                    cells.Add(cell);
+            }
+
+            return cells;
+        }
+
+
+        public static List<GridCell> ColCells(int xPos) {
+            GridManager manager = GridManager.instance;
+            int rows = manager.NumRows();
+            int col = manager.ColIndexOf(xPos);
+            List<GridCell> cells = new List<GridCell>();
+            
+            for (int row = 0; row <= rows; row++) {
+                GridCell cell = manager.GetTileByIndex(col, row);
+
+                if (cell == null) continue;
+                cells.Add(cell);
+            }
+
+            return cells;
+        }
 
 
         //x: x coordinate 
+        //return cells free of collectables and units
         public static List<GridCell> FreeColCells(int xPos)
         {
             GridManager manager = GridManager.instance;
@@ -91,7 +136,7 @@ namespace GameMode.Core
 
             return cells;
         }
-
+        
 
         //Returns a list of grid cells that are not occupied on the farthest row of the enemy grid area
         //return null if there are no positions 
@@ -116,6 +161,9 @@ namespace GameMode.Core
             return null;
         }
 
+        
+        
+        
         [CanBeNull]
         public static GridCell RandomBackPosition() {
             List<GridCell> cells = BackColPositions();

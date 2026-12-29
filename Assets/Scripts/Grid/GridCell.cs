@@ -89,6 +89,55 @@ namespace Grid
         public int XIndex() {
             return _cellColumnInfo.GetXIndex();
         }
+
+
+        /*
+         * Returns the coordinate of the cell normalized to the relative origin of the grid
+         *
+         * 
+         * [3,2][2,2][1,2][0,2]
+         * [3,1][2,1][1,1][0,1]
+         * [3,0][2,0][1,0][0,0]
+         */
+        public Vector2Int GetCellIndex() {
+            GridManager manager = GridManager.instance;
+            (Vector2Int min, Vector2Int max) bounds =  manager.GetGridBounds();
+
+            Vector2Int pos = GetCellPosition();
+            int xRange = pos.x - bounds.min.x;
+            int yRange = pos.y - bounds.min.y;
+            return new Vector2Int(xRange, yRange);
+        }
+
+
+        [CanBeNull]
+        public GridCell GetRelativeCell(Vector2Int relativeOffset) {
+            Vector2Int index = GetCellIndex();
+            GridManager manager = GridManager.instance;
+            return manager.GetTileByIndex(index.x + relativeOffset.x, index.y + relativeOffset.y);
+        }
+
+        [CanBeNull]
+        public GridCell Up() {
+            return GetRelativeCell(new Vector2Int(0, 1));
+        }
+        
+        [CanBeNull]
+        public GridCell Down() {
+            return GetRelativeCell(new Vector2Int(0,-1));
+        }
+        
+        [CanBeNull]
+        public GridCell Left() {
+            return GetRelativeCell(new Vector2Int(-1,0));
+        }
+        
+        [CanBeNull]
+        public GridCell Right() {
+            return GetRelativeCell(new Vector2Int(1,0));
+        }
+
+
         
 
         /// <summary>
@@ -132,6 +181,7 @@ namespace Grid
             OccupiedUnit = null;
             isOccupied = false;
         }
+        
 
         public void CollectableOccupy(CollectableEntity collectable)
         {

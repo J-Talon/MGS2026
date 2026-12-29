@@ -110,7 +110,17 @@ namespace Entities.Unit.Boss {
             
             formation.Compile();
         }
-        
+
+
+        public override bool BlocksTerraform() {
+            return true;
+        }
+
+        public override bool PushReaction(Vector2Int initialPushDir) {
+            float damage = maxHealth / 10f;
+            TakeDamage(damage);
+            return false;
+        }
 
 
         public override bool MoveLeft() {

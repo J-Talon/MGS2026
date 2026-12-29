@@ -91,6 +91,99 @@ namespace Entities.Unit
                 throw new NullReferenceException("[EntityUnit] The referenced entity unit isn't on a grid cell!");
             return cell;
         }
+
+
+        //whether the entity will stop terraforming actions
+        public virtual bool BlocksTerraform() {
+            return false;
+        }
+        
+        
+        /*
+         * @author talon j
+         * The reaction that the entity has to being pushed by another entity
+         * mostly for terraforming actions
+         *
+         * return: true -> this entity created vacant space (it was destroyed or moved to another tile)
+         *         false -> this entity did not move
+         *
+         * to avoid a never ending chain of calls, direction should be limited implicitly.
+         * this means that if you push (0,1), the next entity cannot push (0,-1), as well as the
+         * direction towards the enemy grid
+         *
+         * [!] this is a recursive method
+         */
+        public virtual bool PushReaction(Vector2Int initialPushDir) {
+            int dirX = isFriendly ? -1 : 1;
+            
+            GridCell current = GetCurrentCell();
+            GridCell reactionCell = current.GetRelativeCell(initialPushDir);
+            
+            
+            //case 1  - move in direction of push
+            if (Push(reactionCell, initialPushDir))
+                return ForceMoveUnitSnappy(initialPushDir);
+            
+            //case 2 - push offset
+            // -->   [^ v]   |   ^  [ --> ]
+
+            Vector2Int alternatePushDir;
+            bool res;
+            
+            //if y direction != 0, then we can ONLY try pushing in 1 direction, which is backwards
+            if (initialPushDir.y != 0) {
+                alternatePushDir = new Vector2Int(dirX, 0);
+                reactionCell = current.GetRelativeCell(alternatePushDir);
+                res = Push(reactionCell, alternatePushDir);
+
+                res = res && ForceMoveUnitSnappy(alternatePushDir);
+                return res;
+            }
+            
+            //y == 0, so push up / down
+            
+            //try pushing up
+            alternatePushDir = new Vector2Int(0, 1);
+            reactionCell = current.Up();
+            res = Push(reactionCell, alternatePushDir);
+
+            if (res)
+                return ForceMoveUnitSnappy(alternatePushDir);
+            
+            
+            //try pushing down
+            alternatePushDir = new Vector2Int(0, -1);
+            reactionCell = current.Down();
+            res = Push(reactionCell, alternatePushDir);
+
+            if (res)
+                return ForceMoveUnitSnappy(alternatePushDir);
+
+            return false;
+            
+        }
+        
+
+        private bool Push(GridCell cell, Vector2Int pushDir) {
+            if (cell == null)
+                return false;
+            
+            if (!cell.isOccupied)
+                return true;
+
+            EntityUnit occupied = cell.OccupiedUnit;
+            if (occupied == null)
+                return true;
+
+            return occupied.PushReaction(pushDir);
+        }
+
+
+        //
+        public virtual void TerminalTerraformReaction() {
+            Despawn();
+        }
+
         
         
 
@@ -167,6 +260,7 @@ namespace Entities.Unit
 
             return true;
         }
+
 
 
 

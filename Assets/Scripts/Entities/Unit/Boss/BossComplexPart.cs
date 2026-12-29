@@ -20,6 +20,19 @@ namespace Entities.Unit.Boss
             //to the core instead
             
         }
+        
+        
+        
+        
+        public override bool BlocksTerraform() {
+            return true;
+        }
+
+        public override void TerminalTerraformReaction() {
+            float damage = maxHealth / 10f;
+            TakeDamage(damage);
+        }
+        
 
         public override bool AddEffect(EntityEffect effect) {
             if (formation == null)

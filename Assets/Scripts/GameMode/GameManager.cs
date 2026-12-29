@@ -41,11 +41,14 @@ namespace GameMode
             entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
             
             entityManager.GetEntity(EntityType.Dummy, new Vector3(5, 4, 0));
-
-            entityManager.GetEntity(EntityType.BossCore, new Vector3(6, 3, 0));
-
-            GridCell cell = GridManager.instance.GetTileByIndex(6, 0);
-            cell.AddEffect(new EffectBurning(cell, 30, false));
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(6, 4, 0));
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(7, 4, 0));
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(8, 4, 0));
+            //
+            // entityManager.GetEntity(EntityType.BossCore, new Vector3(6, 3, 0));
+            //
+            // GridCell cell = GridManager.instance.GetTileByIndex(6, 0);
+            // cell.AddEffect(new EffectBurning(cell, 30, false));
 
 
 

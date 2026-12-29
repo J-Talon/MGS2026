@@ -1,13 +1,16 @@
 // Authors: [Jacky, Jeremy, Mark]
 
+using System;
 using System.Collections.Generic;
 using System.Data;
 using Entities.Abstract;
 using Entities.Collectable.Base;
 using Entities.Unit;
 using Event;
+using GameMode.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 namespace Grid
 {
@@ -126,6 +129,41 @@ namespace Grid
         }
 
 
+        
+        
+        /*
+         *
+         * direction: direction of terraform (left (-1) or right (1))
+         * 
+         * performs pre-terraform actions
+         * return: whether the terraform should be cancelled 
+         */
+        private bool PreTerraformActions(int direction, GridColumnDecorator nextColumn)
+        {
+           List<GridCell> cells = GridHelper.OccupiedColCells(nextColumn.GetXIndex());
+           bool cancel = false;
+
+           List<EntityUnit> affected = new List<EntityUnit>();
+           foreach (GridCell cell in cells) {
+               EntityUnit unit = cell.OccupiedUnit;
+               if (unit == null) continue; //technically shouldn't happen
+
+               cancel = cancel || unit.BlocksTerraform();
+               affected.Add(unit);
+           }
+
+           if (cancel)
+               return true;
+           
+           
+           foreach (EntityUnit unit in affected) {
+               unit.PushReaction(new Vector2Int(direction, 0));
+           }
+
+           return false;
+        }
+
+
         /**
          * @author Talon J
          * Advances territory by 1 column, respecting chaining rules for cell types
@@ -137,15 +175,21 @@ namespace Grid
             GridColumnDecorator decorator = null;
             int? terraformedColumn = null;
             int iters = 0;
+            int dir = friendly ? 1 : -1;
+            
             do
             {
-                if (iters > 0)
-                {
-                    int next = friendly ? _state.meridian + 1 : _state.meridian;
-                    GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(next, null);
-                    if (nextColumn == null) break;
+                
+                
+                int next = friendly ? _state.meridian + 1 : _state.meridian;
+                GridColumnDecorator nextColumn = _state.CellColumns.GetValueOrDefault(next, null);
+                if (nextColumn == null) break;
+                
+                if (iters > 0 && nextColumn.GetCellType() != CellType.Chaining) break;
 
-                    if (nextColumn.GetCellType() != CellType.Chaining) break;
+                bool cancel = PreTerraformActions(dir, nextColumn);
+                if (cancel) {
+                    break;
                 }
 
                 terraformedColumn = AdvanceTerritory(friendly);
@@ -205,6 +249,8 @@ namespace Grid
         /// Tries the player's own row first, then rows above/below in order of distance.
         /// Returns false only if every row is full of players all the way to the grid edge.
         /// </summary>
+        /// 
+        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
         private bool PushPlayer(EntityUnit player, Vector2Int position)
         {
             int targetX = position.x - 1;
@@ -223,6 +269,7 @@ namespace Grid
         /// and the first non-player unit in the way is despawned.
         /// Returns false if the row is players all the way to the grid edge.
         /// </summary>
+        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
         private bool MakeRoom(int targetColumn, int row)
         {
             int? freeColumn = FindPushTarget(targetColumn, row);
@@ -233,7 +280,11 @@ namespace Grid
 
             // shift the chain of players, starting with the one next to the freed cell
             for (int column = freeColumn.Value + 1; column <= targetColumn; column++)
-                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(Vector2Int.left);
+            {
+                EntityUnit occupiedUnit = _state.Cells[new Vector2Int(column, row)].OccupiedUnit;
+                if (occupiedUnit != null)
+                    occupiedUnit.ForceMoveUnitSnappy(Vector2Int.left);
+            }
 
             return true;
         }
@@ -242,6 +293,7 @@ namespace Grid
         /// Scans row leftward from startColumn for the first cell that is empty or holds a non-player unit.
         /// Returns that column, or null if the row is players all the way to the grid edge.
         /// </summary>
+        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
         private int? FindPushTarget(int startColumn, int row)
         {
             for (int column = startColumn; column >= _state.xMin; column--)
