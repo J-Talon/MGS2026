@@ -5,6 +5,7 @@
 //edited by - Jordan Nov 08, 2026
 //edited by - Jordan Nov 20, 2026
 //Dec 3 - Talon - Chlorophyll II
+//edited by - Jordan Dec 24, 2026
 
 using Entities.Abstract;
 using Event;
@@ -13,6 +14,7 @@ using UnityEngine;
 using Entities.Unit;
 using Entities.Unit.Behaviour;
 using Grid;
+using System;
 
 /// <summary>
 /// This script manages the player controller, handling player input and movement within the game.
@@ -98,6 +100,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.spellPressed.AddEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.EntityDeathEvent.AddEventListener(OnEntityDeath);
         GameplayEvents.EntityEvents.UnitMoveEvent.AddEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.AddEventListener(OnTerraform);
     }
 
     //unsubscribe the events
@@ -110,6 +113,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
         GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
         bufferedMovement = null;
     }
 
@@ -122,6 +126,7 @@ public class PlayerController : MonoBehaviour
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
+        GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
         bufferedMovement = null;
     }
 
@@ -208,6 +213,19 @@ public class PlayerController : MonoBehaviour
     {
         spellCaster.CastDeckSpell(deckIndex);
     }
+
+    //when player terraforms, if the players reticle was on that enemy column that was terraformed, it needs to be adjusted to the next existing enemy column
+    //this is so the player doesnt aim on their own territory
+    //function has parameters because the event says so, even though its unused. Jank 
+    public void OnTerraform((int, int, bool) unusedVariable)
+    {
+        GridCell cell = GridManager.instance.GetTileAtPosition(crosshairController.GetPosition());
+
+        if (cell.isFriendly == true)
+        {
+            crosshairController.SetColumn(GridManager.instance.GetEnemyGridBounds().min.x);
+        }
+    }
 }
 
 /*
@@ -227,5 +245,8 @@ now has PlayerSpellCaster instead of SpellCaster. Nothing burger change
 
 Talon - Refactor VFX manager
 
-
+///
+Jordan Dec 24, 2026
+added support for the OnTerraform event in the PlayerController.
+this was for reticle adjustments during terraforming so it doesnt cause aiming on players own territory
 */

@@ -1,5 +1,5 @@
 //author - Jordan -> Nov 13, 2026
-//edited - Jordan -> Dec 17, 2026
+//edited - Jordan -> Dec 24, 2026
 
 using Entities.Abstract;
 using Entities.Projectile.ProjectileTypes;
@@ -12,7 +12,14 @@ public class SpellActionEndless : SpellAction
     private float meteorTimer; //helps with the above
     public float speed; //speed it travels
     public float travelTime; //how long it travels
-    public float angle; //angle it crashes down at. The reference angle is based upon the horizontal ground, rising upward, with the pivot being the targeted grid. 0 deg is horizontal, 90 is vertical
+
+    //angle it crashes down at.
+    //the reference angle is based upon the horizontal ground, rising upward, with the pivot being the targeted grid. 0 deg is horizontal, 90 is vertical.
+    //angle looks like this from the player perspective crashing onto an enemy grid (diagonal being the ShootingStar path of travel)
+    //45 degree ish -> _\
+    //90 degree ish -> _|
+    public float angle; 
+
     private SpellExplosion explosion; //kaboom
 
     //set the stuff from the settings. See MeteorSettings.cs
@@ -75,12 +82,16 @@ public class SpellActionEndless : SpellAction
             castingData.spellCaster.GetIsFriendly() // Jeremy - BUG - I believe this is improperly getting allegiance
         );
 
+        //do explode thing
         void Explode()
         {
             explosion.StartExplosion(impactGrid, castingData);
         }
 
         ShootingStar shootingStar = entity.GetComponent<ShootingStar>();
+        shootingStar.RandomSprite(); //random sprite cause its fun
+
+        //start the shooting star (wow, really? i couldnt tell)
         shootingStar.StartShootingStar(new Vector2(castingData.targetGrid.x + xDisplacement, castingData.targetGrid.y + yDisplacement), impactGrid, travelTime, Explode);
     }
 }
@@ -92,4 +103,9 @@ Jordan - Dec 17, 2026
 
 Added the actual projectile. All the stuff is to support the ShootingStar and make it actual math and actually work (like with MakeShootingStar())
 See ShootingStar.cs for more details about stuff here
+
+///
+Jordan - Dec 24, 2026
+
+Added the ability to randomize the sprite because its fun
 */

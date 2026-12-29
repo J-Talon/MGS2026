@@ -1,8 +1,12 @@
 //author - Jordan -> Nov 08, 2026
+//edited by Jordan - Dec 24, 2026
 
 using Entities.Unit;
 using Grid;
 using UnityEngine;
+using Entities.Abstract;
+using Entities.Unit;
+using Grid;
 
 //retreating back
 public class SpellActionRetreat : SpellAction
@@ -35,10 +39,12 @@ public class SpellActionRetreat : SpellAction
         //do the time stuff for the travelling
         travelTimer = travelTimer - Time.deltaTime;
         Retreat();
+        castingData.occupiedGrid = castingData.spellCaster.PassingUnitOverlapping(castingData.occupiedGrid);
 
         //done travelling? end the action
         if (travelTimer < 0f)
         {
+            FinishRetreat();
             EndAction();
         }
     }
@@ -59,7 +65,6 @@ public class SpellActionRetreat : SpellAction
     }
 
     //lerp of the dash to move the player
-    //is flawed, doesnt actually update players occupancy states, so no collecting or taking damage from the travel (players original grid takes the damage)
     public void Retreat()
     {
         float lerpTime = 1f - (travelTimer / travelTime);
@@ -85,4 +90,29 @@ public class SpellActionRetreat : SpellAction
 
         castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, startingCell.GetCellPosition(), lerpTime);
     }
+
+    //this plays after Retreat(). Reason for this is that sometimes, the retreats end location could be terraformed to hostile mid spell.
+    //so we gotta push the user back until a valid grid is found
+    private void FinishRetreat()
+    {
+        EntityUnit caster = castingData.spellCaster;
+        Vector2Int endGrid = castingData.casterGrid;
+        GridCell cell = GridManager.instance.GetTileAtPosition(endGrid);
+
+        while (cell != null && cell.isFriendly != caster.GetIsFriendly())
+        {
+            endGrid = endGrid - castingData.direction;
+            cell = GridManager.instance.GetTileAtPosition(endGrid);
+        }
+
+        GridManager.instance.GetManipulator().PushUnit(caster, endGrid, -castingData.direction);
+    }
 }
+
+/*
+CHANGELOG
+///
+Jordan - Dec 24, 2026
+
+Added Passing state support, as well as push support for cases when the retreat ends on an hostile grid becasue of mid spell terraforming
+*/

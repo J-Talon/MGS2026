@@ -1,4 +1,5 @@
 //author - Jordan -> Nov 08, 2026
+//edited by Jordan - Dec 24, 2026
 
 using UnityEngine;
 
@@ -18,11 +19,14 @@ public class SpellActionDash : SpellAction
     }
 
     //more setting of stuff, overriden function, see SpellAction.cs
+    //also caster now in Passing state. See EntityUnit.cs
     public override void OnPerformAction()
     {
         SetTargetGrid();
         travelTimer = travelTime;
         startPosition = castingData.spellCaster.transform.position;
+        castingData.occupiedGrid = Vector2Int.RoundToInt(startPosition);
+        castingData.spellCaster.EnterPassingState();
     }
 
     //more setting of stuff, overriden function, see SpellAction.cs
@@ -31,6 +35,7 @@ public class SpellActionDash : SpellAction
         //do the time stuff for the travelling
         travelTimer = travelTimer - Time.deltaTime;
         Dash();
+        castingData.occupiedGrid = castingData.spellCaster.PassingUnitOverlapping(castingData.occupiedGrid);
 
         //travelling is done, now do the time stuff for the startupDelay of the slash
         if (travelTimer <= 0f)
@@ -55,7 +60,6 @@ public class SpellActionDash : SpellAction
     }
 
     //lerp of the dash to move the player
-    //is flawed, doesnt actually update players occupancy states, so no collecting or taking damage from the travel (players original grid takes the damage)
     public void Dash()
     {
         float lerpTime = 1f - (travelTimer / travelTime);
@@ -63,3 +67,12 @@ public class SpellActionDash : SpellAction
         castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, castingData.targetGrid - castingData.direction, lerpTime);
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+added support for the Passing state, aka, updating spellCastingData and entering the Passing state
+*/
