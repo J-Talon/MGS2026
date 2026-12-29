@@ -1,5 +1,6 @@
 //author - Jordan -> Nov 08, 2026
 //edited by Jordan - Nov 20, 2026
+//edited by Daniel (devlenko) - Dec 29, 2026
 
 using System.Collections.Generic;
 using Entities.Unit;
@@ -98,6 +99,20 @@ namespace Spells
                 actionIndex = actionIndex + 1;
                 currentAction = actionList[actionIndex];
                 currentAction.PerformAction();
+            }
+        }
+
+        /// <summary>
+        /// Stops the VFX for each action within the spell.
+        /// </summary>
+        /// <remarks>Author: Daniel (devlenko)</remarks>
+        public void StopSpellVFX()
+        {
+            foreach (SpellAction action in actionList)
+            {
+                // Keep the highlights if a bomb is mid-air, stop them otherwise
+                if (action is SpellActionHighlight actionHighlight && currentAction is not SpellActionLob)
+                    actionHighlight.StopHighlights();
             }
         }
     }

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using Explosions;
 using FX.VFX.Base;
 using Grid;
@@ -23,7 +25,7 @@ public class ExplosionHighlight
         this.areaSize = areaSize;
     }
 
-    public async void SpawnHighlights(SpellCastingData castingData)
+    public async void SpawnHighlights(SpellCastingData castingData, CancellationTokenSource cts)
     {
         List<VisualEffect> highlights = new();
         List<VisualEffect> hiddenHighlights = new();
@@ -46,7 +48,8 @@ public class ExplosionHighlight
             Debug.Log($"Visible Highlights: {visible}");
         }
 
-        await Awaitable.WaitForSecondsAsync(durationSeconds);
+        try { await Awaitable.WaitForSecondsAsync(durationSeconds, cts.Token); }
+        catch (OperationCanceledException) {}
         
         highlights.ForEach(h => h.Stop());
 

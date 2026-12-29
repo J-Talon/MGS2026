@@ -3,6 +3,7 @@
 //edited by Jordan - Nov 22, 2026
 //edited by Jordan - Nov 27, 2026
 //edited by Angad - Nov 29, 2026
+//edited by Daniel (devlenko) - Dec 29, 2026
 
 using Entities.Unit;
 using Event;
@@ -196,6 +197,15 @@ public abstract class SpellCaster : MonoBehaviour
         {
             activeSpells[i].CancelSpell();
         }
+    }
+
+    /// <summary>
+    /// Stops each spell's VFX.
+    /// </summary>
+    /// <remarks>Author: Daniel (devlenko)</remarks>
+    public void StopSpellVFX()
+    {
+        activeSpells.ForEach(s => s.StopSpellVFX());
     }
 }
 

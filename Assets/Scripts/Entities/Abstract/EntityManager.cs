@@ -1,6 +1,7 @@
 //who the fuck authored this file?
 //edited by Jordan - November 20, 2026
 //eduted by Angad - November 28, 2026
+//edited by Daniel (devlenko) - December 29, 2026
 
 using System.Collections.Generic;
 using Effect.EntityEffect;
@@ -214,6 +215,7 @@ namespace Entities.Abstract
             }
 
             //disable and ensure it won't be removed on scene change, etc...
+            entity.gameObject.GetComponent<SpellCaster>()?.StopSpellVFX();
             entity.gameObject.SetActive(false);
             entity.SetAlive(false);
 
