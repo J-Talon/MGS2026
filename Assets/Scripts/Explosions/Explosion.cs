@@ -1,4 +1,5 @@
 // Author: Jeremy
+//edited by Jordan - Dec 24, 2026
 
 using System;
 using System.Collections.Generic;
@@ -105,10 +106,18 @@ namespace Explosions
             Units.Clear();
             foreach (GridCell cell in Cells)
             {
+                //specifically for passing units (like during a dash or retreat, aka going over a cell, but not occupying it). See SpellActionDash.cs and SpellActionRetreat.cs
+                EntityUnit passingUnit = cell.PassingUnit;
+                if (passingUnit != null && (Source == null || Source.IsHostile(passingUnit)))
+                {
+                    Units.Add(passingUnit);
+                }
+
                 EntityUnit unit = cell.OccupiedUnit;
-                if (unit == null) continue;
-                if (Source != null && !Source.IsHostile(unit)) continue;
-                Units.Add(unit);
+                if (unit != null && (Source == null || Source.IsHostile(unit)))
+                {
+                    Units.Add(unit);
+                }
             }
         }
 
@@ -165,3 +174,13 @@ namespace Explosions
         }
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+added support for the Passing state in the AllocateUnits() so passing entities get hit. 
+This is for dash/retreat, because the user will move over grids, even if they are occupied, but they still need a way to get hit without overwriting occupancy
+*/
