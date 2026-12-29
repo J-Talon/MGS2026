@@ -231,53 +231,86 @@ namespace Grid
                 EntityUnit unit = cell.OccupiedUnit;
                 if (!unit || unit.GetIsFriendly() == newOwnerFriendly) continue;
 
+                
+                
                 /*
-                If you want the enemies to get killed on terraform, then uncomment this and comment out all the code below
+                 * This is sorta overriden by the push reaction of entities, but the finish retreat function from the dash spell is required for full
+                 * functionality
+                 *
+                 * - Talon J
+                 *
+                 * 
+                 */
+                
+                
+             //   If you want the enemies to get killed on terraform, then uncomment this and comment out all the code below
 
                 // If player then push left
                 
-                if (EntityType.Player.Equals(unit.GetEntityType()))
-                {
-                    if (!PushUnit(unit, position + Vector2Int.left, Vector2Int.left))
-                        Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
+                // if (EntityType.Player.Equals(unit.GetEntityType()))
+                // {
+                //     if (!PushUnit(unit, position + Vector2Int.left, Vector2Int.left))
+                //         Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
+                //
+                //     continue;
+                // }
+                //
+                // // Handle all other units. EntityUnit.Despawn frees the cell
+                //
+                // unit.Despawn();
 
-                    continue;
-                }
-
-                // Handle all other units. EntityUnit.Despawn frees the cell
-
-                unit.Despawn();
-
-                */
-
+                //-------------------------------------------------------------------------------
+                
+                
                 //if player then push left
                 //if bad guy, push right
-                Vector2Int pushDirection;
-
-                if (newOwnerFriendly == true)
-                {
-                    pushDirection = Vector2Int.right;
-                }
-
-                else
-                {
-                    pushDirection = Vector2Int.left;
-                }
-
-                if (unit.GetEntityType().GetEntityClassification() == EntityClassification.Unit)
-                {
-                    if (!PushUnit(unit, position + pushDirection, pushDirection))
-                        Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
-
-                    continue;
-                }
-
-                // Handle all other units. EntityUnit.Despawn frees the cell
-
-                unit.Despawn();
+                // Vector2Int pushDirection;
+                //
+                // if (newOwnerFriendly == true)
+                // {
+                //     pushDirection = Vector2Int.right;
+                // }
+                //
+                // else
+                // {
+                //     pushDirection = Vector2Int.left;
+                // }
+                //
+                // if (unit.GetEntityType().GetEntityClassification() == EntityClassification.Unit)
+                // {
+                //     if (!PushUnit(unit, position + pushDirection, pushDirection))
+                //         Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
+                //
+                //     continue;
+                // }
+                //
+                // // Handle all other units. EntityUnit.Despawn frees the cell
+                //
+                // unit.Despawn();
             }
         }
 
+        
+        //todo clean PushUnit, MakeRoom, FindPushTarget into more organized logic
+        /*
+         * Currently there's 2 things:
+         *  - spell action retreat
+         *  - EntityUnit.PushReaction()
+         *
+         *  which are modifying the push actions
+         *  PushReaction is called before a column is terraformed
+         *
+         *  whereas SpellActionRetreat runs logic potentially AFTER the column is terraformed
+         *
+         *  It is the case currently that both are needed, but maybe we can fix this in the future.
+         * 
+         *  PushReaction is needed for the boss logic.
+         *  SpellActionRetreat is needed to make the dash work properly.
+         *
+         *
+         * This doesn't sit easy with me - TJ
+         */
+        
         /// <summary>
         /// Moves a player off a terraformed column into the column to its left.
         /// Tries the player's own row first, then rows above/below in order of distance.
@@ -285,11 +318,7 @@ namespace Grid
         ///<br></br>Same for bad guys, but opposite direction
         /// </summary>
         /// 
-        [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
-        public bool PushUnit(EntityUnit unit, Vector2Int targetPosition, Vector2Int direction)
-        /// 
-    
-        {
+        public bool PushUnit(EntityUnit unit, Vector2Int targetPosition, Vector2Int direction) {
             Vector2Int unitPosition = Vector2Int.RoundToInt(unit.GetPosition());
             foreach (int y in RowsByDistance(targetPosition.y))
             {
@@ -307,8 +336,6 @@ namespace Grid
         /// Returns false if the row is players all the way to the grid edge.
         ///<br></br>Same for bad guys, but opposite direction
         /// </summary>
-        /// [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
-
         public bool MakeRoom(int targetColumn, int row, Vector2Int direction)
         
         {
@@ -320,7 +347,11 @@ namespace Grid
 
             //shift the chain of units, starting with the one next to the freed cell
             for (int column = freeColumn.Value - direction.x; column != targetColumn - direction.x; column = column - direction.x)
-                _state.Cells[new Vector2Int(column, row)].OccupiedUnit.ForceMoveUnitSnappy(direction);
+            {
+                EntityUnit occupiedUnit = _state.Cells[new Vector2Int(column, row)].OccupiedUnit;
+                if (occupiedUnit != null)
+                    occupiedUnit.ForceMoveUnitSnappy(direction);
+            }
 
             return true;
         }
@@ -330,7 +361,6 @@ namespace Grid
         /// Returns that column, or null if the row is players all the way to the grid edge.
         ///<br></br>Same for bad guys, but opposite direction 
         /// </summary>
-        [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
         private int? FindPushTarget(int startColumn, int row, int direction)
         {
             for (int column = startColumn; column >= _state.xMin && column <= _state.xMax; column = column + direction)
@@ -341,7 +371,9 @@ namespace Grid
 
             return null;
         }
-
+        
+        
+        //this should be moved into the entity classes - TJ
         //checks if the unit is pushable. If pushable, push
         private bool IsPushable(EntityUnit unit)
         {

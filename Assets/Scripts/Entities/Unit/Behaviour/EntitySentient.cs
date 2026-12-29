@@ -38,6 +38,18 @@ namespace Entities.Unit.Behaviour
             GameplayEvents.EntityEvents.EntityDeathEvent.CallEvent(this);
             base.Despawn();
         }
+        
+        
+        //we really should subclass this out into a separate turret class
+        public override bool PushReaction(Vector2Int initialPushDir)
+        {
+            if (GetEntityType().GetEntityClassification() == EntityClassification.Turret) {
+                Despawn();
+                return true;
+            }
+
+            return base.PushReaction(initialPushDir);
+        }
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created

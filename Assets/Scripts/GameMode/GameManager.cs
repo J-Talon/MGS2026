@@ -41,6 +41,18 @@ namespace GameMode
             entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
             
             entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 1, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 1, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 1, 0), true);
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 2, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 2, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 2, 0), true);
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 3, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 3, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 3, 0), true);
+            
+            
             entityManager.GetEntity(EntityType.Dummy, new Vector3(6, 4, 0));
             entityManager.GetEntity(EntityType.Dummy, new Vector3(7, 4, 0));
             entityManager.GetEntity(EntityType.Dummy, new Vector3(8, 4, 0));
