@@ -1,5 +1,7 @@
 //author - Jordan -> Nov 08, 2026
 
+using Entities.Unit;
+using Grid;
 using UnityEngine;
 
 //retreating back
@@ -10,6 +12,8 @@ public class SpellActionRetreat : SpellAction
     public float travelTime;
     public float travelTimer; //timer that helps the above
     private Vector2 startPosition; //tracks the starting position
+
+    private GridCell startingCell;
 
     //set the stuff from the settings. See RetreatSettings.cs
     public SpellActionRetreat(RetreatSettings retreatSettings)
@@ -22,6 +26,7 @@ public class SpellActionRetreat : SpellAction
     {
         travelTimer = travelTime;
         startPosition = castingData.spellCaster.transform.position;
+        startingCell = castingData.spellCaster.GetCurrentCell();
     }
 
     //more setting of stuff, overriden function, see SpellAction.cs
@@ -58,7 +63,26 @@ public class SpellActionRetreat : SpellAction
     public void Retreat()
     {
         float lerpTime = 1f - (travelTimer / travelTime);
+        EntityUnit spellCaster = castingData.spellCaster;
+        bool friendly = spellCaster.GetIsFriendly();
+        
+        Vector2Int backDir = new Vector2Int(friendly ? -1 : 1, 0);
 
-        castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, castingData.casterGrid, lerpTime);
+
+        while (startingCell.GetIsFriendly() != friendly) {
+            startingCell = startingCell.GetRelativeCell(backDir);
+         
+            //there is nowhere to run
+            if (startingCell == null) {
+                spellCaster.Despawn();
+                EndAction();
+                return;
+            }
+
+            if (!startingCell.isOccupied)
+                break;
+        }
+
+        castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, startingCell.GetCellPosition(), lerpTime);
     }
 }

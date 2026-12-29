@@ -250,7 +250,7 @@ namespace Grid
         /// Returns false only if every row is full of players all the way to the grid edge.
         /// </summary>
         /// 
-        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
+        [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
         private bool PushPlayer(EntityUnit player, Vector2Int position)
         {
             int targetX = position.x - 1;
@@ -269,7 +269,7 @@ namespace Grid
         /// and the first non-player unit in the way is despawned.
         /// Returns false if the row is players all the way to the grid edge.
         /// </summary>
-        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
+        [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
         private bool MakeRoom(int targetColumn, int row)
         {
             int? freeColumn = FindPushTarget(targetColumn, row);
@@ -293,7 +293,7 @@ namespace Grid
         /// Scans row leftward from startColumn for the first cell that is empty or holds a non-player unit.
         /// Returns that column, or null if the row is players all the way to the grid edge.
         /// </summary>
-        [Obsolete("See EntityUnit.Push(Vector2Int) instead")]
+        [Obsolete("See EntityUnit.PushReaction(Vector2Int) instead")]
         private int? FindPushTarget(int startColumn, int row)
         {
             for (int column = startColumn; column >= _state.xMin; column--)
