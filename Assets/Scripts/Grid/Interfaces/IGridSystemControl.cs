@@ -1,8 +1,10 @@
 // Authors: [Jacky, Jeremy, Mark]
+//edited by Jordan - Dec 24, 2025
 
 using System;
 using Grid;
 using UnityEngine;
+using Entities.Unit;
 
 /// <summary>
 /// Which horizontal edge of the grid a column operation applies to.
@@ -34,6 +36,9 @@ public interface IGridSystemControl
     //advances territory by 1 column respecting chaining grid types
     bool RespectfulAdvanceTerritory(bool friendly);
 
+    //push unit. Added as a helper here so it can be used in the SpellActionRetreat.cs code (unless im being dumb and there was a better way)
+    bool PushUnit(EntityUnit unit, Vector2Int targetPosition, Vector2Int direction);
+
     /// <summary>
     /// Add a new column to the grid.
     /// </summary>
@@ -57,3 +62,12 @@ public interface IGridSystemControl
     /// <param name="side">The side of the grid to remove the row from.</param>
     bool RemoveGridRow(GridRowSide side);
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+added support for the PushUnit() to be used in SpellActionRetreat.cs
+*/
