@@ -1,12 +1,14 @@
 // Authors: [Jacky, Jeremy, Mark]
 
 
+using Effect.GridEffect;
 using Entities.Abstract;
 using GameMode.Core;
 using FX.Particle.Base;
 using GameMode.LevelLogic;
 using UnityEngine;
 using GameCamera;
+using Grid;
 
 // using GameMode.Core;
 
@@ -42,6 +44,9 @@ namespace GameMode
 
             entityManager.GetEntity(EntityType.BossCore, new Vector3(6, 3, 0));
 
+            GridCell cell = GridManager.instance.GetTileByIndex(6, 0);
+            cell.AddEffect(new EffectBurning(cell, 30, false));
+
 
 
             // Test Unit with all behaviours
@@ -63,7 +68,7 @@ namespace GameMode
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
-        //    levelManager.LoadAndStart(EmbeddedLevel.Level1);
+            //    levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
         void Update()

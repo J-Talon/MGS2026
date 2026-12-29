@@ -3,6 +3,7 @@ using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Unit.Behaviour;
 using FX.VFX;
+using FX.VFX.Base;
 using Grid;
 using UnityEngine;
 
@@ -39,32 +40,45 @@ namespace Entities.Unit.Boss {
          *  => Spellllllllssssssss!!!! ... we're gonna need to define a custom spell caster class augghhhhhhh!!!!!
          *
          *
-         * so for renderering 2 ideas
+         *   boss tutorial :
+         *
+         *  The boss is 2 things:
+         *  1: A group of entities which serve as the hitbox of the boss (entity formation)
+         *  2: An EntityVFX object which acts as the visual representation of the boss
+         *
+         *  this way, we can separate out whatever crap game design wants us to do and par it onto the EntityVFX object
+         *   heck we should be able to plop a spell caster onto the VFX if we really wanted to
+         *
+         *  The idea is that the behaviour gets control of the renderer where needed.
+         *  This means that the hitbox and the renderer is detached, so if game design wants the thing to bounce, it can bounce.
+         * if they want it to fly, it can fly.
+         *
+         *  (This is why the renderer is currently just sitting there)
+         *   
          *
          *
-         * [x][ ]
-         * [ ][ ]
          * 
          */
 
         /*
          * todo:
-         * - make this class accept a spellcaster
+         * - make the boss accept a spellcaster
          * - add reactivity to terraform
-         * - reactivity to effects????
          */
         
         
         [SerializeField] private static int dimensionX = 3;
         [SerializeField] private static int dimensionY = 3;
-        
-        private EntityVFX _renderer;
+
+        private VisualEffect _coreRenderer;
         
         
         
         public override void Setup(bool friendly, EntityType type) {
             base.Setup(friendly, type);
             NewFormation(EntityType.BossComponent);
+            
+            _coreRenderer = VFXType.BossRenderer.Create(transform.position);
         }
 
         
@@ -133,6 +147,11 @@ namespace Entities.Unit.Boss {
                 return base.TryMoving(dir);
             
             return formation.TryMoving(dir);
+        }
+
+
+        public override Renderer GetRenderer() {
+            return _coreRenderer.GetRenderer();
         }
 
 

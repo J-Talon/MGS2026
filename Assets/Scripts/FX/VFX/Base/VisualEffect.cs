@@ -1,3 +1,4 @@
+using System.Data;
 using UnityEngine;
 using System.Threading;
 using Grid;
@@ -22,6 +23,7 @@ namespace FX.VFX.Base
         protected string effectType;
         protected bool initialized;
         protected int vfxID;
+        protected Renderer _renderer;
 
 
         private static int _staticId = 0;
@@ -40,6 +42,11 @@ namespace FX.VFX.Base
         {
             if (initialized)
                 return;
+
+
+            _renderer = GetComponent<Renderer>();
+            if (_renderer == null)
+                throw new InvalidConstraintException("[VisualEffect] Renderer is null!");
             
             this.effectType = type.GetAssetPath();
             this.vfxID = GenerateId();
@@ -89,9 +96,13 @@ namespace FX.VFX.Base
         {
             gameObject.transform.position = new Vector3(x, y);
         }
-        
-        
-        
+
+        public Renderer GetRenderer() {
+            return _renderer;
+        }
+
+
+
         public int GetId() {return vfxID;}
         
         public string GetAssetPath() {return effectType;}

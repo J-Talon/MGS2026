@@ -22,7 +22,7 @@ namespace Entities.Unit
         //(Talon J) effect system
         public LocalizedEffectManager<EntityEffect> Effects { get; private set; }
 
-        private Renderer _renderer;
+        protected Renderer baseRenderer;
 
         public override void OnStart()
         {
@@ -44,8 +44,8 @@ namespace Entities.Unit
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
             
-            _renderer = GetComponent<Renderer>();
-            if (_renderer == null)
+            baseRenderer = GetComponent<Renderer>();
+            if (baseRenderer == null)
                 throw new InvalidConstraintException("[EntityUnit] Renderer is null!");
         }
         
@@ -283,7 +283,7 @@ namespace Entities.Unit
         
         [NotNull]
         public virtual Renderer GetRenderer() {
-            return _renderer;
+            return baseRenderer;
         }
         
         

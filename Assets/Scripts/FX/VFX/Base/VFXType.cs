@@ -85,9 +85,10 @@ namespace FX.VFX.Base
         // TYPES add more if needed
         public static readonly VFXType GridPersistent = new VFXType("VFX/Prefabs/GridPersistent");
         public static readonly VFXType PlayerCrosshair = new VFXType("PlayerController/TestCrosshair");
-        
-        
-        
+        public static readonly VFXType BossRenderer = new VFXType("VFX/Prefabs/BossVFX");
+
+
+
     }
 }
 

@@ -108,7 +108,7 @@ MonoBehaviour:
   isFriendly: 0
   isAlive: 1
   isPlayer: 0
-  maxHealth: 1
+  maxHealth: 100
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 1
