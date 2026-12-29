@@ -85,8 +85,14 @@ public class SpellActionRetreat : SpellAction
                 return;
             }
 
-            if (!startingCell.isOccupied)
+            if (!startingCell.isOccupied || startingCell.OccupiedUnit == null)
                 break;
+            
+            bool space = startingCell.OccupiedUnit.PushReaction(backDir);
+
+            if (space)
+                break;
+            
         }
 
         castingData.spellCaster.transform.position = Vector2.Lerp(startPosition, startingCell.GetCellPosition(), lerpTime);

@@ -51,7 +51,7 @@ namespace Entities.Unit.Boss {
          *
          *  The idea is that the behaviour gets control of the renderer where needed.
          *  This means that the hitbox and the renderer is detached, so if game design wants the thing to bounce, it can bounce.
-         * if they want it to fly, it can fly.
+         *   if they want it to fly, it can fly.
          *
          *  (This is why the renderer is currently just sitting there)
          *   

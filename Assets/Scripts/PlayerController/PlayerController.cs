@@ -221,7 +221,7 @@ public class PlayerController : MonoBehaviour
     {
         GridCell cell = GridManager.instance.GetTileAtPosition(crosshairController.GetPosition());
 
-        if (cell.isFriendly == true)
+        if (cell != null && cell.isFriendly == true)
         {
             crosshairController.SetColumn(GridManager.instance.GetEnemyGridBounds().min.x);
         }

@@ -247,17 +247,17 @@ namespace Grid
 
                 // If player then push left
                 
-                // if (EntityType.Player.Equals(unit.GetEntityType()))
-                // {
-                //     if (!PushUnit(unit, position + Vector2Int.left, Vector2Int.left))
-                //         Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
-                //
-                //     continue;
-                // }
-                //
-                // // Handle all other units. EntityUnit.Despawn frees the cell
-                //
-                // unit.Despawn();
+                if (EntityType.Player.Equals(unit.GetEntityType()))
+                {
+                    if (!PushUnit(unit, position + Vector2Int.left, Vector2Int.left))
+                        Debug.LogWarning("[GridManipulator] No room to push unit off terraformed column " + x);
+                
+                    continue;
+                }
+                
+                // Handle all other units. EntityUnit.Despawn frees the cell
+                
+                unit.Despawn();
 
                 //-------------------------------------------------------------------------------
                 
