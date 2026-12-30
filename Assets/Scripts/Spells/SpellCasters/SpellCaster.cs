@@ -3,6 +3,7 @@
 //edited by Jordan - Nov 22, 2026
 //edited by Jordan - Nov 27, 2026
 //edited by Angad - Nov 29, 2026
+//edited by Daniel (devlenko) - Dec 29, 2026
 
 using Entities.Unit;
 using Event;
@@ -19,6 +20,8 @@ public abstract class SpellCaster : MonoBehaviour
     public List<SpellDeck> decks = new List<SpellDeck>(); //list of decks
     private List<float> deckCooldowns = new List<float>(); //cooldown for each deck (which is set to diff values by each individual spellCard
     private List<Spell> activeSpells = new List<Spell>(); //a list that holds each spell that is currently in action (cause without it, the older active ones malfunction)
+
+    protected TargetUpdateLock targetUpdateLock = new(); // determines if the caster should recalculate the target's position
 
     private void Awake()
     {
@@ -133,6 +136,7 @@ public abstract class SpellCaster : MonoBehaviour
 
         //build the spell. See SpellBuilder.cs
         Spell spell = SpellBuilder.CreateSpell(spellCard, direction);
+        spell.TargetUpdateLock = targetUpdateLock;
 
         //starts the spell (like actually using the spell)
         spell.StartSpell(spellCaster, GetTargetGrid);
@@ -196,6 +200,15 @@ public abstract class SpellCaster : MonoBehaviour
         {
             activeSpells[i].CancelSpell();
         }
+    }
+
+    /// <summary>
+    /// Stops each spell's VFX.
+    /// </summary>
+    /// <remarks>Author: Daniel (devlenko)</remarks>
+    public void StopSpellVFX()
+    {
+        activeSpells.ForEach(s => s.StopSpellVFX());
     }
 }
 

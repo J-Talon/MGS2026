@@ -59,7 +59,16 @@ namespace FX.VFX.Base
             VisualEffectsManager.GetInstance().Clear(this);
             Destroy(gameObject);
         }
-        
+
+        /// <summary>
+        /// Returns the effect's current position vector.
+        /// </summary>
+        /// <returns>A <c>Vector2</c> containing the effect's position.</returns>
+        /// <remarks>Author: Daniel (devlenko)</remarks>
+        public Vector2 GetPosition()
+        {
+            return gameObject.transform.position;
+        }
 
         public virtual void SetPosition(GridCell position)
         {
