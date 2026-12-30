@@ -28,6 +28,8 @@ namespace Effect.Abstract
         
         public virtual void PreOnGridMove(GridCell oldCell, GridCell newCell, Vector2Int moveDir, ref bool isCancelled) { }
 
+        public virtual void PostOnGridMove(GridCell oldCell, GridCell newCell, Vector2Int movDir) { }
+
         /*
          * on a damage interaction, there's 2 things to consider:
          * - The effects that the victim has

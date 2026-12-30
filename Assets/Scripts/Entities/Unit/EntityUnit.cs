@@ -3,6 +3,7 @@
 //edited by Jordan - Dec 24, 2026
 
 using System;
+using System.Data;
 using Effect.Abstract;
 using Entities.Abstract;
 using Entities.Collectable.Base;
@@ -22,6 +23,7 @@ namespace Entities.Unit
         //(Talon J) effect system
         public LocalizedEffectManager<EntityEffect> Effects { get; private set; }
 
+        protected Renderer baseRenderer;
 
         public override void OnStart()
         {
@@ -37,11 +39,17 @@ namespace Entities.Unit
         {
             base.Setup(friendly, type);
             Effects = new LocalizedEffectManager<EntityEffect>();
+            
 
             IGridSystemView gridManager = GridManager.instance;
             GridCell cell = gridManager.GetTileAtPosition(Vector2Int.RoundToInt(gameObject.transform.position));
             cell.EntityUnitOccupy(this); //register self to new cell
+            
+            baseRenderer = GetComponent<Renderer>();
+            if (baseRenderer == null)
+                throw new InvalidConstraintException("[EntityUnit] Renderer is null!");
         }
+        
 
 
         /// <summary>
@@ -59,7 +67,7 @@ namespace Entities.Unit
                     .GetEntity(projectileType, new Vector3(firePos.x, firePos.y, -1), isFriendly);
         }
 
-        public bool AddEffect(EntityEffect effect)
+        public virtual bool AddEffect(EntityEffect effect)
         {
             return this.Effects.AddEffect(effect);
         }
@@ -163,9 +171,94 @@ namespace Entities.Unit
                 throw new NullReferenceException("[EntityUnit] The referenced entity unit isn't on a grid cell!");
             return cell;
         }
+
+
+        //whether the entity will stop terraforming actions
+        public virtual bool BlocksTerraform() {
+            return false;
+        }
         
+        
+        /*
+         * @author talon j
+         * The reaction that the entity has to being pushed by another entity
+         * mostly for terraforming actions
+         *
+         * return: true -> this entity created vacant space (it was destroyed or moved to another tile)
+         *         false -> this entity did not move
+         *
+         * to avoid a never ending chain of calls, direction should be limited implicitly.
+         * this means that if you push (0,1), the next entity cannot push (0,-1), as well as the
+         * direction towards the enemy grid
+         *
+         * [!] this is a recursive method
+         */
+        public virtual bool PushReaction(Vector2Int initialPushDir) {
+            int dirX = isFriendly ? -1 : 1;
+            
+            GridCell current = GetCurrentCell();
+            GridCell reactionCell = current.GetRelativeCell(initialPushDir);
+            
+            
+            //case 1  - move in direction of push
+            if (Push(reactionCell, initialPushDir))
+                return ForceMoveUnitSnappy(initialPushDir);
+            
+            //case 2 - push offset
+            // -->   [^ v]   |   ^  [ --> ]
+
+            Vector2Int alternatePushDir;
+            bool res;
+            
+            //if y direction != 0, then we can ONLY try pushing in 1 direction, which is backwards
+            if (initialPushDir.y != 0) {
+                alternatePushDir = new Vector2Int(dirX, 0);
+                reactionCell = current.GetRelativeCell(alternatePushDir);
+                res = Push(reactionCell, alternatePushDir);
+
+                res = res && ForceMoveUnitSnappy(alternatePushDir);
+                return res;
+            }
+            
+            //y == 0, so push up / down
+            
+            //try pushing up
+            alternatePushDir = new Vector2Int(0, 1);
+            reactionCell = current.Up();
+            res = Push(reactionCell, alternatePushDir);
+
+            if (res)
+                return ForceMoveUnitSnappy(alternatePushDir);
+            
+            
+            //try pushing down
+            alternatePushDir = new Vector2Int(0, -1);
+            reactionCell = current.Down();
+            res = Push(reactionCell, alternatePushDir);
+
+            if (res)
+                return ForceMoveUnitSnappy(alternatePushDir);
+
+            return false;
+            
+        }
         
 
+        private bool Push(GridCell cell, Vector2Int pushDir) {
+            if (cell == null)
+                return false;
+            
+            if (!cell.isOccupied)
+                return true;
+
+            EntityUnit occupied = cell.OccupiedUnit;
+            if (occupied == null)
+                return true;
+
+            return occupied.PushReaction(pushDir);
+        }
+
+        
         public sealed override bool TakeDamage(float attackDamage)
         {
             return this.TakeDamage(attackDamage, null);
@@ -198,7 +291,7 @@ namespace Entities.Unit
         /// Talon J: Add return true or false for whether the movement was successful
         /// </summary>
         /// <param name="deltaMovement"></param>
-        public bool MoveUnitSnappy(Vector2Int deltaMovement)
+        public virtual bool MoveUnitSnappy(Vector2Int deltaMovement)
         {
             Vector2Int oldPos = Vector2Int.RoundToInt(gameObject.transform.position);
             Vector2Int newPos = Vector2Int.RoundToInt(gameObject.transform.position) + deltaMovement;
@@ -230,6 +323,9 @@ namespace Entities.Unit
 
             newCell.EntityUnitOccupy(this); //register self to new cell
             transform.position = new Vector3(newPos.x, newPos.y, transform.position.z);
+            Effects.EffectCallback((effect) => {
+                effect.PostOnGridMove(oldCell, newCell, deltaMovement);
+            });
 
             // Raise move event
             GameplayEvents.EntityEvents.UnitMoveEvent.CallEvent((this, oldPos, newPos));
@@ -237,11 +333,37 @@ namespace Entities.Unit
             return true;
         }
 
+
+
+
+        /*
+         * @author Talon J
+         * returns whether the direction that the entity wants to move towards is legal
+         * i.e there are no entities blocking, it's not hostile, etc
+         * DOES NOT account for effects
+         *
+         * ideally I'd wanna refactor the entire architecture to be more robust
+         * cause this is a C + V
+         * we'll have to worry about that later unfortunately cause this will be a can of worms already
+         */
+        public bool IsLegalMove(Vector2Int delta) {
+            Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);
+            Vector2Int newPos = oldPos + delta;
+            IGridSystemView grid = GridManager.instance;
+            GridCell newCell = grid.GetTileAtPosition(newPos);
+
+            // Fail cases
+            if (newCell == null || newCell.isOccupied || newCell.isFriendly != isFriendly) return false;
+            return true;
+        }
+
         /// <summary>
         /// Moves the unit even if an effect would cancel the move (e.g. ensnare). Used for terraform knockback.
         /// Returns false if the target cell is missing, occupied, or not this unit's territory.
         /// </summary>
-        public bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
+        ///
+        /// todo: separate this out into a push() method and a true forciblyMove() method
+        public virtual bool ForceMoveUnitSnappy(Vector2Int deltaMovement)
         {
             Vector2Int oldPos = Vector2Int.RoundToInt(transform.position);
             Vector2Int newPos = oldPos + deltaMovement;
@@ -278,34 +400,35 @@ namespace Entities.Unit
 
             Effects.Tick(Time.deltaTime);
 
-            if (!isInvulnerable && currentHealth <= 0)
-            {
+            if (!isInvulnerable && currentHealth <= 0) {
                 Despawn();
             }
         }
+        
 
-        public bool MoveUp()
+        public virtual bool MoveUp()
         {
             return TryMoving(Vector2Int.up);
         }
 
-        public bool MoveRight()
+        public virtual bool MoveRight()
         {
             return TryMoving(Vector2Int.right);
         }
 
-        public bool MoveDown()
+        public virtual bool MoveDown()
         {
             return TryMoving(Vector2Int.down);
         }
 
-        public bool MoveLeft()
+        public virtual bool MoveLeft()
         {
             return TryMoving(Vector2Int.left);
         }
+        
 
         // function to try to move in a direction, if it can it will
-        public bool TryMoving(Vector2Int dir)
+        public virtual bool TryMoving(Vector2Int dir)
         {
             Vector2Int currentPosition = Vector2Int.RoundToInt(GetPosition());
             Vector2Int newPosition = currentPosition + dir;
@@ -322,6 +445,14 @@ namespace Entities.Unit
 
             return false;
         }
+        
+        
+        [NotNull]
+        public virtual Renderer GetRenderer() {
+            return baseRenderer;
+        }
+        
+        
     }
 }
 

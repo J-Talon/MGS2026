@@ -104,27 +104,22 @@ public class PlayerController : MonoBehaviour
     }
 
     //unsubscribe the events
-    private void OnDisable()
-    {
+    private void OnDisable() {
+        UnregisterEvents();
+    }
+
+    //unsubscribe the events
+    private void OnDestroy() {
+        UnregisterEvents();
+    }
+
+    private void UnregisterEvents() {
         GameplayEvents.Input.movePressed.RemoveEventListener(OnMovePressed);
         GameplayEvents.Input.moveReleased.RemoveEventListener(OnMoveReleased);
         GameplayEvents.Input.crosshairLeftPressed.RemoveEventListener(OnCrosshairLeft);
         GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
         GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.EntityDeathEvent.RemoveEventListener(OnEntityDeath);
-        GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
-        GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
-        bufferedMovement = null;
-    }
-
-    //unsubscribe the events
-    private void OnDestroy()
-    {
-        GameplayEvents.Input.movePressed.RemoveEventListener(OnMovePressed);
-        GameplayEvents.Input.moveReleased.RemoveEventListener(OnMoveReleased);
-        GameplayEvents.Input.crosshairLeftPressed.RemoveEventListener(OnCrosshairLeft);
-        GameplayEvents.Input.crosshairRightPressed.RemoveEventListener(OnCrosshairRight);
-        GameplayEvents.Input.spellPressed.RemoveEventListener(OnSpellCast);
         GameplayEvents.EntityEvents.UnitMoveEvent.RemoveEventListener(OnUnitMoved);
         GameplayEvents.Grid.GridTerraformEvent.RemoveEventListener(OnTerraform);
         bufferedMovement = null;
@@ -221,7 +216,7 @@ public class PlayerController : MonoBehaviour
     {
         GridCell cell = GridManager.instance.GetTileAtPosition(crosshairController.GetPosition());
 
-        if (cell.isFriendly == true)
+        if (cell != null && cell.isFriendly == true)
         {
             crosshairController.SetColumn(GridManager.instance.GetEnemyGridBounds().min.x);
         }

@@ -10,10 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 5071743001550006925}
   - component: {fileID: 5353037503270121729}
-  - component: {fileID: 713163517988980266}
-  - component: {fileID: 6176482322328452479}
+  - component: {fileID: 9016892074970297955}
   m_Layer: 0
-  m_Name: UnitTest
+  m_Name: BossComponent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92,7 +91,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &713163517988980266
+--- !u!114 &9016892074970297955
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -101,30 +100,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 8447654008913998862}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5474a764a25aa204da33ccb929e89335, type: 3}
+  m_Script: {fileID: 11500000, guid: 4f6afe86802c43fba75cd6e340182c03, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Entity.Unit.Behaviour.EntitySentient
+  m_EditorClassIdentifier: Assembly-CSharp::Entities.Unit.Boss.BossComplexPart
   isInvulnerable: 0
   isFriendly: 0
   isAlive: 1
   isPlayer: 0
-  isHoldingBoomerang: 1
   maxHealth: 100
-  damage: 10
   speed: 1
   maxLifeSpan: 0
   movementTickTimer: 1
   currentHealth: 0
   spawnTime: 0
---- !u!114 &6176482322328452479
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8447654008913998862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6a5c352209b4246a682fc792fdf726, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Entity.Unit.Behaviour.Movement.EntityRandomMovement
+  target: {fileID: 0}

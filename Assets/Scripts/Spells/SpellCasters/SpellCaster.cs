@@ -25,7 +25,7 @@ public abstract class SpellCaster : MonoBehaviour
         spellCaster = GetComponent<EntityUnit>();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         //lowers the cooldowns of each deck
         for (int i = 0; i < deckCooldowns.Count; i = i + 1)

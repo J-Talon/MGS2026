@@ -1,12 +1,14 @@
 // Authors: [Jacky, Jeremy, Mark]
 
 
+using Effect.GridEffect;
 using Entities.Abstract;
 using GameMode.Core;
 using FX.Particle.Base;
 using GameMode.LevelLogic;
 using UnityEngine;
 using GameCamera;
+using Grid;
 
 // using GameMode.Core;
 
@@ -35,21 +37,32 @@ namespace GameMode
 
             levelManager = LevelManager.GetInstance();
             entityManager = EntityManager.GetInstance();
-            // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
-            // entityManager.GetEntity(EntityType.Chlorophyll, new Vector3(0, 3, -1), true, 10f);
-            // entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+            
+            entityManager.GetEntity(EntityType.Player, new Vector3(0, 0, -1), true);
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 1, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 1, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 1, 0), true);
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 2, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 2, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 2, 0), true);
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(3, 3, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(2, 3, 0), true);
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(1, 3, 0), true);
+            
+            
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(6, 4, 0));
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(7, 4, 0));
+            entityManager.GetEntity(EntityType.Dummy, new Vector3(8, 4, 0));
+            //
+            // entityManager.GetEntity(EntityType.BossCore, new Vector3(6, 3, 0));
+            //
+            // GridCell cell = GridManager.instance.GetTileByIndex(6, 0);
+            // cell.AddEffect(new EffectBurning(cell, 30, false));
 
-            // EntitySentient s =
-            //     (EntitySentient)entityManager.GetEntity(EntityType.UnitTestDemon, new Vector3(5, 0, -1), false, 0f);
-            // s.AddDrop(new ChlorophyllDrop(10));
 
-            // Space out test
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(6, 4, -1));
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(6, 2, -1));
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(7, 2, -1));
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(8, 0, -1));
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(9, 3, -1));
-            // entityManager.GetEntity(EntityType.UnitTestMoveSpaceOut, new Vector3(9, 4, -1));
 
             // Test Unit with all behaviours
             // entityManager.GetEntity(EntityType.UnitTestBuddha, new Vector3(5, 2, -1));
@@ -70,7 +83,7 @@ namespace GameMode
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
             // entityManager.GetEntity(EntityType.UnitCorruptor, GridHelper.RandomBackPosition());
 
-            levelManager.LoadAndStart(EmbeddedLevel.Level1);
+            //    levelManager.LoadAndStart(EmbeddedLevel.Level1);
         }
 
         void Update()

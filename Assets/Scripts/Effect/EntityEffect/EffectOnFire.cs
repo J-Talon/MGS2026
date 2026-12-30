@@ -18,9 +18,12 @@ namespace Effect.EntityEffect
 
         public override void OnStart()
         {
-            Vector3 position = affector.transform.position;
+
+            Renderer renderer = affector.GetRenderer();
+            
+            Vector3 position = renderer.transform.position;
             particle = ParticleType.FIRE.Play(position.x, position.y);
-            particle.SetScaledParent(affector.transform);
+            particle.SetScaledParent(renderer.transform);
         }
 
         public override void OnEnd()

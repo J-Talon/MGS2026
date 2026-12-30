@@ -14,7 +14,7 @@ namespace Effect.Abstract
         
         protected GridCell affector;
 
-        public GridEffect(GridCell affector, double duration, bool finite = true) : base(duration, finite) {
+        public GridEffect(GridCell affector, double duration, bool finite = true) : base( duration, finite) {
             this.affector = affector;
         }
         

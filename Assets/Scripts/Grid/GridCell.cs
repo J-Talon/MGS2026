@@ -4,6 +4,7 @@
 //edited by Jordan - Dec 24, 2026
 
 using System;
+using System.Data;
 using Effect.Abstract;
 using Entities.Collectable;
 using Entities.Collectable.Base;
@@ -30,6 +31,7 @@ namespace Grid
         private GridColumnDecorator _cellColumnInfo;
 
         private LocalizedEffectManager<GridEffect> _effectManager;
+        private Renderer _renderer;
     
     
         // Plain colors for different states of the cell. Mainly for testing purposes. Can be removed later when we have proper textures.
@@ -60,6 +62,10 @@ namespace Grid
     
         private void Awake() {
             _effectManager = new LocalizedEffectManager<GridEffect>();
+            _renderer = GetComponent<Renderer>();
+            if (_renderer == null)
+                throw new InvalidConstraintException("[GridCell] Renderer is null!");
+
         }
         
         
@@ -79,6 +85,65 @@ namespace Grid
             
             this._cellColumnInfo = columnInfo;
         }
+
+
+        public GridColumnDecorator GetColumnInfo() {
+            return _cellColumnInfo;
+        }
+
+        public int XIndex() {
+            return _cellColumnInfo.GetXIndex();
+        }
+
+
+        /*
+         * Returns the coordinate of the cell normalized to the relative origin of the grid
+         *
+         * 
+         * [3,2][2,2][1,2][0,2]
+         * [3,1][2,1][1,1][0,1]
+         * [3,0][2,0][1,0][0,0]
+         */
+        public Vector2Int GetCellIndex() {
+            GridManager manager = GridManager.instance;
+            (Vector2Int min, Vector2Int max) bounds =  manager.GetGridBounds();
+
+            Vector2Int pos = GetCellPosition();
+            int xRange = pos.x - bounds.min.x;
+            int yRange = pos.y - bounds.min.y;
+            return new Vector2Int(xRange, yRange);
+        }
+
+
+        [CanBeNull]
+        public GridCell GetRelativeCell(Vector2Int relativeOffset) {
+            Vector2Int index = GetCellIndex();
+            GridManager manager = GridManager.instance;
+            return manager.GetTileByIndex(index.x + relativeOffset.x, index.y + relativeOffset.y);
+        }
+
+        [CanBeNull]
+        public GridCell Up() {
+            return GetRelativeCell(new Vector2Int(0, 1));
+        }
+        
+        [CanBeNull]
+        public GridCell Down() {
+            return GetRelativeCell(new Vector2Int(0,-1));
+        }
+        
+        [CanBeNull]
+        public GridCell Left() {
+            return GetRelativeCell(new Vector2Int(-1,0));
+        }
+        
+        [CanBeNull]
+        public GridCell Right() {
+            return GetRelativeCell(new Vector2Int(1,0));
+        }
+
+
+        
 
         /// <summary>
         /// Updates the texture of the cell based on its state (friendly or enemy) and whether it is offset.
@@ -121,6 +186,7 @@ namespace Grid
             OccupiedUnit = null;
             isOccupied = false;
         }
+        
 
         //basically the same as the EntityUnitOccupy(), but without the occupying stuff, just passing through
         public void PassingUnitEnter(EntityUnit unit)
@@ -145,6 +211,13 @@ namespace Grid
         public void CollectableDespawn()
         {
             OccupiedCollectable = null;
+        }
+        
+        
+        [NotNull]
+        public Renderer GetEffectRenderer()
+        {
+            return _renderer;
         }
     }
 }

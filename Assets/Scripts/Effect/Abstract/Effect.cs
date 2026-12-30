@@ -18,11 +18,13 @@ namespace Effect.Abstract
         protected double duration;
         protected bool finite;
         protected bool isSpent;
+
         
         public Effect(double duration, bool finite) {
             this.duration = duration;
             this.finite = finite;
             isSpent = false;
+
         }
 
         //return whether the effect is indefinite

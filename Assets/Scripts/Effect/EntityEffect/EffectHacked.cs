@@ -24,16 +24,16 @@ namespace Effect.EntityEffect
                 return;
             }
 
-            Vector2 pos = affector.GetPosition();
+            _renderer = affector.GetRenderer();
+
+            Vector2 pos = _renderer.transform.position;
+            
             _particle1 = ParticleType.LIGHTNING1.Play(pos);
             _particle2 = ParticleType.LIGHTNING2.Play(pos);
-            _particle1.SetScaledParent(affector.transform);
-            _particle2.SetScaledParent(affector.transform);
+            _particle1.SetScaledParent(_renderer.transform);
+            _particle2.SetScaledParent(_renderer.transform);
             affector.TakeDamage(2);
             
-            _renderer = affector.GetComponent<Renderer>();
-            if (_renderer == null) return;
-
             _original = _renderer.material.color;
             _renderer.material.color = new Color(0.5f, 0.5f, 0.5f, 1);
         }

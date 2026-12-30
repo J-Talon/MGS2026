@@ -63,7 +63,7 @@ namespace Grid
         public void SetOccupancy(int occupancy) {
             this._occupancy = occupancy;
         }
-
+        
 
     }
 }

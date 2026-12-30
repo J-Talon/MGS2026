@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using Entities.Abstract;
+using Entities.Unit.Boss;
 using Event;
 using Random = UnityEngine.Random;
 using Unity.Mathematics;
@@ -20,10 +21,10 @@ namespace Entities.Unit.Behaviour
         private readonly Dictionary<BehaviourPriority, List<EntityBehaviour>> attackBehaviours = new Dictionary<BehaviourPriority, List<EntityBehaviour>>();
 
         public EntityUnit target;
-
+        
         private List<EntityDrop> _drops = new  List<EntityDrop>();
 
-
+        
         public void AddDrop(EntityDrop drop) {
             _drops.Add(drop);
         }
@@ -36,6 +37,18 @@ namespace Entities.Unit.Behaviour
         public override void Despawn() {
             GameplayEvents.EntityEvents.EntityDeathEvent.CallEvent(this);
             base.Despawn();
+        }
+        
+        
+        //we really should subclass this out into a separate turret class
+        public override bool PushReaction(Vector2Int initialPushDir)
+        {
+            if (GetEntityType().GetEntityClassification() == EntityClassification.Turret) {
+                Despawn();
+                return true;
+            }
+
+            return base.PushReaction(initialPushDir);
         }
 
 

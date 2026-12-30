@@ -16,9 +16,11 @@ namespace Effect.EntityEffect
 
         public override void OnStart()
         {
-            Vector2 pos = affector.transform.position;
+            Renderer renderer = affector.GetRenderer();
+            Vector2 pos = renderer.transform.position;
+            
             particle = ParticleType.CHEVRON_INFINITE.Play(pos.x, pos.y);
-            particle.SetScaledParent(affector.transform);
+            particle.SetScaledParent(renderer.transform);
         }
 
 
