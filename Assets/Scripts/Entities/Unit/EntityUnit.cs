@@ -258,15 +258,7 @@ namespace Entities.Unit
             return occupied.PushReaction(pushDir);
         }
 
-
-        //
-        public virtual void TerminalTerraformReaction() {
-            Despawn();
-        }
-
         
-        
-
         public sealed override bool TakeDamage(float attackDamage)
         {
             return this.TakeDamage(attackDamage, null);
