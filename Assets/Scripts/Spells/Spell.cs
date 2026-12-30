@@ -7,6 +7,11 @@ using Entities.Unit;
 
 namespace Spells
 {
+    public class TargetUpdateLock
+    {
+        public bool IsLocked { get; set; } = false;
+    }
+
     public class Spell
     {
         //this is a spell wrapper thing
@@ -15,6 +20,8 @@ namespace Spells
         private int actionIndex = 0; //keeps track of where in the actionList we are
         private SpellAction currentAction; //the current performing action
         private SpellCastingData castingData; //data relating to teh spellCaster (aka the unit who uses the spells). Check SpellCastingData.cs
+
+        public TargetUpdateLock TargetUpdateLock {get; set;}
 
         //the makings of a spell.
         //a spell is composed of a a List of Actions, see SpellAction.cs and the related folders.
@@ -94,6 +101,12 @@ namespace Spells
         //tries to start the next action if the current one is done (assuming there is another action to do)
         public void StartNextAction()
         {
+            // Check if the target grid can be recalculated based on the current action type
+            if (currentAction is SpellActionHighlight)
+                TargetUpdateLock.IsLocked = true;
+            else if (currentAction is SpellActionExplode or SpellActionBeam or SpellActionEndless)
+                TargetUpdateLock.IsLocked = false;
+
             while (currentAction.IsActionFinished() == true && actionIndex < actionList.Count - 1)
             {
                 actionIndex = actionIndex + 1;

@@ -1,5 +1,6 @@
 //author - Jordan -> Nov 20, 2026
 //edited - Jordan -> Nov 27, 2026
+//edited - Daniel (devlenko) -> Dec 29, 2026
 
 using Entities.Unit;
 using System.Collections.Generic;
@@ -15,6 +16,8 @@ public class EnemySpellCaster : SpellCaster
     //for now, hits a random grid in the players row
     public override Vector2Int GetTargetGrid()
     {
+        if (targetUpdateLock.IsLocked) return targetGrid;
+
         List<Vector2Int> hostileCells = new List<Vector2Int>();
 
         Vector2Int direction = GetSpellDirection();
@@ -35,7 +38,8 @@ public class EnemySpellCaster : SpellCaster
         }
 
         //return a random hostile grid to attack
-        return hostileCells[Random.Range(0, hostileCells.Count)];
+        targetGrid = hostileCells[Random.Range(0, hostileCells.Count)];
+        return targetGrid;
     }
 }
 

@@ -21,6 +21,8 @@ public abstract class SpellCaster : MonoBehaviour
     private List<float> deckCooldowns = new List<float>(); //cooldown for each deck (which is set to diff values by each individual spellCard
     private List<Spell> activeSpells = new List<Spell>(); //a list that holds each spell that is currently in action (cause without it, the older active ones malfunction)
 
+    protected TargetUpdateLock targetUpdateLock = new(); // determines if the caster should recalculate the target's position
+
     private void Awake()
     {
         spellCaster = GetComponent<EntityUnit>();
@@ -134,6 +136,7 @@ public abstract class SpellCaster : MonoBehaviour
 
         //build the spell. See SpellBuilder.cs
         Spell spell = SpellBuilder.CreateSpell(spellCard, direction);
+        spell.TargetUpdateLock = targetUpdateLock;
 
         //starts the spell (like actually using the spell)
         spell.StartSpell(spellCaster, GetTargetGrid);

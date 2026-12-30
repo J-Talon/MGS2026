@@ -66,6 +66,14 @@ public class SpellDeckInjector : MonoBehaviour
                     new WaitSettings(0.5f)
                 }
             )
+
+            // // Use to immediately kill all on-screen enemies
+            // new SpellCard("DebugLazer", SpellClass.Helianthus, new SpellCooldown(0f, 0f),
+            //     new List<ISpellActionSettings>
+            //     {
+            //         new BeamSettings(new SpellExplosion(SpellShapes.Quad, 20, 999f)),
+            //     }
+            // )
         }),
         
         //bomb deck

@@ -59,6 +59,11 @@ namespace GameMode.LevelLogic.Config
 
            wave1.InitialEntity(new PatternEnemyBack(EntityType.BulletEnemy), 2,0.4f);
            
+            // // Uncomment this to test enemy explosions
+            // wave1.Build(new StageAddModifier(wave1, new ModifierChlorophyllDrop(2,10,10f)))
+            //    .Build(new StageTimerSpawn(wave1,0.5f, 3, 0.25f,1));
+            // wave1.InitialEntity(new PatternEnemyBack(EntityType.UnitTestDemon), 2,0.4f);
+           
            //wave2
            //=========================
 
