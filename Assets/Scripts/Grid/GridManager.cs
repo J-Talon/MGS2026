@@ -4,6 +4,7 @@
 //edited by Jordan - Nov 22, 2026 -> chagned enemy colours cause im colour blind
 //Talon Nov 25th - for terraform system
 //edited by Jordan - Nov 27, 2026 -> more colour changes. Player starting tile this time
+//edited by Jordan - Dec 24, 2026 -> added support for the Passing state
 
 using System;
 using System.Collections.Generic;
@@ -173,6 +174,8 @@ namespace Grid
                 {
                     return unit;
                 }
+
+                return tile.PassingUnit;
             }
 
             return null; //return null if either no units on cell or cell itself doesn't exist at the given position

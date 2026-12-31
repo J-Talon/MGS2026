@@ -1,6 +1,7 @@
 // Authors: [Jacky, Jeremy, Mark]
 // Added collectable entity occupation - Wilson October 26 2026
 //edited by Jordan - Nov 22, 2026 -> chagned enemy colours cause im colour blind
+//edited by Jordan - Dec 24, 2026
 
 using System;
 using Effect.Abstract;
@@ -19,6 +20,10 @@ namespace Grid
     {
         [CanBeNull] public EntityUnit OccupiedUnit { get; private set; }
         [CanBeNull] public CollectableEntity OccupiedCollectable { get; private set; }
+
+        //for dashing/retreating actions. Maybe more, who knows. This is to help for stuff when there is overlapping units, which means they are moving over another unit
+        //see SpellActionDash.cs and SpellActionRetreat.cs for this and related functions
+        [CanBeNull] public EntityUnit PassingUnit { get; private set; }
 
         public bool isOccupied = false;
         public bool isFriendly = false;
@@ -128,6 +133,21 @@ namespace Grid
             isOccupied = false;
         }
 
+        //basically the same as the EntityUnitOccupy(), but without the occupying stuff, just passing through
+        public void PassingUnitEnter(EntityUnit unit)
+        {
+            _effectManager.EffectCallback((effect) => effect.OnEntityEnter(unit));
+            PassingUnit = unit;
+        }
+
+        //basically the same as the EntityUnitLeave() code, but without the occupying stuff, just passing through
+        public void PassingUnitLeave()
+        {
+            _effectManager.EffectCallback((effect) => effect.OnEntityLeave(PassingUnit));
+            PassingUnit = null;
+            
+        }
+
         public void CollectableOccupy(CollectableEntity collectable)
         {
             OccupiedCollectable = collectable;
@@ -139,3 +159,13 @@ namespace Grid
         }
     }
 }
+
+/*
+Changelog
+
+///
+Jordan - Dec 24, 2026
+
+added support for the Passing state. 
+This is for dash/retreat, because the user will move over grids, even if they are occupied, but they still need a way to get hit without overwriting occupancy
+*/
