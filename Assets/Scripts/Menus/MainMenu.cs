@@ -135,8 +135,7 @@ public class MainMenu : BaseMenu
     //play button
     private void OnPlay()
     {
-        var menuManager = MenuManager.Instance;
-        menuManager.CloseMenu();
+        MenuManager.Instance.CloseMenu();
 
         //load new scene (scene must be in build settings, go to File > Build Profile > Scene List)
         SceneManager.LoadScene("GridTestScene");

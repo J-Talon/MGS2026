@@ -289,6 +289,7 @@ MonoBehaviour:
   mainMenu: {fileID: 669803855447574178}
   waveMenu: {fileID: 6920739881298442781, guid: 239265b938331f848a841c7c48590bc1, type: 3}
   victoryMenu: {fileID: 2294567893275438996, guid: 98aa5fa844f06b04985259bcfe31cd62, type: 3}
+  pauseMenu: {fileID: 7704535646183840034, guid: a849b00c601965740a0f3c43418019a7, type: 3}
 --- !u!4 &858468279
 Transform:
   m_ObjectHideFlags: 0
@@ -1204,8 +1205,8 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_HighlightedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
+    m_PressedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
     m_SelectedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
@@ -1299,8 +1300,8 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_HighlightedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
+    m_PressedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
     m_SelectedColor: {r: 0.6862745, g: 1, b: 0.627451, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
