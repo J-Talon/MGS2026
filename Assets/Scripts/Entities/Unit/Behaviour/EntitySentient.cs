@@ -24,6 +24,8 @@ namespace Entities.Unit.Behaviour
 
         private List<EntityDrop> _drops = new  List<EntityDrop>();
 
+        // the % chance for the entity to move, default is 0.5f, meaning 50% chance to move when it can
+        [SerializeField] [Range(0f, 1f)] private float chanceToMove = 0.5f;
 
         public void AddDrop(EntityDrop drop) {
             _drops.Add(drop);
@@ -97,9 +99,15 @@ namespace Entities.Unit.Behaviour
             if (GetMovementCooldownTimer() > 0f) SetMovementCooldownTimer(GetMovementCooldownTimer() - Time.deltaTime);
             else
             {
-                // Execute movement behaviours based on their priority and proficiency, but only if the cooldown timer has reached 0
-                ExecuteBehaviours(BehaviourAction.Move, movementBehaviours);
                 ResetMovementCooldownTimer();
+
+                // only move if both the cooldowntimer is 0 or less, and is lucky enough to move based on set chanceToMove value
+                float roll = Random.Range(0f, 1f);
+                if (roll <= chanceToMove)
+                {
+                    // Execute movement behaviours based on their priority and proficiency
+                    ExecuteBehaviours(BehaviourAction.Move, movementBehaviours);   
+                }
             }
 
             // Tick defend behaviours based on their priority and proficiency

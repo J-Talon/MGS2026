@@ -115,7 +115,8 @@ MonoBehaviour:
   movementTickTimer: 2
   currentHealth: 0
   spawnTime: 0
-  target: {fileID: 0}
+  mainTarget: {fileID: 0}
+  chanceToMove: 0.5
 --- !u!114 &1950990903082159641
 MonoBehaviour:
   m_ObjectHideFlags: 0
